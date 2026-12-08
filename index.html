@@ -566,7 +566,7 @@ function clickNode(n,won){
 let FN=null, FT=null, FLASH=null, PRE=null;
 function openFight(n){
   FN=n; $("fName").textContent=areas[n.lv].cf.name+(n.type==="boss"?(n.lv===MAXLV?" · 巨龙":" · 守岛大怪"):" · 打怪");
-  const first=n.lv===0&&n.type==="pal"&&!Object.values(S.done).some(Boolean);      // 第一场:主角和第一只电系帕萌对抗怪物
+  const first=n.lv===0&&!Object.values(S.done).some(Boolean);      // 第一场:主角和第一只电系帕萌对抗怪物
   if(first) $("fName").textContent=areas[n.lv].cf.name+" · 首场战斗";
   $("fSkip").textContent="跳过,算打赢"; $("fFrame").srcdoc=FIGHT_HTML.replace("<head>","<head><scr"+"ipt>window.PM_FIRST="+first+"</scr"+"ipt>"); $("fight").classList.add("on");
 }
