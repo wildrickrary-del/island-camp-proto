@@ -16,7 +16,7 @@ html,body{overflow:hidden;background:#101a26}
 #stages{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-bottom:10px}
 #stages button{font-size:13px;padding:7px 8px;border-radius:8px;background:#eef1f5;color:#1f2a37;text-align:left}
 #stages button.on{background:#ffc94a;color:#3a2a00;font-weight:700}
-#stage{position:relative;flex:1;min-height:0;background:#2a7fb0;overflow:hidden;border:7px solid #05080c;border-radius:30px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#stage{position:relative;flex:1;min-height:0;background:radial-gradient(circle at 84% 7%,rgba(255,247,210,.96) 0,rgba(255,233,168,.5) 9%,rgba(255,233,168,0) 30%),linear-gradient(#2f72cf 0,#69b0ee 38%,#b9dcf3 62%,#ffe6b5 86%,#ffd49a 100%);overflow:hidden;border:7px solid #05080c;border-radius:30px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #map{width:100%;height:100%;display:block;touch-action:none}
 #overs{flex:1;min-height:0;display:flex;gap:8px;padding-bottom:6px}
 #overs div{flex:1;min-width:0;display:flex;flex-direction:column;color:#cfe0f2;font-size:11px;text-align:center}
@@ -109,6 +109,18 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 .node text{pointer-events:none;user-select:none}
 .pulse{animation:pu 1.1s ease-in-out infinite}
 @keyframes pu{0%,100%{stroke-width:3;stroke-opacity:1}50%{stroke-width:9;stroke-opacity:.35}}
+#skyFx{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:linear-gradient(118deg,rgba(255,255,255,0) 38%,rgba(255,250,225,.14) 44%,rgba(255,255,255,0) 50%,rgba(255,250,225,.10) 57%,rgba(255,255,255,0) 63%),linear-gradient(rgba(255,214,150,0) 55%,rgba(255,205,140,.15))}
+#skyFx .cl{position:absolute;left:-270px;width:260px;height:70px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.55),rgba(255,255,255,0));animation:drift 46s linear infinite}
+#skyFx .c1{top:22%}
+#skyFx .c2{top:58%;animation-duration:64s;animation-delay:-30s}
+@keyframes drift{to{transform:translateX(700px)}}
+#skyFx .bd{position:absolute;left:-20px;width:16px;height:6px;animation:fly 26s linear infinite}
+#skyFx .b1{top:17%;animation-delay:-6s}
+#skyFx .b2{top:19.5%;width:12px;animation-delay:-5.2s}
+#skyFx .b3{top:31%;animation-duration:34s;animation-delay:-20s}
+@keyframes fly{to{transform:translate(460px,-60px)}}
+.flow{stroke-dasharray:10 14;animation:flow .9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
 .banner{background:#fff3d6;border:1px solid #f1d089;border-radius:8px;padding:6px 8px;font-size:12px}
 </style>
 </head>
@@ -118,6 +130,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
     <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
+      <div id="skyFx"><i class="cl c1"></i><i class="cl c2"></i><svg class="bd b1" viewBox="0 0 16 6"><path d="M0 5 Q4 0 8 4 Q12 0 16 5" fill="none" stroke="#2b3a4a" stroke-width="1.3" stroke-linecap="round"/></svg><svg class="bd b2" viewBox="0 0 16 6"><path d="M0 5 Q4 0 8 4 Q12 0 16 5" fill="none" stroke="#2b3a4a" stroke-width="1.3" stroke-linecap="round"/></svg><svg class="bd b3" viewBox="0 0 16 6"><path d="M0 5 Q4 0 8 4 Q12 0 16 5" fill="none" stroke="#2b3a4a" stroke-width="1.3" stroke-linecap="round"/></svg></div>
       <div id="hud">
         <div>大本<b id="hHq"></b></div><div>出战战力<b id="hPw"></b></div><div>帕萌<b id="hPal"></b></div><div>已开地块<b id="hTile"></b></div>
       </div>
@@ -310,34 +323,44 @@ const IK=Math.SQRT1_2, IT=IK*TILT;   // 地面 x 轴 → 屏幕 (IK, IT);地面 
 const ip=(x,y,gx,gy,z)=>[x+(gx-gy)*IK, y+(gx+gy)*IT-(z||0)];
 const PT=pts=>pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
 const NP={"pointer-events":"none"};
+const OL={stroke:"#3a2c26","stroke-width":.9,"stroke-linejoin":"round"};   // 卡通描边
 function shade(c,f){ const n=parseInt(c.slice(1),16), ch=k=>Math.max(0,Math.min(255,Math.round(((n>>k)&255)*f))); return "#"+((1<<24)|(ch(16)<<16)|(ch(8)<<8)|ch(0)).toString(16).slice(1); }
 function artDefs(defs){
   const rg=(id,c0,c1,o1,cx,cy)=>{ const r=el("radialGradient",{id,cx:cx==null?.38:cx,cy:cy==null?.32:cy,r:.75},defs); el("stop",{offset:0,"stop-color":c0},r); el("stop",{offset:1,"stop-color":c1,"stop-opacity":o1==null?1:o1},r); };
   { const r=el("radialGradient",{id:"puff",cx:.5,cy:.42,r:.5},defs); el("stop",{offset:0,"stop-color":"#fff"},r); el("stop",{offset:.62,"stop-color":"#f4f9fd","stop-opacity":.96},r); el("stop",{offset:1,"stop-color":"#e3eef7","stop-opacity":0},r); }
   rg("gMon","#c7a6ff","#6236b8"); rg("gBoss","#ff9a7a","#a8201a"); rg("gPal","#fff7a8","#f2b100"); rg("gTree","#c4ea86","#4a9638"); rg("gTreeG","#ffeb99","#dd9a1c");
+  { const pt=el("pattern",{id:"tuft",width:30,height:26,patternUnits:"userSpaceOnUse"},defs); el("path",{d:"M6 10 l3 -6 M10 10 l1 -7 M21 22 l3 -6 M25 22 l-1 -7",stroke:"#f6f9c0","stroke-width":1.4,"stroke-linecap":"round",opacity:.7,fill:"none"},pt); }
   { const f=el("linearGradient",{id:"fall",x1:0,y1:0,x2:1,y2:1},defs); el("stop",{offset:0,"stop-color":"#fff","stop-opacity":.95},f); el("stop",{offset:.45,"stop-color":"#d5f0ff","stop-opacity":.7},f); el("stop",{offset:1,"stop-color":"#d5f0ff","stop-opacity":0},f); }
 }
 function ibox(g,x,y,a,b,h,c,z0){ z0=z0||0; const A=a/2,B=b/2;
-  el("polygon",{points:PT([ip(x,y,-A,B,z0),ip(x,y,A,B,z0),ip(x,y,A,B,z0+h),ip(x,y,-A,B,z0+h)]),fill:shade(c,.80)},g);
-  el("polygon",{points:PT([ip(x,y,A,B,z0),ip(x,y,A,-B,z0),ip(x,y,A,-B,z0+h),ip(x,y,A,B,z0+h)]),fill:shade(c,.60)},g);
-  el("polygon",{points:PT([ip(x,y,-A,-B,z0+h),ip(x,y,A,-B,z0+h),ip(x,y,A,B,z0+h),ip(x,y,-A,B,z0+h)]),fill:c},g); }
+  el("polygon",{points:PT([ip(x,y,-A,B,z0),ip(x,y,A,B,z0),ip(x,y,A,B,z0+h),ip(x,y,-A,B,z0+h)]),fill:shade(c,.80),...OL},g);
+  el("polygon",{points:PT([ip(x,y,A,B,z0),ip(x,y,A,-B,z0),ip(x,y,A,-B,z0+h),ip(x,y,A,B,z0+h)]),fill:shade(c,.55),...OL},g);
+  el("polygon",{points:PT([ip(x,y,-A,-B,z0+h),ip(x,y,A,-B,z0+h),ip(x,y,A,B,z0+h),ip(x,y,-A,B,z0+h)]),fill:c,...OL},g);
+  { const u=ip(x,y,-A,B,z0+h), v=ip(x,y,-A,-B,z0+h); el("line",{x1:u[0]+1.2,y1:u[1]+1,x2:v[0],y2:v[1]+1.3,stroke:"#fff","stroke-width":1.1,opacity:.6,"stroke-linecap":"round"},g); } }
 function iroof(g,x,y,a,b,z0,rh,c){ const A=a/2,B=b/2, ap=ip(x,y,0,0,z0+rh);
-  el("polygon",{points:PT([ip(x,y,-A,B,z0),ip(x,y,A,B,z0),ap]),fill:c},g);
-  el("polygon",{points:PT([ip(x,y,A,B,z0),ip(x,y,A,-B,z0),ap]),fill:shade(c,.68)},g); return ap; }
+  el("polygon",{points:PT([ip(x,y,-A,B,z0),ip(x,y,A,B,z0),ap]),fill:c,...OL},g);
+  el("polygon",{points:PT([ip(x,y,A,B,z0),ip(x,y,A,-B,z0),ap]),fill:shade(c,.62),...OL},g);
+  { const u=ip(x,y,-A,B,z0); el("line",{x1:u[0]+1.6,y1:u[1]-.4,x2:ap[0],y2:ap[1]+1.6,stroke:"#fff","stroke-width":1,opacity:.5,"stroke-linecap":"round"},g); } return ap; }
 const idoor=(g,x,y,s,B,zh,c)=>el("polygon",{points:PT([ip(x,y,-4*s,B,0),ip(x,y,4*s,B,0),ip(x,y,4*s,B,zh),ip(x,y,-4*s,B,zh)]),fill:c||"#7a4f2a"},g);
 const iwin=(g,x,y,s,A,z0,z1)=>el("polygon",{points:PT([ip(x,y,A,-4*s,z0),ip(x,y,A,4*s,z0),ip(x,y,A,4*s,z1),ip(x,y,A,-4*s,z1)]),fill:"#ffe9a0"},g);
 const ishadow=(g,x,y,rx,ry)=>el("ellipse",{cx:x,cy:y,rx,ry,fill:"#1b2a1b",opacity:.22},g);
 function tree(g,x,y,s,gold){ ishadow(g,x+2*s,y+1*s,11*s,4.5*s);
   el("rect",{x:x-2*s,y:y-13*s,width:4*s,height:14*s,rx:1.5*s,fill:"#7a5230"},g);
-  const f=gold?"url(#gTreeG)":"url(#gTree)"; [[-7,-17,8],[7,-17,8],[0,-24,10.5]].forEach(c=>el("circle",{cx:x+c[0]*s,cy:y+c[1]*s,r:c[2]*s,fill:f},g)); }
+  const f=gold?"url(#gTreeG)":"url(#gTree)"; [[-7,-17,8],[7,-17,8],[0,-24,10.5]].forEach(c=>el("circle",{cx:x+c[0]*s,cy:y+c[1]*s,r:c[2]*s,fill:f,stroke:gold?"#a8741a":"#356e2a","stroke-width":.8*s},g)); el("circle",{cx:x-3*s,cy:y-27*s,r:3.5*s,fill:"#fff",opacity:.35},g); }
 function rock(g,x,y,s){ ishadow(g,x+1*s,y+1*s,9*s,3.5*s);
   el("polygon",{points:PT([[x-8*s,y],[x-5*s,y-9*s],[x+2*s,y-12*s],[x+8*s,y-5*s],[x+7*s,y]]),fill:"#8d949c"},g);
   el("polygon",{points:PT([[x-5*s,y-9*s],[x+2*s,y-12*s],[x+1*s,y-3*s],[x-8*s,y]]),fill:"#b9c0c8"},g); }
-function islet(g,x,y,s,gold){ const m=el("g",{opacity:.9,"pointer-events":"none"},g);
+function ruinPillar(g,x,y,s){ ishadow(g,x+2*s,y+3*s,13*s,5*s); ibox(g,x,y,10*s,10*s,4*s,"#bdb7a4"); ibox(g,x,y,7*s,7*s,20*s,"#d6d0bd",4*s);
+  el("polygon",{points:PT([ip(x,y,-3.5*s,3.5*s,24*s),ip(x,y,3.5*s,3.5*s,24*s),ip(x,y,3.5*s,3.5*s,29*s)]),fill:"#b3ad9a",...OL},g);
+  const f=ip(x,y,12*s,6*s,0); ibox(g,f[0],f[1],12*s,6*s,5*s,"#cfc9b6"); el("ellipse",{cx:x-1*s,cy:y-23.5*s,rx:3*s,ry:1.4*s,fill:"#9fbf5a",opacity:.9},g); }
+function ruinArch(g,x,y,s){ ishadow(g,x+3*s,y+4*s,22*s,8*s);
+  const a=ip(x,y,-12*s,0,0), b=ip(x,y,12*s,0,0); ibox(g,a[0],a[1],7*s,7*s,24*s,"#d6d0bd"); ibox(g,b[0],b[1],7*s,7*s,24*s,"#d6d0bd");
+  ibox(g,x,y,34*s,8*s,6*s,"#c8c2ae",24*s); const t=ip(x,y,-6*s,0,30*s); el("ellipse",{cx:t[0],cy:t[1],rx:6*s,ry:2*s,fill:"#9fbf5a",opacity:.9},g); }
+function islet(g,x,y,s,gold,op){ const m=el("g",{opacity:op||.9,"pointer-events":"none"},g);
   el("polygon",{points:PT([[x-40*s,y+2*s],[x+40*s,y+2*s],[x+18*s,y+40*s],[x+2*s,y+62*s],[x-20*s,y+36*s]]),fill:"#6e5643"},m);
   el("polygon",{points:PT([[x-40*s,y+2*s],[x+4*s,y+2*s],[x+2*s,y+62*s],[x-20*s,y+36*s]]),fill:"#86694f"},m);
   el("ellipse",{cx:x,cy:y+4*s,rx:42*s,ry:13*s,fill:"#5f8f4a"},m); el("ellipse",{cx:x,cy:y,rx:42*s,ry:13*s,fill:"#a6d36e"},m);
-  tree(m,x-10*s,y+1*s,s*.9,gold); tree(m,x+14*s,y+3*s,s*.7,!gold); }
+  tree(m,x-10*s,y+1*s,s*.9,gold); tree(m,x+14*s,y+3*s,s*.7,gold); ruinPillar(m,x+1*s,y+4*s,s*.55); }
 function drawBld(g,x,y,k,s){ const m=el("g",NP,g); ishadow(m,x+5*s,y+9*s,30*s,12*s);
   if(k===0){ ibox(m,x,y,30*s,30*s,18*s,"#f6ead0"); idoor(m,x,y,s,15*s,11*s); iwin(m,x,y,s,15*s,7*s,14*s); iroof(m,x,y,39*s,39*s,18*s,21*s,"#dd5a40"); }
   else if(k===1){ ibox(m,x,y,46*s,46*s,3*s,"#c9a44e"); for(let i=-2;i<=2;i++){ const a=ip(x,y,-20*s,i*9*s,3*s), b=ip(x,y,20*s,i*9*s,3*s); el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#8cc04a","stroke-width":3*s,"stroke-linecap":"round"},m); }
@@ -365,13 +388,13 @@ function castle(g,x,y,s){ ishadow(g,x+8*s,y+18*s,70*s,30*s);
 function monster(g,x,y,s,boss,dim){ const m=el("g",{opacity:dim?.45:1,"pointer-events":"none"},g);
   if(!boss){ ishadow(m,x,y+2*s,14*s,5*s);
     [-1,1].forEach(d=>{ el("polygon",{points:PT([[x+d*9*s,y-23*s],[x+d*13*s,y-34*s],[x+d*4*s,y-26*s]]),fill:"#f2e9d2"},m); el("ellipse",{cx:x+d*6*s,cy:y,rx:5*s,ry:3*s,fill:"#4f2f9a"},m); });
-    el("ellipse",{cx:x,cy:y-13*s,rx:14*s,ry:14*s,fill:"url(#gMon)"},m); el("ellipse",{cx:x,cy:y-7*s,rx:8*s,ry:6.5*s,fill:"#e3d6ff",opacity:.7},m);
+    el("ellipse",{cx:x,cy:y-13*s,rx:14*s,ry:14*s,fill:"url(#gMon)",stroke:"#34205f","stroke-width":1.1*s},m); el("ellipse",{cx:x,cy:y-7*s,rx:8*s,ry:6.5*s,fill:"#e3d6ff",opacity:.7},m);
     [-1,1].forEach(d=>{ el("circle",{cx:x+d*5*s,cy:y-17*s,r:4.2*s,fill:"#fff"},m); el("circle",{cx:x+d*4.3*s,cy:y-16.4*s,r:2*s,fill:"#2a1650"},m); });
     el("path",{d:`M${x-4*s} ${y-9.5*s} Q${x} ${y-5.5*s} ${x+4*s} ${y-9.5*s}`,stroke:"#2a1650","stroke-width":1.4*s,fill:"none","stroke-linecap":"round"},m);
   } else { ishadow(m,x,y+3*s,22*s,7.5*s);
     [-1,1].forEach(d=>{ el("polygon",{points:PT([[x+d*11*s,y-34*s],[x+d*23*s,y-54*s],[x+d*4*s,y-40*s]]),fill:"#f7edd4",stroke:"#bda97c","stroke-width":.8*s},m);
       el("ellipse",{cx:x+d*20*s,cy:y-14*s,rx:6*s,ry:8.5*s,fill:"#b3261e"},m); el("ellipse",{cx:x+d*9*s,cy:y,rx:7.5*s,ry:4*s,fill:"#8a1a15"},m); });
-    el("ellipse",{cx:x,cy:y-20*s,rx:20*s,ry:21*s,fill:"url(#gBoss)"},m); el("ellipse",{cx:x,cy:y-12*s,rx:12*s,ry:10.5*s,fill:"#ffd9c2",opacity:.78},m);
+    el("ellipse",{cx:x,cy:y-20*s,rx:20*s,ry:21*s,fill:"url(#gBoss)",stroke:"#5e110d","stroke-width":1.3*s},m); el("ellipse",{cx:x,cy:y-12*s,rx:12*s,ry:10.5*s,fill:"#ffd9c2",opacity:.78},m);
     [-1,1].forEach(d=>{ el("ellipse",{cx:x+d*7*s,cy:y-27*s,rx:5*s,ry:5.4*s,fill:"#fff"},m); el("circle",{cx:x+d*6.2*s,cy:y-26.2*s,r:2.4*s,fill:"#3a0d0a"},m);
       el("line",{x1:x+d*13.5*s,y1:y-36*s,x2:x+d*2.5*s,y2:y-31.5*s,stroke:"#3a0d0a","stroke-width":2.6*s,"stroke-linecap":"round"},m); });
     el("path",{d:`M${x-8*s} ${y-18*s} Q${x} ${y-10*s} ${x+8*s} ${y-18*s} Z`,fill:"#3a0d0a"},m);
@@ -380,14 +403,14 @@ function dragon(g,x,y,s,dim){ const m=el("g",{opacity:dim?.42:1,"pointer-events"
   [-1,1].forEach(d=>el("polygon",{points:PT([[x+d*8*s,y-22*s],[x+d*46*s,y-46*s],[x+d*37*s,y-25*s],[x+d*47*s,y-14*s],[x+d*31*s,y-10*s],[x+d*35*s,y+2*s],[x+d*10*s,y-7*s]]),fill:"#9d241c",stroke:"#63130f","stroke-width":1*s,"stroke-linejoin":"round"},m));
   el("path",{d:`M${x+6*s} ${y+2*s} Q${x+26*s} ${y+16*s} ${x+35*s} ${y+2*s}`,stroke:"#c63a2c","stroke-width":6*s,fill:"none","stroke-linecap":"round"},m);
   el("polygon",{points:PT([[x+32*s,y+3*s],[x+43*s,y-6*s],[x+39*s,y+7*s]]),fill:"#f2c14e"},m);
-  el("ellipse",{cx:x,cy:y-9*s,rx:15*s,ry:17*s,fill:"url(#gBoss)"},m); el("ellipse",{cx:x,cy:y-4*s,rx:9*s,ry:11*s,fill:"#ffe2ad",opacity:.9},m);
+  el("ellipse",{cx:x,cy:y-9*s,rx:15*s,ry:17*s,fill:"url(#gBoss)",stroke:"#5e110d","stroke-width":1.1*s},m); el("ellipse",{cx:x,cy:y-4*s,rx:9*s,ry:11*s,fill:"#ffe2ad",opacity:.9},m);
   [-1,1].forEach(d=>el("polygon",{points:PT([[x+d*8*s,y-39*s],[x+d*15*s,y-56*s],[x+d*3*s,y-43*s]]),fill:"#f7edd4",stroke:"#bda97c","stroke-width":.8*s},m));
-  el("circle",{cx:x,cy:y-32*s,r:12.5*s,fill:"url(#gBoss)"},m); el("ellipse",{cx:x,cy:y-26.5*s,rx:8*s,ry:5.4*s,fill:"#e0563f"},m);
+  el("circle",{cx:x,cy:y-32*s,r:12.5*s,fill:"url(#gBoss)",stroke:"#5e110d","stroke-width":1.1*s},m); el("ellipse",{cx:x,cy:y-26.5*s,rx:8*s,ry:5.4*s,fill:"#e0563f"},m);
   [-1,1].forEach(d=>{ el("ellipse",{cx:x+d*5.2*s,cy:y-35*s,rx:3.2*s,ry:3.6*s,fill:"#ffe45c"},m); el("line",{x1:x+d*5.2*s,y1:y-37.6*s,x2:x+d*5.2*s,y2:y-32.4*s,stroke:"#3a0d0a","stroke-width":1.3*s},m); el("circle",{cx:x+d*3*s,cy:y-26*s,r:1*s,fill:"#3a0d0a"},m); }); }
 function palIcon(g,x,y,s){ const m=el("g",NP,g); ishadow(m,x,y+1*s,9*s,3.2*s);
   [-1,1].forEach(d=>el("ellipse",{cx:x+d*4.5*s,cy:y,rx:3.4*s,ry:2*s,fill:"#d98f00"},m));
   el("polygon",{points:PT([[x-2*s,y-19*s],[x+4*s,y-30*s],[x+1.5*s,y-24.5*s],[x+7*s,y-26*s],[x+1*s,y-17*s]]),fill:"#ffd21f",stroke:"#d98f00","stroke-width":.8*s,"stroke-linejoin":"round"},m);
-  el("circle",{cx:x,cy:y-10*s,r:10*s,fill:"url(#gPal)"},m);
+  el("circle",{cx:x,cy:y-10*s,r:10*s,fill:"url(#gPal)",stroke:"#a86f00","stroke-width":1*s},m);
   el("path",{d:`M${x-8.6*s} ${y-5*s} Q${x} ${y+1.5*s} ${x+8.6*s} ${y-5*s}`,stroke:"#36b3a8","stroke-width":2.2*s,fill:"none","stroke-linecap":"round"},m);
   [-1,1].forEach(d=>{ el("circle",{cx:x+d*3.7*s,cy:y-11.5*s,r:2.2*s,fill:"#2b2410"},m); el("circle",{cx:x+d*3.7*s-.7*s,cy:y-12.3*s,r:.8*s,fill:"#fff"},m); });
   el("path",{d:`M${x-2.2*s} ${y-7.2*s} Q${x} ${y-5.2*s} ${x+2.2*s} ${y-7.2*s}`,stroke:"#2b2410","stroke-width":1*s,fill:"none","stroke-linecap":"round"},m); }
@@ -397,9 +420,9 @@ function scene(){
   place();
   const defs=el("defs",{});
   const gr=el("linearGradient",{id:"sea",x1:0,y1:0,x2:0,y2:1},defs); el("stop",{offset:"0","stop-color":"#3f8fe0"},gr); el("stop",{offset:".55","stop-color":"#8cc8f2"},gr); el("stop",{offset:"1","stop-color":"#dff1fb"},gr); artDefs(defs);
-  el("rect",{x:-3000,y:-3000,width:WW+6000,height:HH+6000,fill:"url(#sea)"});
+  el("rect",{x:-3000,y:-3000,width:WW+6000,height:HH+6000,fill:"url(#sea)","fill-opacity":BB?0:1});
   for(let i=0;i<26;i++){ const x=(i*397+120)%WW, y=(i*683+90)%HH; el("ellipse",{cx:x,cy:y,rx:(80+(i%4)*28)*(BB?1.6:1),ry:(22+(i%3)*8)*(BB?1.9:1),fill:BB?"url(#puff)":"#fff",opacity:BB?.9:.5}); }
-  if(BB) for(let i=0;i<16;i++) islet(svg,(i*523+200)%WW,(i*811+300)%HH,.8+(i%3)*.3,i%2===0);
+  if(BB) for(let i=0;i<16;i++) islet(svg,(i*523+200)%WW,(i*811+300)%HH,.8+(i%3)*.3,i%3!==0,.5+(i%4)*.13);
   if(BB) svg=el("g",{transform:`rotate(45 ${CAMPX} ${CAMPY})`});
   const FENCE="#8a5a2b";
   // 地面的海岛:只有开局在这里
@@ -413,9 +436,12 @@ function scene(){
     lands.sort((p,q)=>(p.x+p.y)-(q.x+q.y));
     const cg=el("g",{"pointer-events":"none"});
     lands.forEach(d=>{ for(let t=124;t>48;t-=8){ const ins=(t-44)*.85; el("rect",{x:d.x+t+ins,y:d.y+t+ins,width:d.w-2*ins,height:d.h-2*ins,rx:26,fill:d.dark?"#332a36":(t>92?"#473a34":"#594940")},cg); }
-      for(let t=46;t>0;t-=6) el("rect",{x:d.x+t,y:d.y+t,width:d.w,height:d.h,rx:30,fill:d.dark?(t>12?"#54445a":"#6b5868"):(t>30?"#6e5643":(t>12?"#93714f":"#6c9a4c"))},cg); });
+      for(let t=46;t>0;t-=6) el("rect",{x:d.x+t,y:d.y+t,width:d.w,height:d.h,rx:30,fill:d.dark?(t>12?"#54445a":"#6b5868"):(t>30?"#6e5643":(t>12?"#93714f":"#93ad4a"))},cg); });
     lands.forEach(d=>{ if(d.dark||d.lv%3!==1) return; const xs=d.x+d.w*.3, ye=d.y+d.h-2, len=190;
-      el("polygon",{points:PT([[xs,ye],[xs+20,ye],[xs+20+len,ye+len],[xs+len,ye+len]]),fill:"url(#fall)"},cg); });
+      el("polygon",{points:PT([[xs,ye],[xs+20,ye],[xs+20+len,ye+len],[xs+len,ye+len]]),fill:"url(#fall)"},cg);
+      el("line",{x1:xs+10,y1:ye,x2:xs+10+len*.8,y2:ye+len*.8,stroke:"#fff","stroke-width":5,opacity:.8,class:"flow"},cg); });
+    lands.forEach((d,i)=>{ [[.2,1],[.78,.92],[1.04,.42]].forEach((q,j)=>{ const px=d.x+d.w*q[0]+118, py=d.y+d.h*q[1]+118, pg=el("g",{transform:bb(px,py)},cg);
+      el("ellipse",{cx:px,cy:py,rx:120+((i+j)%3)*30,ry:44+((i*2+j)%3)*10,fill:"url(#puff)",opacity:.92},pg); }); });
   }
   // 绳子:飞过去的那座岛、下一座岛,都用绳子牵着主营地
   if(0) areas.forEach(a=>{ if(a.lv===0||a.lv===MAXLV) return; if(a.st==="open"||a.st==="next")
@@ -435,7 +461,7 @@ function scene(){
       el("ellipse",{cx:a.cx,cy:a.cy,rx:44,ry:30,fill:"#9fb3c2",opacity:.75,stroke:"#fff","stroke-width":2,"stroke-dasharray":"5 5"},g);
       el("text",{x:a.cx,y:a.cy+5,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#fff"},g,"🎈 "+a.lv+" 级"); return; }
     el("rect",{x:a.x0-10,y:a.y0-10,width:a.w+20,height:a.h+20,rx:30,fill:a.lv===MAXLV?"#6b5868":"#f1e2b0"});
-    el("rect",{x:a.x0,y:a.y0,width:a.w,height:a.h,rx:22,fill:a.lv===MAXLV?(st==="mine"?"#b5d391":"#8b7488"):(st==="mine"?"#b5d391":(st==="open"?"#8fae72":(BB?"#55695f":"#7f97a8"))),stroke:st==="mine"?FENCE:"none","stroke-width":4});
+    el("rect",{x:a.x0,y:a.y0,width:a.w,height:a.h,rx:22,fill:a.lv===MAXLV?(st==="mine"?"#b5d391":"#8b7488"):(st==="mine"?"#b5d391":(st==="open"?(BB?"#b3c96a":"#8fae72"):(BB?"#55695f":"#7f97a8"))),stroke:st==="mine"?FENCE:"none","stroke-width":4});
   });
   // 路:地面一条路;飞上天空岛;每座岛上一只接一只
   if(!BB) areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; const ms=a.nodes.filter(n=>n.type!=="pal"); let px=null,py=null;
@@ -449,14 +475,15 @@ function scene(){
   if(BB) areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; a.nodes.forEach(n=>{ if(n.type==="pal") return;
     const done=!!S.done[n.id], lock=n.lv>S.hq, w=n.cw-6, h=n.ch-6, x=n.x-w/2, y=n.y-h/2;
     const fog=!done&&!avail(n), prev=n.k>0?a.nodes[n.k-1].id:null, reveal=!done&&!fog&&FLASH&&FLASH===prev;
-    el("rect",{x:x+4,y:y+4,width:w,height:h,rx:6,fill:done?"#b59c63":(fog?"#4d5d61":"#4f7a43"),"pointer-events":"none"});
-    const c=el("rect",{class:"node",x,y,width:w,height:h,rx:6,fill:done?"#ecdcae":(fog?(lock?"#5d6f73":"#7f9499"):"#8cc063"),stroke:done?"#b9a06c":(fog?"#6b7f85":"#ffe45c"),"stroke-width":done||fog?2:3});
+    el("rect",{x:x+4,y:y+4,width:w,height:h,rx:6,fill:done?"#b59c63":(fog?"#4d5d61":"#7d9a3c"),"pointer-events":"none"});
+    const c=el("rect",{class:"node",x,y,width:w,height:h,rx:6,fill:done?"#ecdcae":(fog?(lock?"#5d6f73":"#7f9499"):"#bcd564"),stroke:done?"#b9a06c":(fog?"#6b7f85":"#ffe45c"),"stroke-width":done||fog?2:3});
     c.onclick=()=>clickNode(n);
     if(fog||reveal){ const cg=el("g",{class:reveal?"flash":"","pointer-events":"none"}); for(let i=0;i<5;i++) el("ellipse",{cx:x+w*(.2+.3*(i%3))+(i>2?w*.15:0),cy:y+h*(i>2?.7:.32),rx:w*.36,ry:h*.33,fill:"url(#puff)",opacity:lock?.88:.98},cg); }
     if(FLASH===n.id) el("rect",{class:"flash",x:x-4,y:y-4,width:w+8,height:h+8,rx:8,fill:"#fff","pointer-events":"none"});
     if(!fog&&n.cw>70){ const dk=n.lv*5+n.k*3, put=(tx,ty,f)=>{ const dg=el("g",{transform:bb(tx,ty),"pointer-events":"none"}); f(dg,tx,ty); };
-      put(x+w*.13,y+h*.2,(dg,tx,ty)=>tree(dg,tx,ty,.9,dk%2===0));
-      if(!done){ put(x+w*.87,y+h*.82,(dg,tx,ty)=>tree(dg,tx,ty,.75,dk%2===1)); put(x+w*.85,y+h*.18,(dg,tx,ty)=>rock(dg,tx,ty,.9)); } }
+      if(!done) el("rect",{x,y,width:w,height:h,rx:6,fill:"url(#tuft)","pointer-events":"none"});
+      put(x+w*.13,y+h*.2,(dg,tx,ty)=>tree(dg,tx,ty,.9,dk%3!==0));
+      if(!done){ put(x+w*.87,y+h*.82,(dg,tx,ty)=>tree(dg,tx,ty,.75,dk%3!==1)); put(x+w*.84,y+h*.2,(dg,tx,ty)=>(dk%2?ruinArch:ruinPillar)(dg,tx,ty,.9)); } }
   }); });
   // 片区名
   areas.forEach(a=>{
