@@ -953,22 +953,38 @@ const G3=(function(){
   function mRuin(p,x,y,z,s){ const g=grp(p,x,y,z,s); box(g,0,0,30,30,11,"#a7a39a"); box(g,-9,13,12,4,11,"#8b867c",11); box(g,13,-8,4,12,9,"#6f6a61",11); const b=box(g,2,-2,3,3,22,"#6b4a2a",8); b.rotation.z=-.6; }
   GEO.spire=new T.LatheGeometry(Array.from({length:13},(_,i)=>{ const y=i/12; return new T.Vector2(.5*(1-Math.pow(y,2.3))+.012,y); }),10);   // 抛物线收尖的塔身
   const glowY=new T.MeshBasicMaterial({color:"#fff1a8"});
-  function mSpire(g,x,z,r,h,y0,c,tip,slit){ mesh(GEO.cyl,c,r,h*.3,r,x,y0+h*.15,z,g); mesh(GEO.spire,c,r,h*.7,r,x,y0+h*.3,z,g);
-    mesh(GEO.cyl,"#c7b48d",r*1.12,h*.025,r*1.12,x,y0+h*.3,z,g,false); mesh(GEO.cyl,"#c7b48d",r*.86,h*.02,r*.86,x,y0+h*.62,z,g,false);
-    if(slit) for(let k=0;k<4;k++){ const a=k*Math.PI/2+Math.PI/4; for(let m=0;m<3;m++) mesh(GEO.box,"#5d4c3c",r*.16,h*.07,r*.16,x+Math.cos(a)*r*(.47-m*.07),y0+h*(.36+m*.13),z+Math.sin(a)*r*(.47-m*.07),g,false); }
-    mesh(GEO.ball,tip,r*.2,r*.2,r*.2,x,y0+h*.985,z,g,false); mesh(GEO.cone,tip,r*.16,r*.5,r*.16,x,y0+h*1.03,z,g,false); }
-  function mCastle(p,x,y,z,s){ const g=grp(p,x,y,z,s), ST="#dccaa4", ST2="#cdb98f", ST3="#efe3c6", TIP=["#e8574a","#f4c542","#6fc3df","#ffffff"];
-    box(g,0,0,88,88,4,"#e9e2cf"); box(g,0,0,80,80,3,"#d8cdb2",4); box(g,0,44,34,10,2.4,"#e9e2cf");                       // 广场、台阶
-    box(g,0,0,36,64,34,ST,7); roof(g,0,0,40,68,41,14,ST2); box(g,0,0,64,30,28,ST,7); roof(g,0,0,68,34,35,12,ST2);          // 十字形的殿
-    [[0,34,1],[0,-34,-1]].forEach(q=>{ box(g,q[0],q[1],46,7,30,ST3,7);                                                   // 前后两面山墙:三道尖拱门、花窗
-      [-13,0,13].forEach((dx,k)=>{ const hh=k===1?17:12; box(g,dx,q[1]+q[2]*3.7,k===1?9:7,.8,hh,"#4c3b2c",7); roof(g,dx,q[1]+q[2]*3.7,k===1?9:7,.8,7+hh,6,"#4c3b2c"); });
-      mesh(GEO.cyl,"#7fd0e8",9,.8,9,0,31,q[1]+q[2]*3.8,g,false).rotation.x=Math.PI/2;
-      [-19.5,-6.5,6.5,19.5].forEach((dx,k)=>mSpire(g,dx,q[1]+q[2]*2,10.5,(k===1||k===2)?118:98,22,ST,TIP[k],true)); });
-    [[-34,0],[34,0]].forEach((q,k)=>{ box(g,q[0],0,7,24,26,ST3,7); [-8,8].forEach((dz,m)=>mSpire(g,q[0],dz,9.5,88,20,ST,TIP[(k*2+m+1)%4],false)); });   // 两侧各两座
-    [[-13,-13],[13,-13],[-13,13],[13,13]].forEach((q,k)=>mSpire(g,q[0],q[1],12,150,30,ST3,TIP[k],true));                   // 中间四座高塔
-    mSpire(g,0,0,20,200,36,ST3,"#fff1a8",true);                                                                         // 正中最高的主塔,顶上发光
-    mesh(GEO.box,glowY,2.2,16,2.2,0,250,0,g,false); mesh(GEO.box,glowY,11,2.2,2.2,0,252,0,g,false); mesh(GEO.box,glowY,2.2,2.2,11,0,252,0,g,false);
-    [[-36,36],[36,36],[-36,-36],[36,-36]].forEach(q=>{ mSpire(g,q[0],q[1],6,40,7,ST2,"#f4c542",false); });                   // 四角小尖塔
+  function mSpire(g,x,z,r,H,c,tip,slit){ const h=H/1.06;   // H 是从地面到塔尖的总高;r 是塔底直径
+    mesh(GEO.cyl,c,r,h*.3,r,x,h*.15,z,g); mesh(GEO.spire,c,r,h*.7,r,x,h*.3,z,g);
+    mesh(GEO.cyl,"#c7b48d",r*1.1,h*.02,r*1.1,x,h*.3,z,g,false); mesh(GEO.cyl,"#c7b48d",r*.9,h*.016,r*.9,x,h*.56,z,g,false); mesh(GEO.cyl,"#c7b48d",r*.62,h*.014,r*.62,x,h*.78,z,g,false);
+    if(slit) for(let k=0;k<4;k++){ const a=k*Math.PI/2+Math.PI/4; for(let m=0;m<3;m++) mesh(GEO.box,"#5d4c3c",r*.15,h*.06,r*.15,x+Math.cos(a)*r*(.47-m*.08),h*(.36+m*.13),z+Math.sin(a)*r*(.47-m*.08),g,false); }
+    mesh(GEO.ball,tip,r*.26,r*.26,r*.26,x,h*.985,z,g,false); mesh(GEO.cone,"#ffffff",r*.14,r*.6,r*.14,x,h*1.03,z,g,false); mesh(GEO.ball,tip,r*.12,r*.12,r*.12,x,h*1.06,z,g,false); }
+  /* 大本:按圣家堂完工设计的比例,1 个单位 = 1 米。十字形平面长 90、横翼宽 60、殿宽 45、中殿高 45、侧廊高 30;
+     正中主塔 172.5,后殿塔 138,四座福音塔 135;南立面四塔 112/120,东立面 98/107,西立面 102/112(尺寸凭公开资料记的,没逐项核) */
+  function mCastle(p,x,y,z,s){ const g=grp(p,x,y,z,s), ST="#dccaa4", ST2="#c9b58b", ST3="#efe3c6", RED="#e8574a", YEL="#f4c542", BLU="#6fc3df", zc=-15;
+    box(g,0,0,86,116,1.6,"#ece5d2"); box(g,0,62,30,8,1.2,"#e2d9c2");                                                        // 广场、正门台阶
+    [[0,-57,86,2],[0,57,86,2],[-42,0,2,116],[42,0,2,116]].forEach((q,k)=>{ if(k===1){ box(g,-29,57,28,2,7,ST2,1.6); box(g,29,57,28,2,7,ST2,1.6); } else box(g,q[0],q[1],q[2],q[3],7,ST2,1.6); });   // 回廊矮墙
+    [[-36,-50],[36,-50]].forEach(q=>{ box(g,q[0],q[1],11,11,14,ST,1.6); mesh(GEO.sph,ST3,11,12,11,q[0],15.6,q[1],g); mSpire(g,q[0],q[1],3,40,ST3,YEL,false); });      // 后面两角的圣器室
+    box(g,0,5,45,80,30,ST,1.6); box(g,0,5,16,80,15,ST3,31.6); roof(g,0,5,18,82,46.6,7,ST2);                                    // 殿:两侧侧廊 30 高,中殿 45 高
+    box(g,0,zc,60,30,30,ST,1.6); box(g,0,zc,60,14,15,ST3,31.6); roof(g,0,zc,62,16,46.6,7,ST2);                                 // 横翼
+    mesh(GEO.cyl,ST,30,30,30,0,16.6,-35,g); mesh(GEO.cyl,ST3,17,15,17,0,39,-35,g); mesh(GEO.cone,ST2,18,9,18,0,51,-35,g);          // 后殿(半圆)
+    for(let k=0;k<7;k++){ const a=Math.PI+(k+.5)/7*Math.PI; mSpire(g,Math.cos(a)*16,-35+Math.sin(a)*16,3.4,44,ST3,k%2?YEL:RED,false); }   // 后殿一圈小尖塔
+    for(let k=0;k<5;k++){ const zz=41-k*7.6;                                                                                 // 两侧彩窗:东边冷色、西边暖色;屋檐一排小尖顶
+      box(g,22.7,zz,.8,3.6,17,["#4fb7e6","#49c59a","#7fd68a","#49c59a","#4fb7e6"][k],8,false); box(g,-22.7,zz,.8,3.6,17,["#ffb347","#ff7a45","#e8574a","#ff7a45","#ffb347"][k],8,false);
+      box(g,8.2,zz,.6,3,8,"#bfe9ff",35,false); box(g,-8.2,zz,.6,3,8,"#ffe2a8",35,false);
+      mesh(GEO.cone,ST3,2.6,8,2.6,22,35.6,zz+3.8,g,false); mesh(GEO.cone,ST3,2.6,8,2.6,-22,35.6,zz+3.8,g,false); }
+    const door=(dx,dz,ax,big)=>{ const hh=big?17:12, w=big?8:5.5; box(g,dx,dz,ax?.8:w,ax?w:.8,hh,"#4c3b2c",1.6,false); roof(g,dx,dz,ax?.8:w,ax?w:.8,1.6+hh,5,"#4c3b2c"); };
+    box(g,0,46.5,45,3,38,ST3,1.6); roof(g,0,46.5,22,3,39.6,12,ST3); [-13,0,13].forEach((dx,k)=>door(dx,48.2,0,k===1));        // 南立面(正门):三道尖拱门、玫瑰窗、四塔
+    mesh(GEO.cyl,BLU,9,.8,9,0,31,48.3,g,false).rotation.x=Math.PI/2; mesh(GEO.cyl,"#ffe9a0",4,.9,4,0,31,48.4,g,false).rotation.x=Math.PI/2;
+    [[-18,112],[-6,120],[6,120],[18,112]].forEach((q,k)=>mSpire(g,q[0],44,8.4,q[1],ST3,[RED,YEL,YEL,RED][k],true));
+    [[1,98,107,ST],[-1,102,112,ST3]].forEach(f=>{ const fx0=f[0]*31.5; box(g,fx0,zc,3,30,34,f[3],1.6); roof(g,fx0,zc,3,16,35.6,11,f[3]);   // 东、西两个立面各四塔
+      [-9,0,9].forEach((dz,k)=>door(fx0+f[0]*1.7,zc+dz,1,k===1)); mesh(GEO.cyl,f[0]>0?"#49c59a":"#ff7a45",7,.8,7,fx0+f[0]*1.8,29,zc,g,false).rotation.z=Math.PI/2;
+      [[-18,f[1]],[-6,f[2]],[6,f[2]],[18,f[1]]].forEach((q,k)=>mSpire(g,f[0]*29,zc+q[0],8,q[1],f[3],[YEL,RED,RED,YEL][k],true)); });
+    [[-10,-10],[10,-10],[-10,10],[10,10]].forEach((q,k)=>{ mSpire(g,q[0],zc+q[1],12.5,135,ST3,[YEL,BLU,RED,"#ffffff"][k],true); });   // 四座福音塔
+    mSpire(g,0,-37,14,134,ST3,"#bfe9ff",true); mesh(GEO.ball,glowY,3.4,3.4,3.4,0,136,-37,g,false);                              // 后殿上的高塔,顶上一颗发光的星
+    for(let k=0;k<6;k++){ const o=mesh(GEO.cone,glowY,1.4,7,1.4,0,136,-37,g,false); o.rotation.z=k*Math.PI/3; o.translateY(3.4); }
+    mSpire(g,0,zc,20,157,ST3,"#fff1a8",true);                                                                               // 正中主塔,连十字架共 172.5
+    mesh(GEO.box,glowY,2,17,2,0,164,zc,g,false); mesh(GEO.box,glowY,10,2,2,0,166,zc,g,false); mesh(GEO.box,glowY,2,2,10,0,166,zc,g,false);
+    [[-38,60],[38,60]].forEach(q=>{ mTree(g,q[0],1.6,q[1]-8,1.1,false); mTree(g,q[0],1.6,q[1]-24,1,true); });
     return g; }
   /* 地块的三种样子:盖着雾 → 荒废(裂地、碎石、枯树、残墙)→ 打下来后整洁(绿地、树篱、石板、花) */
   const GROW={}, GROWMS=1600, back=x=>{ x=Math.max(0,Math.min(1,x)); return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2); };
@@ -1154,9 +1170,9 @@ const G3=(function(){
     if(S.hq===0){ if(canUp){ lab(`<span class="bd bob tk">🔨</span>`,CX,70,CY); lab(`<span class="up">▲ 建营地</span>`,CX,8,CY+50); lab(`<span class="hd bob">👆</span>`,CX+30,20,CY+30);
         pickBox(CX,6,CY+4,70,60,70,{id:"hq",main:true,hot:true}); } }
     else { const act=canUp||raidNow;
-      const gd=new T.Mesh(GEO.disc,new T.MeshBasicMaterial({color:"#ffd65a",transparent:true,opacity:.38,depthWrite:false})); gd.scale.set(74,1,74); gd.position.set(CX,7.2,CY+4); dyn.add(gd);
-      const rg=new T.Mesh(GEO.ring,new T.MeshBasicMaterial({color:raidNow?"#d1493f":"#ffb300",transparent:true,opacity:.95,depthWrite:false})); rg.scale.set(64,1,64); rg.position.set(CX,7.6,CY+4); dyn.add(rg); if(act) pulses.push(rg);
-      const cs=.8+S.hq*.014, ch=262*cs; mCastle(dyn,CX,6,CY+4,cs); pickBox(CX,6,CY+4,88*cs,ch*.8,88*cs,{id:"hq",main:true,hot:act});
+      const gd=new T.Mesh(GEO.disc,new T.MeshBasicMaterial({color:"#ffd65a",transparent:true,opacity:.38,depthWrite:false})); const cs=1.25+S.hq*.025, ch=176*cs; gd.scale.set(74*Math.max(1,cs*.86),1,74*Math.max(1,cs*.86)); gd.position.set(CX,7.2,CY+4); dyn.add(gd);
+      const rg=new T.Mesh(GEO.ring,new T.MeshBasicMaterial({color:raidNow?"#d1493f":"#ffb300",transparent:true,opacity:.95,depthWrite:false})); rg.scale.set(64*Math.max(1,cs*.86),1,64*Math.max(1,cs*.86)); rg.position.set(CX,7.6,CY+4); dyn.add(rg); if(act) pulses.push(rg);
+      mCastle(dyn,CX,6,CY+4,cs); pickBox(CX,6,CY+4,66*cs,ch*.8,96*cs,{id:"hq",main:true,hot:act});
       lab(`<span class="lv">大本 ${S.hq} 级</span>`+(raidsWon()?`<br><span class="st">🐾${"★".repeat(raidsWon())}</span>`:""),CX+34,10,CY+56);
       if(canUp) lab(`<span class="up bob">▲ 可升级</span>`,CX,ch+16,CY+4);
       if(raid&&raidNow){ mDragon(dyn,CX-80,ch+60,CY-80,1.75); lab(`<span class="rd">巨龙到了 · 迎战</span>`,CX,ch+16,CY+4); } }
