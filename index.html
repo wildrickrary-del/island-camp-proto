@@ -180,6 +180,33 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 .l3 .big{color:#fff;font-size:17px;text-shadow:0 1px 4px #000}
 .l3 .hp i{display:inline-block;width:18px;height:9px;border-radius:3px;margin:0 2px;background:#5b6b7d;border:1.5px solid #fff}
 .l3 .hp i.on{background:#e5483d}
+/* 界面换轻:细白线、半透明深色底、细一点的字;亮色只留金色(己方)和红色(龙) */
+#hud div{background:rgba(14,22,34,.5);border:1px solid rgba(255,255,255,.38);box-shadow:none;font-weight:400;backdrop-filter:blur(3px)}
+#hud div:first-child{background:rgba(14,22,34,.5);border:1px solid #ffd978;color:#ffe9a8}
+#hud b{font-weight:600}
+#goal{background:rgba(14,22,34,.55);border:1px solid rgba(255,255,255,.38);box-shadow:none;backdrop-filter:blur(3px)}
+#goal.mini{font-weight:500}
+#drgCd{background:rgba(14,22,34,.55);border:1px solid rgba(255,255,255,.38);box-shadow:none;font-weight:500}
+#drgCd.on{background:rgba(150,24,24,.78);border-color:#ff8a7a}
+#task{background:rgba(14,22,34,.62);border:1px solid rgba(255,255,255,.42);box-shadow:none;backdrop-filter:blur(3px)}
+#task .l{color:rgba(255,255,255,.7)}
+#task .x{font-weight:500}
+#task button{background:none;border:1.5px solid #ffd978;color:#ffe9a8;font-weight:600;border-radius:16px;padding:6px 16px;box-shadow:0 0 10px rgba(255,217,120,.45)}
+#nav{background:rgba(10,16,26,.9);border-top:1px solid rgba(255,255,255,.25)}
+#nav button{background:none;color:#fff;font-weight:500;border:0;border-right:1px solid rgba(255,255,255,.22)}
+#nav button:last-child{border-right:0;border-left:1px solid rgba(255,255,255,.22)}
+#nav span{color:rgba(255,255,255,.72)}
+#v3d button{background:rgba(14,22,34,.5);color:#fff;border:1px solid rgba(255,255,255,.38)}
+#hqMark{background:rgba(14,22,34,.6);border:1px solid #ffd978;color:#ffe9a8;font-weight:500;box-shadow:none}
+.l3{font-weight:500}
+.l3 .pl{background:rgba(14,22,34,.6);border:1px solid rgba(255,255,255,.5);font-weight:500}
+.l3 .lv{background:rgba(14,22,34,.62);border:1px solid #ffd978;color:#ffe9a8;font-weight:600}
+.l3 .up{background:rgba(14,22,34,.62);border:1.5px solid #ffd978;color:#ffe9a8;font-weight:600;box-shadow:0 0 10px rgba(255,217,120,.5)}
+.l3 .bd{background:rgba(14,22,34,.82);border:2px solid #ffd978;color:#ffe9a8;line-height:24px;box-shadow:0 0 8px rgba(255,217,120,.55)}
+.l3 .bd.tk{border-color:#ffd978;box-shadow:0 0 0 3px rgba(255,217,120,.45)}
+.l3 .bd.pw{background:rgba(14,22,34,.66);border-color:#ffd978}
+.l3 .gi{background:rgba(14,22,34,.66);border:1px solid #ffd978}
+.l3 .rd{background:rgba(150,24,24,.8);border:1px solid #ff8a7a;font-weight:500}
 .banner{background:#fff3d6;border:1px solid #f1d089;border-radius:8px;padding:6px 8px;font-size:12px}
 </style>
 </head>
@@ -199,7 +226,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
       <div id="hqMark" title="点一下回大本"></div>
       <div id="drgCd"></div>
       <div id="task"><div><div class="l">任务(一次一条)</div><div class="x" id="taskText"></div></div><button id="taskGo">去做</button></div>
-      <div id="nav"><button id="nPal">🐾 帕萌</button><span>世界频道 · 系统:欢迎来到天空岛<br>伙伴帕萌:再拼回一块碎片吧</span><button id="nWorld">🌍 大世界</button></div>
+      <div id="nav"><button id="nPal">帕萌</button><span>世界频道 · 系统:欢迎来到天空岛<br>伙伴帕萌:再拼回一块碎片吧</span><button id="nWorld">大世界</button></div>
       <div id="pop"></div>
       <div id="raidFx"></div>
       <div id="toast"></div>
@@ -1011,13 +1038,13 @@ const G3=(function(){
   function card(p,key,x,y,z,w,dim){ const s=new T.Sprite(sprMat(key,dim)); s.center.set(.5,key==="dragon"?.25:.136); s.position.set(x,y,z); s.scale.set(w,w*1.1,1); p.add(s); if(!dim){ s.userData.y=y; hops.push(s); if(key==="pal"){ const h=new T.Sprite(haloM); h.position.set(x,y+w*.42,z); h.scale.set(w*1.5,w*1.5,1); h.renderOrder=-1; p.add(h); s.userData.halo=h; } } return s; }
 
   /* 模型:尺寸和配色照平面版那几件,用方块、棱锥、球拼 */
-  function mTree(p,x,y,z,s,gold){ const g=grp(p,x,y,z,s); sway.push(g); mesh(GEO.cyl,"#7a5230",2,14,2,0,7,0,g); const c=gold?"#f4c542":"#dba93a";
+  function mTree(p,x,y,z,s,gold){ const g=grp(p,x,y,z,s); sway.push(g); mesh(GEO.cyl,"#7a5230",2,14,2,0,7,0,g); const c=gold?"#f4c542":"#d6ad58";
     [[-6,16,2,8],[6,17,-2,8],[0,24,0,10.5]].forEach(q=>mesh(GEO.ball,c,q[3],q[3]*.92,q[3],q[0],q[1],q[2],g)); }
   function mRock(p,x,y,z,s,c){ const o=mesh(GEO.rock,c||"#a7a294",s,s*.8,s*.9,x,y,z,p); o.rotation.set(fx(x)*3,fx(z)*3,fx(x+z)*3); return o; }
   function mPillar(p,x,y,z,s){ const g=grp(p,x,y,z,s); box(g,0,0,10,10,4,"#d6cdb2"); box(g,0,0,7,7,20,"#ece4cb",4); const t=box(g,0,0,7,7,5,"#d3caaf",24); t.rotation.z=.35; box(g,12,6,12,6,5,"#e2d9bf"); mesh(GEO.box,glow,4,1.2,4,0,24.6,0,g,false); }
   function mArch(p,x,y,z,s){ const g=grp(p,x,y,z,s); box(g,-12,0,7,7,24,"#ece4cb"); box(g,12,0,7,7,24,"#ece4cb"); box(g,0,0,34,8,6,"#ded5ba",24); mesh(GEO.box,glow,10,1.2,3,-4,30.6,0,g,false); }
   function mDais(p,x,y,z,s){ const g=grp(p,x,y,z,s); box(g,0,0,26,26,3,"#d6cdb2"); box(g,0,0,19,19,3,"#e2d9bf",3); box(g,0,0,12,12,3,"#ece4cb",6); mesh(GEO.ball,glow,3.4,3.4,3.4,0,14,0,g,false); }
-  const WALL="#f4f0e6", RF="#3f7fd9", RF2="#5b95e6", ACC="#ffb703";       // 主营地配色:白墙、蓝顶、少量橙色点缀
+  const WALL="#f4f0e6", RF="#5f86b8", RF2="#7d9dc6", ACC="#ffb703";       // 主营地配色:白墙、蓝顶、少量橙色点缀
   function mBld(p,x,y,z,k,s){ const o=grp(p,x,y,z,s), g=grp(o,0,0,0); g.scale.y=1.28;
     if(k===0){ box(g,0,0,30,30,18,WALL); box(g,0,15.3,8,1,11,"#8a6a4a"); box(g,15.3,0,1,8,7,"#bfe0ff",7); roof(g,0,0,39,39,18,20,RF); }                      // 住屋
     else if(k===1){ box(g,0,0,46,46,2.4,"#b98a55"); for(let i=-2;i<=2;i++) box(g,-5,i*9,30,3,2.2,"#7fbf4a",2.4); mesh(GEO.cyl,WALL,6,16,6,15,8+2.4,-13,g); mesh(GEO.cone,RF,7.4,8,7.4,15,22.4,-13,g); const wm=grp(g,15,19,-8.4); mesh(GEO.box,"#fffaf0",2.4,22,.8,0,0,0,wm); mesh(GEO.box,"#fffaf0",22,2.4,.8,0,0,0,wm); mesh(GEO.box,ACC,3.4,3.4,1.4,0,0,0,wm); spins.push(wm); }   // 农田 + 粮仓
@@ -1205,7 +1232,7 @@ const G3=(function(){
     lands.forEach(d=>{ const far=d.st==="far"&&!d.dark, W=d.w+28, H=d.h+28;
       const rim=d.dark?"#7c6878":(far?"#b9c3c4":"#e6dfcc"), side=d.dark?"#54445a":(far?"#b9ad98":"#8a6c50");
       const sl=new T.Mesh(slabGeo(W,H,30,46),[mat(rim),mat(side)]); sl.position.set(d.x,0,d.z); sl.receiveShadow=true; sl.castShadow=true; dyn.add(sl);
-      const top=d.st==="camp"?(S.hq>=1?"#e6dfcc":"#a9b78c"):(d.dark?(d.st==="mine"?"#a8d672":"#8b7488"):(d.st==="mine"?"#a8d672":(d.st==="open"?"#b3c96a":(far?"#dcd8cc":"#cfcabd"))));
+      const top=d.st==="camp"?(S.hq>=1?"#e6dfcc":"#a9b78c"):(d.dark?(d.st==="mine"?"#a9c98c":"#8b7488"):(d.st==="mine"?"#a9c98c":(d.st==="open"?"#b6c48c":(far?"#dcd8cc":"#cfcabd"))));
       const tp=new T.Mesh(slabGeo(d.w-4,d.h-4,22,2),[mat(top),mat(top)]); tp.position.set(d.x,2,d.z); tp.receiveShadow=true; dyn.add(tp);
       const rc=d.dark?"#3b3040":"#6a5545", Hh=300+(d.lv*37%130);
       const sp=mesh(SPK[d.lv%5],rc,W*.5,Hh,H*.5,d.x,-30-Hh/2,d.z,dyn,false); sp.receiveShadow=false;
@@ -1252,7 +1279,7 @@ const G3=(function(){
     areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; a.nodes.forEach(n=>{ if(n.type==="pal") return;
       const done=!!S.done[n.id], lock=n.lv>S.hq, w=n.cw-6, h=n.ch-6, y0=hy(n.y)+2, fog=!done&&!avail(n);
       if(FLASH===n.id&&!(now-GROW[n.id]<3000)) GROW[n.id]=now;
-      const c=done?"#a8d672":(fog?(lock?"#bfc3c4":"#cfd2d0"):"#a39a7c");
+      const c=done?"#a9c98c":(fog?(lock?"#bfc3c4":"#cfd2d0"):"#a39a7c");
       if(!done) box(dyn,n.x,n.y,w+5,h+5,2.4,fog?"#c6c1b3":"#ffe45c",y0,false);
       const lift=done?7:0; const t=box(dyn,n.x,n.y,w,h,4+lift,c,y0,false); t.castShadow=done; t.userData={id:n.id}; picks.push(t);
       if(fog){ cloud(dyn,n.x-w*.2,y0+22,n.y-h*.1,w*1.25,h*.7,lock?1:0); cloud(dyn,n.x+w*.22,y0+20,n.y+h*.16,w*1.1,h*.62,lock?1:0); }
