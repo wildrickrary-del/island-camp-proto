@@ -131,9 +131,9 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
     </div>
   </div>
   <div id="colOver">
-    <div class="ttl">② 地图俯视 <span>气球 = 没飞到,灰 = 下一座,绿 = 在打,围栏 = 已贴上,白框 = 镜头</span></div>
+    <div class="ttl">② 地图俯视 <span>云 = 没解锁,灰 = 下一片,绿 = 在打,围栏 = 已收回,白框 = 镜头</span></div>
     <div id="overs">
-      <div><svg id="over0" preserveAspectRatio="xMidYMid meet"></svg>天上:主营地在正中,抓回来的岛一圈圈贴在旁边;最下面是地面的海岛,最上面是龙巢</div>
+      <div><svg id="over0" preserveAspectRatio="xMidYMid meet"></svg>天上:大本在正中,领地连成一片,从大本往外一圈圈解锁;最下面是地面的海岛,最上面是龙巢</div>
     </div>
   </div>
   <div id="colCtl">
@@ -181,7 +181,7 @@ L.forEach(cf=>{ const lv=cf.lv, a={lv,cf,nodes:[],dir:lv%2===0?1:-1,w:G-28,h:CH-
 function areaState(a){ return a.lv===0?"mine":(S.hq<a.lv?(a.lv===S.hq+1?"next":"far"):(bossDone(a.lv)?"mine":"open")); }
 function place(){ areas.forEach(a=>{
   if(a.lv===0){ a.x0=0; a.y0=0; a.cx=GROUND.x0+GROUND.w/2; a.cy=GROUND.y0+GROUND.h/2; a.st="mine"; }
-  else { const [i,j]=SLOT[a.lv], st=areaState(a); let f=a.lv===MAXLV?0:(st==="mine"?0:(st==="open"?.5:(st==="next"?1:1.6)));
+  else { const [i,j]=SLOT[a.lv], st=areaState(a); let f=0; // 照 Last War:地块连成一片,不再飘在远处
     if(i===0&&j===1&&f>1) f=1;
     a.cx=CAMPX+(i+Math.sign(i)*f)*G; a.cy=CAMPY+(j+Math.sign(j)*f)*CH; a.x0=a.cx-a.w/2; a.y0=a.cy-a.h/2; a.st=st; }
   a.nodes.forEach(n=>{ n.x=a.x0+n.ox; n.y=a.y0+n.oy; }); }); }
@@ -268,6 +268,7 @@ function applyVB(){ // 手机竖屏 + 斜着看;镜头只在升大本时自己�
   const r=gsvg.getBoundingClientRect(), ar=(r.height||780)/(r.width||390), w=vb[2]||VW, h=w*ar/TILT;
   const cx=Math.max(-HH,Math.min(WW+HH,vb[0]+w/2)), cy=Math.max(-HH,Math.min(HH*2,vb[1]+VW/2)), x=cx-w/2, y=cy-h*0.60;
   gsvg.setAttribute("viewBox",[x,y,w,h].join(" "));
+  { const g=gsvg.querySelector("#hqG"), k=Math.max(1,Math.min(2.4,w/ZW*.85)); if(g) g.setAttribute("transform",`translate(${CX} ${CY}) rotate(-45) scale(${k} ${k/TILT}) translate(${-CX} ${-CY})`); }
   document.querySelectorAll("#overs .cam").forEach(c=>{c.setAttribute("x",x);c.setAttribute("width",w);c.setAttribute("y",y);c.setAttribute("height",h);c.setAttribute("transform",`rotate(-45 ${CAMPX} ${CAMPY})`);});
 }
 function fit(){ // 整页按 1600×900 设计,整体缩放到窗口大小,任何窗口和缩放比例下排版都一样
@@ -280,7 +281,13 @@ function setVB(t,instant){vbTarget=t; cancelAnimationFrame(vbAnim); if(instant){
   const dur=Math.max(350,Math.min(950,Math.hypot(t[0]+t[2]/2-from[0]-from[2]/2,t[1]-from[1])*1.1));
   (function step(now){const u=Math.min(1,(now-t0)/dur), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; vb=from.map((v,i)=>v+(t[i]-v)*e); applyVB(); if(u<1) vbAnim=requestAnimationFrame(step);})(t0);}
 const ZW=320; let ZOOM=1;   // 照 Last War 第一天:全程一个远近,镜头对着眼前要做的事,大本不必在画面里
-function focusBox(lv){ place(); const t=nextTask(), w=ZW/ZOOM, [tx,ty]=t.n?rot(t.n.x,t.n.y):rot(CX,CY); return [tx-w/2,ty-VW/2,w,VW]; }
+function focusBox(lv){ place(); const t=nextTask(), z=ZW/ZOOM;
+  if(lv===0){ const [tx,ty]=t.n?rot(t.n.x,t.n.y):rot(CX,CY); return [tx-z/2,ty-VW/2,z,VW]; }
+  const a=areas[lv], [ax,ay]=rot(a.cx,a.cy), [hx,hy]=rot(CX,CY), r=gsvg.getBoundingClientRect(), ar=(r.height||780)/(r.width||390);
+  const half=lv===MAXLV?150:(a.w+a.h)/2*Math.SQRT1_2, dx=Math.abs(ax-hx), dy=Math.abs(ay-hy);
+  const w=Math.max(z,(dx+half+120)/.90,(dy+half*2+90)/(.52*ar/TILT));   // 大本一头、这片岛一头,都装进画面
+  const mx=(ax+hx)/2+(ax>hx?1:-1)*(half-120)/2, my=(ay+hy)/2;
+  return [mx-w/2,my-VW/2+w*ar/TILT*.07,w,VW]; }
 function safeBox(b){ // 任务目标不能被上面的目标牌、下面的任务条挡住,也不能在屏幕外
   place(); const t=nextTask(), [tx,ty]=t.n?rot(t.n.x,t.n.y):[CX,CY];
   const r=gsvg.getBoundingClientRect(), ar=(r.height||780)/(r.width||390), w=b[2]||VW, h=w*ar/TILT, x=b[0], y=b[1]+VW/2-h*0.60;
@@ -288,7 +295,7 @@ function safeBox(b){ // 任务目标不能被上面的目标牌、下面的任�
   if(tx<x+w*.14) dx=tx-(x+w*.14); else if(tx>x+w*.86) dx=tx-(x+w*.86);
   if(ty<y+h*.24) dy=ty-(y+h*.24); else if(ty>y+h*.82) dy=ty-(y+h*.82);
   return [b[0]+dx,b[1]+dy,b[2],b[3]]; }
-function seeTask(){ if(dragged||QUIET) return; const b=(vbTarget||vb).slice(); b[0]+=(b[2]-ZW/ZOOM)/2; b[2]=ZW/ZOOM; setVB(nextTask().n?safeBox(b):focusBox(S.hq)); }
+function seeTask(){ if(dragged||QUIET) return; setVB(safeBox(focusBox(S.hq))); }
 function camera(instant){ dragged=false; setVB(safeBox(focusBox(S.hq)),instant); }
 
 function draw(){
@@ -312,11 +319,11 @@ function scene(){
     el("rect",{x:gx-17,y:g0.y0+30,width:34,height:g0.h-30,fill:"#d9cba0"});
     const x=g0.x0+12, y=g0.y0+g0.h-12; el("text",{x,y,"font-size":12,"font-weight":700,fill:"#26401c",transform:bb(x,y)},null,"地面 · 落地海滩"); }
   // 绳子:飞过去的那座岛、下一座岛,都用绳子牵着主营地
-  areas.forEach(a=>{ if(a.lv===0||a.lv===MAXLV) return; if(a.st==="open"||a.st==="next")
+  if(0) areas.forEach(a=>{ if(a.lv===0||a.lv===MAXLV) return; if(a.st==="open"||a.st==="next")
     el("line",{x1:CX,y1:CAMPY,x2:a.cx,y2:a.cy,stroke:a.st==="open"?"#b98548":"#ffffff","stroke-width":a.st==="open"?5:3,"stroke-dasharray":a.st==="open"?"":"6 9",opacity:.85}); });
   // 主营地所在的第一座天空岛
   el("rect",{x:CAMP.x0-10,y:CAMP.y0-10,width:CAMP.w+20,height:CAMP.h+20,rx:30,fill:"#f1e2b0"});
-  el("rect",{x:CAMP.x0+2,y:CAMP.y0+2,width:CAMP.w-4,height:CAMP.h-4,rx:22,fill:S.hq>=1?"#e3d3a6":"#a9b78c",stroke:S.hq>=1?FENCE:"none","stroke-width":5});
+  el("rect",{x:CAMP.x0+2,y:CAMP.y0+2,width:CAMP.w-4,height:CAMP.h-4,rx:22,fill:S.hq>=1?"#ecd9a0":"#a9b78c",stroke:S.hq>=1?(BB?"#ffb300":FENCE):"none","stroke-width":BB?8:5});
   { const x=CAMP.x0+12, y=CAMP.y0+22; el("text",{x,y,"font-size":12,"font-weight":700,fill:"#4a3a12",opacity:.9,transform:bb(x,y)},null,S.hq>=1?"主营地(第一座天空岛)":"第一座天空岛"); }
   // 其余天空岛:远的只是一只气球;飞过去以后看得清;打下来就贴到主营地旁
   areas.forEach(a=>{ if(a.lv===0){ a.open=true; a.next=false; return; }
@@ -417,11 +424,20 @@ function scene(){
     if(0) el("text",{x:CX,y:CY+(canUp?-4:6),"text-anchor":"middle","font-size":canUp?26:13,fill:"#6b4a12","font-weight":700},hq,canUp?"🛖":"空岛");
     if(canUp) el("text",{x:CX,y:CY+26,"text-anchor":"middle","font-size":15,"font-weight":700,fill:"#b26a00"},hq,"▲ 建营地");
   }else{
+    if(BB){ hq.setAttribute("id","hqG");
+      el("circle",{cx:CX,cy:CY-4,r:52,fill:"#ffd65a",opacity:.35},hq);
+      el("circle",{cx:CX,cy:CY-4,r:40,fill:"#fff3c4",stroke:raidNow?"#d1493f":"#ffb300","stroke-width":(canUp||raidNow)?7:5,class:(canUp||raidNow)?"pulse":""},hq);
+      el("text",{x:CX,y:CY+14,"text-anchor":"middle","font-size":50},hq,"🏰");
+      el("rect",{x:CX-46,y:CY+24,width:92,height:24,rx:12,fill:"#1f5fc0",stroke:"#fff","stroke-width":2.5},hq);
+      el("text",{x:CX,y:CY+41,"text-anchor":"middle","font-size":14,"font-weight":800,fill:"#fff"},hq,`大本 ${S.hq} 级`);
+      if(canUp){ const b=el("g",{class:"bob"},hq); el("rect",{x:CX-40,y:CY-82,width:80,height:24,rx:12,fill:"#ffb703",stroke:"#fff","stroke-width":2.5},b); el("text",{x:CX,y:CY-65,"text-anchor":"middle","font-size":13,"font-weight":800,fill:"#3a2a00"},b,"▲ 可升级"); }
+      if(raidsWon()) el("text",{x:CX,y:CY+66,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#6b4a12"},hq,"🐾"+"★".repeat(raidsWon()));
+    }else{
     el("circle",{cx:CX,cy:CY,r:R0-8,fill:"#fff7e0",stroke:raidNow?"#d1493f":(canUp?"#ffb300":"#c99b4a"),"stroke-width":(canUp||raidNow)?6:4,class:(canUp||raidNow)?"pulse":""},hq);
     el("text",{x:CX,y:CY-6,"text-anchor":"middle","font-size":26},hq,"🛖");
     el("text",{x:CX,y:CY+22,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#6b4a12"},hq,`大本 ${S.hq} 级`);
     if(canUp) el("text",{x:CX,y:CY+44,"text-anchor":"middle","font-size":13,fill:"#b26a00","font-weight":700},hq,"▲ 可升级");
-    if(raidsWon()) el("text",{x:CX,y:CY-44,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#6b4a12"},hq,"🐾"+"★".repeat(raidsWon()));
+    if(raidsWon()) el("text",{x:CX,y:CY-44,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#6b4a12"},hq,"🐾"+"★".repeat(raidsWon())); }
     if(raid&&raidNow){ el("text",{x:CX+58,y:CY-48,"text-anchor":"middle","font-size":40},hq,"🐲");
       el("rect",{x:CX+16,y:CY-44,width:118,height:24,rx:12,fill:"#d1493f"},hq);
       el("text",{x:CX+75,y:CY-27,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#fff"},hq,"巨龙到了 · 迎战"); }
@@ -529,7 +545,7 @@ function clickNode(n,won){
       <div class="row"><button class="g" onclick="closeDlg()">关掉</button></div>`);
     return;
   }
-  if(!won && !quiet() && $("cFight").checked){ const [nx,ny]=rot(n.x,n.y), w=ZW/ZOOM/1.3; PRE=(vbTarget||vb).slice(); setVB([nx-w/2,ny-VW/2,w,VW]); vbTarget=PRE.slice(); openFight(n); return; }
+  if(!won && !quiet() && $("cFight").checked){ const [nx,ny]=rot(n.x,n.y), w=Math.max(240,(vbTarget||vb)[2]/1.5); PRE=(vbTarget||vb).slice(); setVB([nx-w/2,ny-VW/2,w,VW]); vbTarget=PRE.slice(); openFight(n); return; }
   S.done[n.id]=1; S.tiles+=n.tiles;
   if(!quiet()){ FLASH=n.id; setTimeout(()=>{FLASH=null;},900); }
   pop("战力 +10");
@@ -649,7 +665,7 @@ $("stages").innerHTML=STAGES.map((x,i)=>`<button class="${i===0?"on":""}" onclic
 window.jump=jump;
 $("taskGo").onclick=()=>{ const t=nextTask(), cur=(vbTarget||vb), [tx,ty]=t.n?rot(t.n.x,t.n.y):rot(CX,CY), w=cur[2];
   const off=Math.abs(tx-(cur[0]+w/2))>w*.42||Math.abs(ty-(cur[1]+VW/2))>w*.9;
-  if((dragged||off)&&t.kind!=="end"){ dragged=false; setVB(focusBox(S.hq)); return; } doTask(); };
+  if((dragged||off)&&t.kind!=="end"){ dragged=false; setVB(safeBox(focusBox(S.hq))); return; } doTask(); };
 $("nPal").onclick=()=>toast("帕萌界面:原型不展开"); $("nWorld").onclick=()=>toast(S.hq>=CFG.dock_from_lv?"大世界:原型不展开":`大世界在大本 ${CFG.dock_from_lv} 级开放`);
 $("hHq").parentNode.style.cursor="pointer"; $("hHq").parentNode.onclick=()=>upgradeHQ();
 $("bReset").onclick=()=>{closeFight();raidEnd();stopAuto();S=fresh();follow=true;closeDlg();draw();camera(true);};
@@ -663,7 +679,7 @@ $("mask").onclick=e=>{if(e.target.id==="mask")closeDlg();};
 window.closeDlg=closeDlg;window.goHQ=goHQ;window.goPal=goPal;window.finishUp=finishUp;window.toast=toast;window.raidNext=raidNext;
 window.__proto={state:()=>S,power,nextTask,doTask,clickNode,nodeById,areas,upgradeHQ,finishUp,raidFight,raidNext,raidNeed};
 OV[0].setAttribute("viewBox",[0,0,WW,HH].join(" "));
-function zoomTo(z){ ZOOM=Math.max(.8,Math.min(1.3,z)); cancelAnimationFrame(vbAnim); const c=vb[0]+vb[2]/2; vb[2]=ZW/ZOOM; vb[0]=c-vb[2]/2; vbTarget=vb.slice(); applyVB(); }
+function zoomTo(z){ const o=ZOOM; ZOOM=Math.max(.6,Math.min(1.6,z)); cancelAnimationFrame(vbAnim); const c=vb[0]+vb[2]/2; vb[2]=vb[2]*o/ZOOM; vb[0]=c-vb[2]/2; vbTarget=vb.slice(); applyVB(); }
 gsvg.addEventListener("wheel",e=>{ e.preventDefault(); zoomTo(ZOOM*(e.deltaY<0?1.08:1/1.08)); },{passive:false});
 { let d=null, moved=false; const pts=new Map(); let pinch=null;   // 像 Last War 一样可以自己拖着看、双指缩放
   const span=()=>{ const a=[...pts.values()]; return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); };
