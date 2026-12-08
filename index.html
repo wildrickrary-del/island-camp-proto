@@ -137,7 +137,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 @keyframes wxfall{to{background-position:0 96px}}
 @keyframes wxrain{to{background-position:-18px 96px}}
 @keyframes wxbolt{0%,88%,93%,100%{opacity:0}89%{opacity:.85}91%{opacity:.15}92%{opacity:.6}}
-#dcard{position:absolute;left:0;right:0;top:34%;pointer-events:none;text-align:center;opacity:0;z-index:30;padding:16px 8px;color:#fff;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.82) 18%,rgba(0,0,0,.82) 82%,rgba(0,0,0,0));border-top:2px solid var(--dc,#ff7a1f);border-bottom:2px solid var(--dc,#ff7a1f)}
+#dcard{position:absolute;left:0;right:0;top:12%;pointer-events:none;text-align:center;opacity:0;z-index:30;padding:16px 8px;color:#fff;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.82) 18%,rgba(0,0,0,.82) 82%,rgba(0,0,0,0));border-top:2px solid var(--dc,#ff7a1f);border-bottom:2px solid var(--dc,#ff7a1f)}
 #dcard b{display:block;font-size:30px;letter-spacing:4px;color:var(--dc,#ff7a1f);text-shadow:0 0 14px var(--dc,#ff7a1f),0 2px 0 #000}
 #dcard small{display:block;font-size:12px;letter-spacing:2px;opacity:.9;margin-top:6px}
 #dcard.on{animation:dcard var(--dt,2.2s) ease-out both}
@@ -911,10 +911,10 @@ const G3=(function(){
   let R=null;
   try{ if(T) R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:/[?&]still=1/.test(location.search)}); }catch(e){ R=null; }
   if(!R) return {ok:false};
-  R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
+  R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=1.12; R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
   const scene=new T.Scene(); scene.fog=new T.Fog(0xcfe6f7,2600,15000);
   const cam=new T.PerspectiveCamera(28,.5,20,26000);
-  scene.add(new T.HemisphereLight(0xeaf4ff,0xa08a66,1.25));
+  scene.add(new T.HemisphereLight(0xfff0d2,0xa08a66,1.3));
   const sun=new T.DirectionalLight(0xfff0cc,2.2); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.0008; sun.shadow.normalBias=1.5;
   sun.shadow.camera.near=100; sun.shadow.camera.far=4200; scene.add(sun); scene.add(sun.target);
   const fx=i=>{ const v=Math.sin(i*127.1+311.7)*43758.5453; return v-Math.floor(v); };   // 固定的伪随机,每次画出来一样
@@ -971,7 +971,7 @@ const G3=(function(){
   function card(p,key,x,y,z,w,dim){ const s=new T.Sprite(sprMat(key,dim)); s.center.set(.5,key==="dragon"?.25:.136); s.position.set(x,y,z); s.scale.set(w,w*1.1,1); p.add(s); return s; }
 
   /* 模型:尺寸和配色照平面版那几件,用方块、棱锥、球拼 */
-  function mTree(p,x,y,z,s,gold){ const g=grp(p,x,y,z,s); mesh(GEO.cyl,"#7a5230",2,14,2,0,7,0,g); const c=gold?"#f4c542":"#7cc35a";
+  function mTree(p,x,y,z,s,gold){ const g=grp(p,x,y,z,s); mesh(GEO.cyl,"#7a5230",2,14,2,0,7,0,g); const c=gold?"#f4c542":"#dba93a";
     [[-6,16,2,8],[6,17,-2,8],[0,24,0,10.5]].forEach(q=>mesh(GEO.ball,c,q[3],q[3]*.92,q[3],q[0],q[1],q[2],g)); }
   function mRock(p,x,y,z,s,c){ const o=mesh(GEO.rock,c||"#a7a294",s,s*.8,s*.9,x,y,z,p); o.rotation.set(fx(x)*3,fx(z)*3,fx(x+z)*3); return o; }
   function mPillar(p,x,y,z,s){ const g=grp(p,x,y,z,s); box(g,0,0,10,10,4,"#d6cdb2"); box(g,0,0,7,7,20,"#ece4cb",4); const t=box(g,0,0,7,7,5,"#d3caaf",24); t.rotation.z=.35; box(g,12,6,12,6,5,"#e2d9bf"); mesh(GEO.box,glow,4,1.2,4,0,24.6,0,g,false); }
@@ -1030,7 +1030,7 @@ const G3=(function(){
     if(big){ const t=mesh(GEO.cyl,"#5e5142",1.7,17,1.7,-w*.36,8.5,-h*.3,g); t.rotation.z=.16; const b1=mesh(GEO.cyl,"#5e5142",.9,8,.9,-w*.36+3.6,15,-h*.3,g); b1.rotation.z=-.9; const b2=mesh(GEO.cyl,"#5e5142",.8,6,.8,-w*.36-3.4,12.5,-h*.3,g); b2.rotation.z=1;
       [mPillar,mArch,mRuin][dk%3](g,w*.3,0,-h*.3,.72); box(g,-w*.05,-h*.4,w*.3,2.4,5,"#8b867c",0); const f=box(g,w*.02,h*.02,2,2,9,"#6b4a2a",0); f.rotation.x=.5; } }
   function mTidy(g,w,h,dk,big){ box(g,0,2,w*.6,h*.56,.8,"#ece5d2",0,false); box(g,0,h*.39,w*.16,h*.2,.8,"#ece5d2",0,false);
-    box(g,0,-h/2+4,w-12,3,4.4,"#5fae4d",0); box(g,-w/2+4,0,3,h-12,4.4,"#5fae4d",0); box(g,w/2-4,-h*.14,3,h*.62,4.4,"#5fae4d",0);
+    box(g,0,-h/2+4,w-12,3,4.4,"#b9ad45",0); box(g,-w/2+4,0,3,h-12,4.4,"#b9ad45",0); box(g,w/2-4,-h*.14,3,h*.62,4.4,"#b9ad45",0);
     if(big){ mTree(g,-w*.37,0,-h*.31,.9,false); mTree(g,w*.36,0,-h*.33,.75,false);
       [["#ff8fb1",-.36,.36],["#ffd65a",-.28,.4],["#ffffff",-.4,.28],["#ff8fb1",.34,.38],["#8fc7ff",.4,.3]].forEach(q=>mesh(GEO.ball,q[0],2.6,2.2,2.6,w*q[1],1.6,h*q[2],g,false));
       mesh(GEO.cyl,"#5b6470",.7,13,.7,w*.2,6.5,h*.4,g); mesh(GEO.ball,glowY,2,2,2,w*.2,14,h*.4,g,false); } }
@@ -1069,6 +1069,8 @@ const G3=(function(){
       const m=new T.Sprite(DM.smoke); m.position.set(4,62,0); m.scale.set(60,70,1); g.add(m);
       anims.push(t=>fs.forEach((f,i)=>{ const u=1+.22*Math.sin(t*9+i*2+x); f.scale.set(f.userData.w*u,f.userData.w*1.3*u,1); })); fs.forEach(f=>f.userData.w=f.scale.x); }
     return g; }
+  { const m=new T.MeshBasicMaterial({color:"#fff0c0",transparent:true,opacity:.04,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false});
+    [[-260,-120,150],[120,-300,210],[380,60,130],[-60,260,180],[-420,200,120]].forEach((q,i)=>{ const o=new T.Mesh(GEO.plane,m); o.scale.set(q[2],1700,1); o.position.set(CAMPX+q[0],520,CAMPY+q[1]); o.rotation.set(0,Math.PI/4,.42); scene.add(o); }); }
   let anims=[];
   function mDragon(p,x,y,z,s,face,kind){ const g=grp(p,x,y,z,s), K=DK[kind==null?3:kind]; g.rotation.y=face==null?Math.PI/4:face;
     const C1=K.c1, C2=K.c2, BN="#eadfc6", BK="#140709";
@@ -1138,9 +1140,9 @@ const G3=(function(){
     areas.forEach(a=>{ if(a.lv===0) return; lands.push({x:a.cx,z:a.cy,w:a.w,h:a.h,lv:a.lv,st:a.st,dark:a.lv===MAXLV,a}); });
     const has=(d,i,j)=>lands.some(o=>o!==d&&Math.abs(o.x-(d.x+i*G))<G*.6&&Math.abs(o.z-(d.z+j*CH))<CH*.6);
     lands.forEach(d=>{ const far=d.st==="far"&&!d.dark, W=d.w+28, H=d.h+28;
-      const rim=d.dark?"#7c6878":(far?"#b9c3c4":"#e6dfcc"), side=d.dark?"#54445a":"#8a6c50";
+      const rim=d.dark?"#7c6878":(far?"#b9c3c4":"#e6dfcc"), side=d.dark?"#54445a":(far?"#b9ad98":"#8a6c50");
       const sl=new T.Mesh(slabGeo(W,H,30,46),[mat(rim),mat(side)]); sl.position.set(d.x,0,d.z); sl.receiveShadow=true; sl.castShadow=true; dyn.add(sl);
-      const top=d.st==="camp"?(S.hq>=1?"#e6dfcc":"#a9b78c"):(d.dark?(d.st==="mine"?"#a8d672":"#8b7488"):(d.st==="mine"?"#a8d672":(d.st==="open"?"#b3c96a":(far?"#8ea2ab":"#6f8578"))));
+      const top=d.st==="camp"?(S.hq>=1?"#e6dfcc":"#a9b78c"):(d.dark?(d.st==="mine"?"#a8d672":"#8b7488"):(d.st==="mine"?"#a8d672":(d.st==="open"?"#b3c96a":(far?"#dcd8cc":"#cfcabd"))));
       const tp=new T.Mesh(slabGeo(d.w-4,d.h-4,22,2),[mat(top),mat(top)]); tp.position.set(d.x,2,d.z); tp.receiveShadow=true; dyn.add(tp);
       const rc=d.dark?"#3b3040":"#6a5545", Hh=300+(d.lv*37%130);
       const sp=mesh(SPK[d.lv%5],rc,W*.5,Hh,H*.5,d.x,-30-Hh/2,d.z,dyn,false); sp.receiveShadow=false;
@@ -1154,7 +1156,7 @@ const G3=(function(){
           box(dyn,ex+(q[0]?q[0]*3:t),ez+(q[1]?q[1]*3:t),q[0]?14:34,q[0]?34:14,12,"#4a3c33",-26,false);
           const f=new T.Mesh(GEO.plane,fallM); f.scale.set(26,330,1); f.position.set(wx,-20-165,wz); f.rotation.y=q[0]?Math.PI/2:0; dyn.add(f);
           puff(dyn,wx,-340,wz,170,90,1); } });
-      if(far){ const a=d.a; for(let i=0;i<4;i++) puff(dyn,d.x+d.w*(-.22+.44*(i%2)),24+(i%2)*10,d.z+d.h*(-.24+.48*Math.floor(i/2)),200,92,1+i%2);
+      if(far){ const a=d.a; for(let i=0;i<4;i++) puff(dyn,d.x+d.w*(-.22+.44*(i%2)),26+(i%2)*10,d.z+d.h*(-.24+.48*Math.floor(i/2)),290,130,i%2); puff(dyn,d.x,34,d.z,d.w*1.15,d.h*.62,1);
         mTree(dyn,d.x-d.w*.3,2,d.z-d.h*.3,1.3,true); mTree(dyn,d.x+d.w*.28,2,d.z+d.h*.26,1.1,true);
         card(dyn,"boss",d.x,10,d.z,84,true); lab(`<span class="lk">🔒 大本 ${a.lv} 级</span>`,d.x,6,d.z+34); }
     });
@@ -1169,15 +1171,15 @@ const G3=(function(){
     // 地块:没打的盖着雾;能打的是亮草地;打下来变成自己的地,上面起建筑
     const task=nextTask();
     const RN=raidPending()&&bossDone(S.hq), RI=RAIDS.indexOf(S.hq), dmg={};
-    pullT=RN?[1.25,1.6,2.1,3][RI]:1; if(STILL) pullC=pullT;
+    pullT=RN?[1.25,1.6,2.1,3][RI]:(S.hq===0?1.4:1); if(STILL) pullC=pullT;
     { const k=RN?SKY[RI]:null; sun.color.set(k?k[0]:"#fff0cc"); sun.intensity=k?k[1]:2.2; scene.fog.color.set(k?k[2]:"#cfe6f7"); }
     if(RN){ const L=[]; areas.forEach(a=>a.nodes.forEach(n=>{ if(n.type!=="pal"&&S.done[n.id]&&n.id!=="L0m5") L.push(n); }));
       L.sort((p,q)=>Math.hypot(p.x-CX,p.y-CY)-Math.hypot(q.x-CX,q.y-CY)); L.slice(0,[1,3,8,Math.ceil(L.length*.6)][RI]).forEach((n,i)=>{ dmg[n.id]=RI===0?1:(RI===1?(i?3:2):(i%3?3:2)); }); }
     areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; a.nodes.forEach(n=>{ if(n.type==="pal") return;
       const done=!!S.done[n.id], lock=n.lv>S.hq, w=n.cw-6, h=n.ch-6, y0=hy(n.y)+2, fog=!done&&!avail(n);
       if(FLASH===n.id&&!(now-GROW[n.id]<3000)) GROW[n.id]=now;
-      const c=done?"#a8d672":(fog?(lock?"#5d6f73":"#7f9499"):"#a39a7c");
-      if(!done) box(dyn,n.x,n.y,w+5,h+5,2.4,fog?"#56666a":"#ffe45c",y0,false);
+      const c=done?"#a8d672":(fog?(lock?"#bfc3c4":"#cfd2d0"):"#a39a7c");
+      if(!done) box(dyn,n.x,n.y,w+5,h+5,2.4,fog?"#c6c1b3":"#ffe45c",y0,false);
       const t=box(dyn,n.x,n.y,w,h,4,c,y0,false); t.userData={id:n.id}; picks.push(t);
       if(fog){ puff(dyn,n.x-w*.2,y0+22,n.y-h*.1,w*1.25,h*.7,lock?1:0); puff(dyn,n.x+w*.22,y0+20,n.y+h*.16,w*1.1,h*.62,lock?1:0); }
       if(FLASH===n.id){ const f=mesh(GEO.box,new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.9,depthWrite:false}),w+8,3,h+8,n.x,y0+7,n.y,dyn,false); f.receiveShadow=false; flashes.push({o:f,t0:now}); }
