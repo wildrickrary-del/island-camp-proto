@@ -62,7 +62,7 @@ td .old{color:#8a94a3}
 #task .l{font-size:11px;color:#6b7686}
 #task .x{font-size:14px;font-weight:600}
 #ctl{display:flex;gap:8px}
-#stage.intro #hud,#stage.intro #goal,#stage.intro #task,#stage.intro #nav{display:none}
+#stage.intro #hud,#stage.intro #hqMark,#stage.intro #goal,#stage.intro #task,#stage.intro #nav{display:none}
 #pop{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:30px;font-weight:900;color:#ffe45c;text-shadow:0 2px 0 #7a4a00,0 0 12px rgba(0,0,0,.6);pointer-events:none;opacity:0}
 #pop.on{animation:pop 1.3s ease-out}
 @keyframes pop{0%{opacity:0;transform:translateY(20px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
@@ -89,6 +89,7 @@ button.g{background:#fff;color:#1f2a37;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 #toast{position:absolute;left:50%;top:96px;width:86%;transform:translateX(-50%);background:rgba(20,30,45,.9);color:#fff;padding:8px 14px;border-radius:9px;font-size:13px;max-width:70%;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
 #toast.on{opacity:1}
+#hqMark{position:absolute;transform:translate(-50%,-50%);display:none;background:linear-gradient(#4a9cf0,#1f5fc0);color:#fff;border:2px solid #fff;border-radius:14px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 #mask{position:absolute;inset:0;background:rgba(10,20,30,.55);display:none;align-items:center;justify-content:center}
 #mask.on{display:flex}
 #fight{position:absolute;inset:0;background:#1d2a24;display:none;flex-direction:column;z-index:9}
@@ -121,6 +122,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
         <div>大本<b id="hHq"></b></div><div>出战战力<b id="hPw"></b></div><div>帕萌<b id="hPal"></b></div><div>已开地块<b id="hTile"></b></div>
       </div>
       <div id="goal" class="mini" onclick="this.classList.toggle('mini')"><div id="goalMini"></div><div class="t">主目标(点一下收起)</div><div class="n" id="goalName"></div><div id="pips"></div><div id="stoneLine"></div><div id="raidLine"></div></div>
+      <div id="hqMark" title="点一下回大本"></div>
       <div id="task"><div><div class="l">任务(一次一条)</div><div class="x" id="taskText"></div></div><button id="taskGo">去做</button></div>
       <div id="nav"><button id="nPal">🐾 帕萌</button><span>世界频道 · 系统:欢迎来到天空岛<br>伙伴帕萌:再打下一块地吧</span><button id="nWorld">🌍 大世界</button></div>
       <div id="pop"></div>
@@ -165,7 +167,7 @@ const pol = (r,a,cx=CX,cy=CY) => [cx+r*Math.cos(rad(a)), cy+r*Math.sin(rad(a))];
 
 /* ---------- 思路二 布局 ----------
    开局在地面的海岛救帕萌;会飞的伙伴帕萌带主角飞上第一座天空岛,打下怪物,把这座岛建成主营地(大本在正中)。
-   之后每升一级大本,飞向一座新的天空岛;打下守岛大怪就把它抓回来,贴在主营地旁边的固定位置上。 */
+   之后每升一级大本,紧挨着的下一片云雾散开;一块块打过去,打下守岛大怪就收回这片领地。领地连成一片,从大本往外铺。 */
 L.forEach(c=>{ if(c.lv===0) c.name="海滩和第一座天空岛"; else if(c.lv<=8) c.name+="浮岛"; else if(c.lv===MAXLV) c.name="云顶龙巢"; });
 const VW = 460, G = 230, CH = 300, R0 = 40;
 const WW = 7.6*G, CAMPX = WW/2, CAMPY = 4.4*CH, HH = 8.9*CH;
@@ -189,15 +191,15 @@ const RAIDS = CFG.raids;
 const GU = CFG.guardians, LASTRAID = RAIDS[RAIDS.length-1];
 function goalIcon(lv){return lv===0?"":(lv===MAXLV?"🐲":(lv>LASTRAID?"":"💎"));}
 const cycleOf = lv => GU.find(g=>lv>=g.from&&lv<=g.to);
-["飞得更远:够得着第一圈剩下的 4 座岛","飞得更远:够得着第二圈的岛","飞得更远:够得着第二圈外侧的岛","能穿过云顶:够得着龙巢"].forEach((t,i)=>GU[i].unlock=t);
+["能拨开更远的云雾:第一圈剩下的 4 片领地","能拨开更远的云雾:第二圈的领地","能拨开更远的云雾:第二圈外侧的领地","能拨开云顶的云雾:龙巢"].forEach((t,i)=>GU[i].unlock=t);
 L.forEach(c=>{ const g=GU.find(g=>c.lv>=g.from&&c.lv<=g.to);
   c.world = c.lv===0 ? "在地面救下会飞的帕萌;它带你飞上天空岛,再救一只,打下占岛的大怪,把岛建成主营地"
-    : (c.lv===MAXLV ? "飞上云顶龙巢,打败巨龙" : `飞向${c.name},打下守岛大怪,把岛抓回主营地旁`+(g?`;进化石 ${c.lv-g.from+1}/4`:"")+(CFG.raids.includes(c.lv)?`;伙伴帕萌进化成${g.name},巨龙第 ${CFG.raids.indexOf(c.lv)+1} 次来袭,打三波守住主营地`:"")); });
+    : (c.lv===MAXLV ? "拨开云顶的云雾,打进龙巢,打败巨龙" : `拨开${c.name}的云雾,打下守岛大怪,收回这片领地`+(g?`;进化石 ${c.lv-g.from+1}/4`:"")+(CFG.raids.includes(c.lv)?`;伙伴帕萌进化成${g.name},巨龙第 ${CFG.raids.indexOf(c.lv)+1} 次来袭,打三波守住主营地`:"")); });
 const formNow = () => raidsWon()? GU[raidsWon()-1].name : "幼崽形态";
 function playerGoal(lv){let t="打守岛怪,开地块,捉帕萌"; if(lv>=2)t+=";凑够帕萌打守岛大怪"; if(lv>=4)t+=";练帕萌提战力"; if(lv>=7)t+=";升大本"; return t;}
 const lvName = lv => lv===0?"建营地前":lv+" 级";
 
-/* 每座岛上的点:怪排成一串(最后一只是守岛大怪),旁边挂帕萌。存的是相对岛的位置,岛被抓回来时跟着一起动 */
+/* 每座岛上的点:怪排成一串(最后一只是守岛大怪),旁边挂帕萌。存的是相对岛的位置 */
 areas.forEach(a=>{
   const m=a.cf.monsters, p=a.cf.pals, base=Math.floor(a.cf.tiles/m), sx=a.w-68, road=a.lv===0, gx=GROUND.x0+GROUND.w/2;
   const px=t=>34+(a.dir>0?t:1-t)*sx, py=t=>a.h*(.80-.52*t);
@@ -250,11 +252,11 @@ function nextTask(){
   const a=areas[S.hq];
   const pal=a.nodes.find(n=>n.type==="pal"&&avail(n)); if(pal) return {kind:"pal",n:pal,text:S.hq===0?"救下被困的帕萌,当场捕捉":`去${a.cf.name}的栖息点捕捉一只帕萌`};
   const mon=a.nodes.find(n=>n.type!=="pal"&&avail(n));
-  if(mon) return {kind:"mon",n:mon,text:mon.type==="boss"?(S.hq===MAXLV?"打败龙巢里的巨龙":`打下${a.cf.name}的守岛大怪,把岛抓回主营地`):`打守岛怪,开 ${mon.tiles} 格地`};
+  if(mon) return {kind:"mon",n:mon,text:mon.type==="boss"?(S.hq===MAXLV?"打败龙巢里的巨龙":`打下${a.cf.name}的守岛大怪,收回这片领地`):`打守岛怪,开 ${mon.tiles} 格地`};
   if(raidPending()) return {kind:"raid",text:"进化石凑齐,巨龙来袭:回营地迎战,伙伴帕萌临阵进化"};
   if(S.hq===0) return {kind:"hq",text:"把这座天空岛建成自己和帕萌的主营地"};
-  if(S.hq<MAXLV) return {kind:"hq",text:`升大本到 ${S.hq+1} 级,飞向${areas[S.hq+1].cf.name}`};
-  return {kind:"end",text:"巨龙打败了,天空岛全部抓回主营地:往后待定"};
+  if(S.hq<MAXLV) return {kind:"hq",text:`升大本到 ${S.hq+1} 级,拨开${areas[S.hq+1].cf.name}的云雾`};
+  return {kind:"end",text:"巨龙打败了,领地全部收回:往后待定"};
 }
 function bossesDone(f,t){let c=0;for(let lv=f;lv<=t;lv++) if(bossDone(lv)) c++;return c;}
 function goalProgress(){
@@ -269,6 +271,10 @@ function applyVB(){ // 手机竖屏 + 斜着看;镜头只在升大本时自己�
   const cx=Math.max(-HH,Math.min(WW+HH,vb[0]+w/2)), cy=Math.max(-HH,Math.min(HH*2,vb[1]+VW/2)), x=cx-w/2, y=cy-h*0.60;
   gsvg.setAttribute("viewBox",[x,y,w,h].join(" "));
   { const g=gsvg.querySelector("#hqG"), k=Math.max(1,Math.min(2.4,w/ZW*.85)); if(g) g.setAttribute("transform",`translate(${CX} ${CY}) rotate(-45) scale(${k} ${k/TILT}) translate(${-CX} ${-CY})`); }
+  { const m=$("hqMark"); if(m){ const [hx,hy]=rot(CX,CY), u=(hx-x)/w, v=(hy-y)/h, out=!!S&&S.hq>=1&&(u<.04||u>.96||v<.14||v>.80);
+      m.style.display=out?"block":"none";
+      if(out){ const ang=Math.atan2(v-.5,u-.5), arw="→↘↓↙←↖↑↗"[(Math.round(ang/(Math.PI/4))+8)%8];
+        m.style.left=Math.max(15,Math.min(85,u*100))+"%"; m.style.top=Math.max(21,Math.min(74,v*100))+"%"; m.textContent="🏰 大本 "+S.hq+" 级 "+arw; } } }
   document.querySelectorAll("#overs .cam").forEach(c=>{c.setAttribute("x",x);c.setAttribute("width",w);c.setAttribute("y",y);c.setAttribute("height",h);c.setAttribute("transform",`rotate(-45 ${CAMPX} ${CAMPY})`);});
 }
 function fit(){ // 整页按 1600×900 设计,整体缩放到窗口大小,任何窗口和缩放比例下排版都一样
@@ -281,13 +287,8 @@ function setVB(t,instant){vbTarget=t; cancelAnimationFrame(vbAnim); if(instant){
   const dur=Math.max(350,Math.min(950,Math.hypot(t[0]+t[2]/2-from[0]-from[2]/2,t[1]-from[1])*1.1));
   (function step(now){const u=Math.min(1,(now-t0)/dur), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; vb=from.map((v,i)=>v+(t[i]-v)*e); applyVB(); if(u<1) vbAnim=requestAnimationFrame(step);})(t0);}
 const ZW=320; let ZOOM=1;   // 照 Last War 第一天:全程一个远近,镜头对着眼前要做的事,大本不必在画面里
-function focusBox(lv){ place(); const t=nextTask(), z=ZW/ZOOM;
-  if(lv===0){ const [tx,ty]=t.n?rot(t.n.x,t.n.y):rot(CX,CY); return [tx-z/2,ty-VW/2,z,VW]; }
-  const a=areas[lv], [ax,ay]=rot(a.cx,a.cy), [hx,hy]=rot(CX,CY), r=gsvg.getBoundingClientRect(), ar=(r.height||780)/(r.width||390);
-  const half=lv===MAXLV?150:(a.w+a.h)/2*Math.SQRT1_2, dx=Math.abs(ax-hx), dy=Math.abs(ay-hy);
-  const w=Math.max(z,(dx+half+120)/.90,(dy+half*2+90)/(.52*ar/TILT));   // 大本一头、这片岛一头,都装进画面
-  const mx=(ax+hx)/2+(ax>hx?1:-1)*(half-120)/2, my=(ay+hy)/2;
-  return [mx-w/2,my-VW/2+w*ar/TILT*.07,w,VW]; }
+function focusBox(lv){ place(); const t=nextTask(), z=ZW/ZOOM;   // 一块地约占屏宽三分之一;大本出了画面由屏幕边的大本标记指着
+  const [tx,ty]=t.n?rot(t.n.x,t.n.y):rot(CX,CY); return [tx-z/2,ty-VW/2,z,VW]; }
 function safeBox(b){ // 任务目标不能被上面的目标牌、下面的任务条挡住,也不能在屏幕外
   place(); const t=nextTask(), [tx,ty]=t.n?rot(t.n.x,t.n.y):[CX,CY];
   const r=gsvg.getBoundingClientRect(), ar=(r.height||780)/(r.width||390), w=b[2]||VW, h=w*ar/TILT, x=b[0], y=b[1]+VW/2-h*0.60;
@@ -483,9 +484,9 @@ function side(){
   <b>新建筑位</b><span>${c.slots} 个</span></div>`;
   h+=`<h2>怎么玩</h2><ul><li>点<b style="color:#e08a2e">橙色的怪</b>:打赢,周围的地自己亮起来,不用走路、不用采集。</li>
   <li>点<b style="color:#36b3a8">青色的脚印</b>:抓一只帕萌,战力当场涨。</li>
-  <li>点<b style="color:#d1493f">红色的守岛大怪</b>:打下来,这座岛就被抓回主营地旁,大本就能升。</li>
+  <li>点<b style="color:#d1493f">红色的守岛大怪</b>:打下来,这片领地就收回了,大本就能升。</li>
   <li>开局没有大本:在地面救 3 只帕萌,飞上天空岛再救 1 只,打下占岛的大怪后,点任务条的<b>去做</b>建主营地。</li>
-  <li>点底下任务条的<b>去做</b>,或左上角的<b>大本</b>:升级,飞向下一座岛。</li>
+  <li>点底下任务条的<b>去做</b>,或左上角的<b>大本</b>:升级,拨开下一片的云雾。</li>
   <li>每打下一只守岛大怪掉 <b>1 块进化石</b>,是给<b>伙伴帕萌</b>(开局救下的第一只)的;凑齐 4 块,<b>巨龙来袭</b>(大本 ${RAIDS.join("、")} 级),点大本迎战,打三波,伙伴帕萌在第三波临阵进化,守住才能升下一级。</li></ul>`;
   h+=`<h2>故事主线</h2><ul><li><b>救帕萌</b> → <b>为自己和帕萌建营地</b> → <b>守护营地、持续拓展领地</b>。</li>
   <li>从头到尾只有一个威胁:<b>巨龙</b>。守岛怪是它的爪牙,它的龙巢从开局起就在远海看得见,18 级打过去。</li>
@@ -495,10 +496,10 @@ function side(){
   h+=`<h2>思路二:天空岛当主营地</h2><ul>
   <li><b>开局在地面的海岛。</b>沿路打怪、救帕萌;救下的第一只会飞,它成了伙伴帕萌。</li>
   <li><b>它带你飞上第一座天空岛。</b>岛上还有一只帕萌等着救;打下占着岛的大怪,把这座岛建成主营地,大本在正中。</li>
-  <li><b>拓展 = 把别的天空岛抓回来。</b>每升一级大本,伙伴帕萌带你飞向一座新岛(绳子牵着);打下守岛大怪,这座岛就像气球一样被拽回来,贴在主营地旁边的固定位置,围上围栏。</li>
-  <li><b>大本一直是中心的中心。</b>前 8 座贴成一圈,后 9 座贴成第二圈,最上面是云顶龙巢。</li>
-  <li><b>顺序定死,镜头不乱动。</b>镜头只在升大本、飞向新岛时移一下;想看别处自己拖。</li>
-  <li><b>每 4 级一个大场面。</b>给伙伴帕萌凑进化石 → 巨龙来袭打三波(它想把你的岛拽走)→ 伙伴帕萌临阵进化,飞得更远,够得着下一圈岛。</li>
+  <li><b>拓展 = 拨开云雾、清怪收地。</b>没收回的领地盖着云雾。每升一级大本,紧挨着的下一片云雾散开;一块一块打过去,打下守岛大怪,这片领地就收回,围上围栏。</li>
+  <li><b>大本一直是中心。</b>领地连成一片,从大本往外一圈圈铺:前 8 片是第一圈,后 9 片是第二圈,最上面是云顶龙巢。</li>
+  <li><b>镜头贴着眼前的事。</b>一块地约占屏宽三分之一;大本出了画面,屏幕边上挂一个"大本 N 级"标记,点一下回去;一片领地收回后,镜头自己回到大本。想看别处自己拖。</li>
+  <li><b>每 4 级一个大场面。</b>给伙伴帕萌凑进化石 → 巨龙来袭打三波(它想把领地夺回去)→ 伙伴帕萌临阵进化,能拨开更远一圈的云雾。</li>
   <li><b>点击式,不走路、不采集。</b>点怪就打、点脚印就抓;底下的任务按钮点一下直接做。</li></ul>`;
   h+=`<h2>每一级大本的目标<span class="tag">设想</span></h2><table><tr><th>大本</th><th style="text-align:left">世界观目标</th><th style="text-align:left">大本情况</th></tr>`;
   L.forEach(c=>{h+=`<tr class="${c.lv===S.hq?"cur":""}"><td style="white-space:nowrap">${c.lv===0?"没有":c.lv+" 级"}</td><td class="l">${c.world}</td><td class="l">${c.base}</td></tr>`;});
@@ -554,7 +555,7 @@ function clickNode(n,won){
     const got=bossesDone(0,MAXLV), tot=MAXLV+1;
     if(n.lv===MAXLV) toast(`打败巨龙!收回龙脊岛 · 拓展领地 ${got}/${tot},全部收回`);
     else if(n.lv===0) toast(`打下占着这座天空岛的大怪!可以把它建成主营地了`);
-    else toast(`打下守岛大怪!把${a.cf.name}抓回来,贴在主营地旁 · 拓展领地 ${got}/${tot} · ${raidPending()?"进化石凑齐,巨龙到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"大本可以升级了"}`);
+    else toast(`打下守岛大怪!收回${a.cf.name} · 拓展领地 ${got}/${tot} · ${raidPending()?"进化石凑齐,巨龙到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"大本可以升级了"}`);
   } else toast(`打赢!开 ${n.tiles} 格地,露出下一只${a.nodes.some(x=>x.type==="pal"&&x.parent===n.id)?"和一处帕萌栖息点":""}`);
   draw(); seeTask();
 }
@@ -590,7 +591,7 @@ function raidWin(){
 function raidShow(){
   const q=raidNeed(), st=RD.step, wv=`<div class="waves">${[1,2,3].map(i=>`<span class="${i===st?"on":""}">第 ${i} 波</span>`).join("")}</div>`;
   const vs=(l,a,r,b)=>`<div class="vs"><div>${l}<b>${a}</b></div><div>对</div><div>${r}<b>${b}</b></div></div>`;
-  if(st===1) dialog(`<h3>🐲 巨龙第 ${q.no} 次来袭</h3>${wv}<p><b>爪牙扑向主营地,想把你的岛拽走。</b>所有救回的帕萌都上场,不只出战的那几只。</p>${vs("救回的帕萌(只)",q.mine1,"扑来的爪牙(只)",q.foe1)}
+  if(st===1) dialog(`<h3>🐲 巨龙第 ${q.no} 次来袭</h3>${wv}<p><b>爪牙扑向主营地,想把领地夺回去。</b>所有救回的帕萌都上场,不只出战的那几只。</p>${vs("救回的帕萌(只)",q.mine1,"扑来的爪牙(只)",q.foe1)}
     <div class="row"><button class="g" onclick="closeDlg()">先撤(原型)</button><button onclick="raidNext()">全员迎战</button></div>`);
   else if(st===2) dialog(`<h3>🐲 巨龙落在营地上空</h3>${wv}<p><b>巨龙本体。</b>比的是出战战力,这片的帕萌捉齐才够。</p>${vs("我方出战战力",q.mine2,"巨龙",q.foe2)}
     <div class="row"><button onclick="raidNext()">迎战巨龙</button></div>`);
@@ -633,8 +634,8 @@ function finishUp(){
   S.waiting=false; S.hq++; const c=areas[S.hq].cf;
   toast(`${S.hq===1?"营地建成,大本 1 级":"大本 "+S.hq+" 级:帕萌等级上限提高"},出战战力 +100 · 放出${c.name}:${c.tiles} 格、${c.monsters} 只怪、${c.pals} 只帕萌、${c.slots} 个建筑位`);
   draw(); camera(); pop("战力 +100");
-  if(S.hq===1&&!quiet()) dialog(`<h3>🛖 营地建成 · 大本 1 级</h3><p>伙伴帕萌:"我们有家了!接下来,把周围的天空岛一座座抓回来,拴在营地旁边。总有一天,我们要打上云顶龙巢,把被抢走的同伴救回来。"</p>
-    <div class="opt first"><span>下一步:飞向${c.name},打下守岛大怪</span><button onclick="closeDlg()">出发</button></div>`);
+  if(S.hq===1&&!quiet()) dialog(`<h3>🛖 营地建成 · 大本 1 级</h3><p>伙伴帕萌:"我们有家了!接下来,把周围被云雾盖住的领地一片片收回来。总有一天,我们要打上云顶龙巢,把被抢走的同伴救回来。"</p>
+    <div class="opt first"><span>下一步:拨开${c.name}的云雾,打下守岛大怪</span><button onclick="closeDlg()">出发</button></div>`);
   if(raidPending()&&!quiet()) dialog(`<h3>🐲 巨龙快到了 · 备战</h3><p>伙伴帕萌的进化石还差最后 1 块,巨龙离营地只剩 1 片(正式版这里是倒计时,原型不计时)。凑齐的那一刻,巨龙第 ${RAIDS.indexOf(S.hq)+1} 次来袭,要打三波守住营地,伙伴帕萌会临阵进化成${cycleOf(S.hq).name}。</p>
     <div class="opt first"><span>备战:收回${c.name}拿最后 1 块进化石,把这片的 ${c.pals} 只帕萌捉齐</span><button onclick="closeDlg()">去备战</button></div>`);
 }
@@ -651,7 +652,7 @@ const STAGES=[
   ["巨龙来袭", ()=>{advTo(()=>S.hq===4&&nextTask().kind==="raid"); QUIET=false; upgradeHQ();}],
   ["守住 · 伙伴进化", ()=>{advTo(()=>S.hq===4&&nextTask().kind==="raid"); QUIET=false; upgradeHQ(); raidNext(); raidNext(); raidNext();}],
   ["等大本 · 去大世界", ()=>{advTo(()=>S.hq===5&&nextTask().kind==="hq"); QUIET=false; upgradeHQ();}],
-  ["飞向第二圈天空岛", ()=>{advTo(()=>S.hq===9); for(let i=0;i<3;i++)doTask();}],
+  ["拓展第二圈领地", ()=>{advTo(()=>S.hq===9); for(let i=0;i<3;i++)doTask();}],
   ["打上云顶龙巢", ()=>{advTo(()=>S.hq===MAXLV); doTask();}],
 ];
 function advTo(pred){let n=0; while(!pred()&&nextTask().kind!=="end"&&n++<3000) doTask();}
@@ -666,6 +667,7 @@ window.jump=jump;
 $("taskGo").onclick=()=>{ const t=nextTask(), cur=(vbTarget||vb), [tx,ty]=t.n?rot(t.n.x,t.n.y):rot(CX,CY), w=cur[2];
   const off=Math.abs(tx-(cur[0]+w/2))>w*.42||Math.abs(ty-(cur[1]+VW/2))>w*.9;
   if((dragged||off)&&t.kind!=="end"){ dragged=false; setVB(safeBox(focusBox(S.hq))); return; } doTask(); };
+$("hqMark").onclick=()=>{ const [hx,hy]=rot(CX,CY), z=ZW/ZOOM; dragged=true; setVB([hx-z/2,hy-VW/2,z,VW]); };
 $("nPal").onclick=()=>toast("帕萌界面:原型不展开"); $("nWorld").onclick=()=>toast(S.hq>=CFG.dock_from_lv?"大世界:原型不展开":`大世界在大本 ${CFG.dock_from_lv} 级开放`);
 $("hHq").parentNode.style.cursor="pointer"; $("hHq").parentNode.onclick=()=>upgradeHQ();
 $("bReset").onclick=()=>{closeFight();raidEnd();stopAuto();S=fresh();follow=true;closeDlg();draw();camera(true);};
