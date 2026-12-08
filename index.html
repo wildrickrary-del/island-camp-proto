@@ -960,31 +960,50 @@ const G3=(function(){
   svgTex("dragon",100,110,g=>dragon(g,50,82,1,false)); svgTex("pal",100,110,g=>palIcon(g,50,95,2.8));
   const SM={}; function sprMat(key,dim){ const k=key+(dim?"d":""); return SM[k]||(SM[k]=new T.SpriteMaterial({map:TEX[key],transparent:true,alphaTest:.25,opacity:dim?.5:1,color:dim?"#9fb0bd":"#ffffff"})); }
 
+  var sway=[], hops=[], breath=[], spins=[], faces=[], shaftM=null;     // 一直在动的东西:树摇、立牌蹦、云雾起伏、风车转、模型朝镜头
   /* 小工具 */
   function grp(p,x,y,z,s){ const g=new T.Group(); g.position.set(x,y,z); if(s) g.scale.setScalar(s); p.add(g); return g; }
   function mesh(geo,m,sx,sy,sz,x,y,z,p,cast){ const o=new T.Mesh(geo,typeof m==="string"?mat(m):m); o.scale.set(sx,sy,sz); o.position.set(x,y,z); o.castShadow=cast!==false; o.receiveShadow=true; p.add(o); return o; }
   const box=(p,x,z,a,b,h,c,z0,cast)=>mesh(GEO.box,c,a,h,b,x,(z0||0)+h/2,z,p,cast);     // 同平面版 ibox:a 沿地面 x,b 沿地面 y,h 是高,z0 是离地
   const roof=(p,x,z,a,b,z0,rh,c)=>mesh(GEO.pyr,c,a,rh,b,x,z0+rh/2,z,p);
   function puff(p,x,y,z,w,h,m){ const s=new T.Sprite(puffM[m||0]); s.position.set(x,y,z); s.scale.set(w,h,1); p.add(s); return s; }
+  function cloud(p,x,y,z,w,h,m){ const s=puff(p,x,y,z,w,h,m); s.userData={w:w,h:h,x:x}; breath.push(s); return s; }
   function blob(p,x,y,z,r){ const o=new T.Mesh(GEO.disc,blobM); o.scale.set(r,1,r*.8); o.position.set(x,y,z); p.add(o); }
   const blobM=new T.MeshBasicMaterial({color:"#1b2a1b",transparent:true,opacity:.24,depthWrite:false});
-  function card(p,key,x,y,z,w,dim){ const s=new T.Sprite(sprMat(key,dim)); s.center.set(.5,key==="dragon"?.25:.136); s.position.set(x,y,z); s.scale.set(w,w*1.1,1); p.add(s); return s; }
+  function card(p,key,x,y,z,w,dim){ const s=new T.Sprite(sprMat(key,dim)); s.center.set(.5,key==="dragon"?.25:.136); s.position.set(x,y,z); s.scale.set(w,w*1.1,1); p.add(s); if(!dim){ s.userData.y=y; hops.push(s); } return s; }
 
   /* 模型:尺寸和配色照平面版那几件,用方块、棱锥、球拼 */
-  function mTree(p,x,y,z,s,gold){ const g=grp(p,x,y,z,s); mesh(GEO.cyl,"#7a5230",2,14,2,0,7,0,g); const c=gold?"#f4c542":"#dba93a";
+  function mTree(p,x,y,z,s,gold){ const g=grp(p,x,y,z,s); sway.push(g); mesh(GEO.cyl,"#7a5230",2,14,2,0,7,0,g); const c=gold?"#f4c542":"#dba93a";
     [[-6,16,2,8],[6,17,-2,8],[0,24,0,10.5]].forEach(q=>mesh(GEO.ball,c,q[3],q[3]*.92,q[3],q[0],q[1],q[2],g)); }
   function mRock(p,x,y,z,s,c){ const o=mesh(GEO.rock,c||"#a7a294",s,s*.8,s*.9,x,y,z,p); o.rotation.set(fx(x)*3,fx(z)*3,fx(x+z)*3); return o; }
   function mPillar(p,x,y,z,s){ const g=grp(p,x,y,z,s); box(g,0,0,10,10,4,"#d6cdb2"); box(g,0,0,7,7,20,"#ece4cb",4); const t=box(g,0,0,7,7,5,"#d3caaf",24); t.rotation.z=.35; box(g,12,6,12,6,5,"#e2d9bf"); mesh(GEO.box,glow,4,1.2,4,0,24.6,0,g,false); }
   function mArch(p,x,y,z,s){ const g=grp(p,x,y,z,s); box(g,-12,0,7,7,24,"#ece4cb"); box(g,12,0,7,7,24,"#ece4cb"); box(g,0,0,34,8,6,"#ded5ba",24); mesh(GEO.box,glow,10,1.2,3,-4,30.6,0,g,false); }
   function mDais(p,x,y,z,s){ const g=grp(p,x,y,z,s); box(g,0,0,26,26,3,"#d6cdb2"); box(g,0,0,19,19,3,"#e2d9bf",3); box(g,0,0,12,12,3,"#ece4cb",6); mesh(GEO.ball,glow,3.4,3.4,3.4,0,14,0,g,false); }
   const WALL="#f4f0e6", RF="#3f7fd9", RF2="#5b95e6", ACC="#ffb703";       // 主营地配色:白墙、蓝顶、少量橙色点缀
-  function mBld(p,x,y,z,k,s){ const g=grp(p,x,y,z,s);
+  function mBld(p,x,y,z,k,s){ const o=grp(p,x,y,z,s), g=grp(o,0,0,0); g.scale.y=1.28;
     if(k===0){ box(g,0,0,30,30,18,WALL); box(g,0,15.3,8,1,11,"#8a6a4a"); box(g,15.3,0,1,8,7,"#bfe0ff",7); roof(g,0,0,39,39,18,20,RF); }                      // 住屋
-    else if(k===1){ box(g,0,0,46,46,2.4,"#b98a55"); for(let i=-2;i<=2;i++) box(g,-5,i*9,30,3,2.2,"#7fbf4a",2.4); mesh(GEO.cyl,WALL,6,16,6,15,8+2.4,-13,g); mesh(GEO.cone,RF,7.4,8,7.4,15,22.4,-13,g); }   // 农田 + 粮仓
+    else if(k===1){ box(g,0,0,46,46,2.4,"#b98a55"); for(let i=-2;i<=2;i++) box(g,-5,i*9,30,3,2.2,"#7fbf4a",2.4); mesh(GEO.cyl,WALL,6,16,6,15,8+2.4,-13,g); mesh(GEO.cone,RF,7.4,8,7.4,15,22.4,-13,g); const wm=grp(g,15,19,-8.4); mesh(GEO.box,"#fffaf0",2.4,22,.8,0,0,0,wm); mesh(GEO.box,"#fffaf0",22,2.4,.8,0,0,0,wm); mesh(GEO.box,ACC,3.4,3.4,1.4,0,0,0,wm); spins.push(wm); }   // 农田 + 粮仓
     else if(k===2){ box(g,0,0,40,28,14,WALL); box(g,0,0,43,31,3,RF,14); box(g,0,14.3,10,1,10,"#8a6a4a"); box(g,-12,-6,10,10,12,WALL,17); box(g,-12,-6,12,12,2.4,RF2,29); mesh(GEO.cyl,"#6b5a45",.8,14,.8,-12,38,-6,g); box(g,-8,-6,8,1,5,ACC,39); }   // 训练营
     else if(k===3){ box(g,0,0,30,34,22,WALL); box(g,0,17.3,8,1,12,RF); box(g,15.3,0,1,10,8,"#bfe0ff",9); box(g,0,0,33,37,3,RF,22); mesh(GEO.sph,"#9fd0ff",10,9,10,0,25,0,g); }                          // 研究所
     else if(k===4){ box(g,0,0,36,26,13,WALL); roof(g,0,0,41,31,13,11,RF2); box(g,0,13.3,12,1,9,"#8a6a4a"); box(g,-22,10,8,8,8,"#d9a15a"); box(g,-22,1,8,8,6,"#c98f48"); box(g,-22,10,6,6,5,"#e0b06c",8); }   // 仓库
-    else { box(g,0,0,32,28,16,WALL); box(g,0,14.3,8,1,10,"#5b6470"); roof(g,0,0,38,34,16,13,RF); box(g,8,-6,6,6,32,"#9aa3ad"); [[0,38,4],[3,45,5],[-1,53,6]].forEach(q=>mesh(GEO.ball,"#ffffff",q[2],q[2],q[2],8+q[0],q[1],-6,g,false)); }   // 工坊
+    else { box(g,0,0,32,28,16,WALL); box(g,0,14.3,8,1,10,"#5b6470"); roof(g,0,0,38,34,16,13,RF); box(g,8,-6,6,6,32,"#9aa3ad"); { const sm=[0,1,2].map(i=>mesh(GEO.ball,"#ffffff",4,4,4,8,38,-6,g,false)); anims.push(t=>sm.forEach((b,i)=>{ const u=(t*.3+i/3)%1; b.position.set(8+u*7,34+u*30,-6); b.scale.setScalar((3+u*6)*(u>.75?(1-u)/.25:1)+.01); })); } }   // 工坊
+    return o; }
+  /* 邪恶帕萌:立体模型(圆身、黑角、红眼、压眉、尖牙、背刺、尾巴、黑雾),头目更大、多一对角 */
+  const eyeM=new T.MeshBasicMaterial({color:"#ff3326"}), eyeD=new T.MeshBasicMaterial({color:"#c9c3d3"});
+  function mEvil(p,x,y,z,s,boss,dim){ const g=grp(p,x,y,z,s), b=grp(g,0,0,0); faces.push(g);
+    const C=dim?["#9b97a8","#7a7688","#55525f"]:(boss?["#7a48b8","#4c2a80","#1f1030"]:["#9368cf","#5d3996","#2a1740"]);
+    mesh(GEO.sph,C[0],13,11.5,12,0,11.5,0,b); mesh(GEO.sph,C[1],9.6,6.2,7,0,6.6,5.6,b,false);                       // 身子、深色肚皮
+    [[-1,1],[1,1]].forEach(q=>{ const h=mesh(GEO.cone,C[2],3.3,boss?14:9.5,3.3,q[0]*7.6,boss?24.5:22.5,0,b); h.rotation.z=-q[0]*.5; });   // 黑角
+    if(boss) [[-1],[1]].forEach(q=>{ const h=mesh(GEO.cone,C[2],2.4,8,2.4,q[0]*11.5,18,-1,b); h.rotation.z=-q[0]*1.05; });
+    for(let i=0;i<3;i++){ const k=mesh(GEO.cone,C[2],2.2,5.5-i,2.2,0,22.4-i*2.6,-4-i*4,b,false); k.rotation.x=-.5-i*.35; }     // 背刺
+    const tl=mesh(GEO.cone,C[1],2.6,11,2.6,0,8,-14.5,b); tl.rotation.x=-1.9;                                       // 尾巴
+    [[-1],[1]].forEach(q=>{ mesh(GEO.sph,C[2],4.2,2.6,5.2,q[0]*6,2.2,3.5,b);                                        // 脚
+      mesh(GEO.sph,dim?eyeD:eyeM,2.9,3.3,1.5,q[0]*4.9,13.6,10.3,b,false); mesh(GEO.sph,"#1a0b12",1,2.1,.7,q[0]*4.6,13.4,11.5,b,false);   // 红眼、竖瞳
+      const br=mesh(GEO.box,C[2],6.6,1.7,1.6,q[0]*5.1,17.3,10.2,b,false); br.rotation.z=q[0]*.52;                   // 压眉
+      const a=mesh(GEO.sph,C[0],3,4.6,3,q[0]*12.6,10,2,b); a.rotation.z=q[0]*.5; });                               // 小手
+    mesh(GEO.box,"#1a0b12",8,2,1,0,7.6,11.3,b,false); [-2.6,0,2.6].forEach((u,i)=>{ const t=mesh(GEO.cone,"#ffffff",1.05,2.3,1.05,u,7.9,11.9,b,false); t.rotation.x=i%2?0:Math.PI; });   // 嘴、尖牙
+    if(!dim){ const au=new T.Sprite(new T.SpriteMaterial({map:puffT,color:boss?"#3a0f4a":"#2a1040",transparent:true,depthWrite:false,opacity:boss?.55:.4})); au.position.set(0,13,-3); g.add(au);
+      const ph=fx(x+z)*6; anims.push(t=>{ const u=Math.sin(t*3.2+ph), h=Math.abs(Math.sin(t*2.3+ph)); b.scale.set(1+u*.045,1-u*.06,1+u*.045); b.position.y=h*h*3.2; b.rotation.z=Math.sin(t*1.6+ph)*.06; au.scale.setScalar((boss?46:38)*(1+.12*Math.sin(t*2+ph))); }); }
     return g; }
   function mRuin(p,x,y,z,s){ const g=grp(p,x,y,z,s); box(g,0,0,30,30,11,"#a7a39a"); box(g,-9,13,12,4,11,"#8b867c",11); box(g,13,-8,4,12,9,"#6f6a61",11); const b=box(g,2,-2,3,3,22,"#6b4a2a",8); b.rotation.z=-.6; }
   GEO.spire=new T.LatheGeometry(Array.from({length:13},(_,i)=>{ const y=i/12; return new T.Vector2(.5*(1-Math.pow(y,2.3))+.012,y); }),10);   // 抛物线收尖的塔身
@@ -1069,7 +1088,7 @@ const G3=(function(){
       const m=new T.Sprite(DM.smoke); m.position.set(4,62,0); m.scale.set(60,70,1); g.add(m);
       anims.push(t=>fs.forEach((f,i)=>{ const u=1+.22*Math.sin(t*9+i*2+x); f.scale.set(f.userData.w*u,f.userData.w*1.3*u,1); })); fs.forEach(f=>f.userData.w=f.scale.x); }
     return g; }
-  { const m=new T.MeshBasicMaterial({color:"#fff0c0",transparent:true,opacity:.04,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false});
+  { const m=shaftM=new T.MeshBasicMaterial({color:"#fff0c0",transparent:true,opacity:.04,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false});
     [[-260,-120,150],[120,-300,210],[380,60,130],[-60,260,180],[-420,200,120]].forEach((q,i)=>{ const o=new T.Mesh(GEO.plane,m); o.scale.set(q[2],1700,1); o.position.set(CAMPX+q[0],520,CAMPY+q[1]); o.rotation.set(0,Math.PI/4,.42); scene.add(o); }); }
   let anims=[];
   function mDragon(p,x,y,z,s,face,kind){ const g=grp(p,x,y,z,s), K=DK[kind==null?3:kind]; g.rotation.y=face==null?Math.PI/4:face;
@@ -1133,7 +1152,7 @@ const G3=(function(){
   function lab(html,x,y,z,left){ const e=document.createElement("div"); e.className="l3"; e.innerHTML=`<div class="${left?"cl":"cc"}">${html}</div>`; labBox.appendChild(e); labs.push({e,x,y,z}); }
   function pickBox(x,y,z,a,h,b,ud){ const o=new T.Mesh(GEO.box,hid); o.scale.set(a,h,b); o.position.set(x,y+h/2,z); o.userData=ud; dyn.add(o); picks.push(o); return o; }
   function rebuild(){
-    dirty=false; place(); dyn.clear(); labBox.innerHTML=""; labs=[]; picks=[]; flashes=[]; pulses=[]; anims=[];
+    dirty=false; place(); dyn.clear(); labBox.innerHTML=""; labs=[]; picks=[]; flashes=[]; pulses=[]; anims=[]; sway.length=0; hops.length=0; breath.length=0; spins.length=0; faces.length=0;
     const now=performance.now();
     // 岛:石板边、草皮、往下收的尖岩;外沿放碎石,部分岛的石口往下落水
     const lands=[{x:CAMPX,z:CAMPY,w:CAMP.w,h:CAMP.h,lv:0,st:"camp",dark:false}];
@@ -1156,9 +1175,9 @@ const G3=(function(){
           box(dyn,ex+(q[0]?q[0]*3:t),ez+(q[1]?q[1]*3:t),q[0]?14:34,q[0]?34:14,12,"#4a3c33",-26,false);
           const f=new T.Mesh(GEO.plane,fallM); f.scale.set(26,330,1); f.position.set(wx,-20-165,wz); f.rotation.y=q[0]?Math.PI/2:0; dyn.add(f);
           puff(dyn,wx,-340,wz,170,90,1); } });
-      if(far){ const a=d.a; for(let i=0;i<4;i++) puff(dyn,d.x+d.w*(-.22+.44*(i%2)),26+(i%2)*10,d.z+d.h*(-.24+.48*Math.floor(i/2)),290,130,i%2); puff(dyn,d.x,34,d.z,d.w*1.15,d.h*.62,1);
+      if(far){ const a=d.a; for(let i=0;i<4;i++) cloud(dyn,d.x+d.w*(-.22+.44*(i%2)),26+(i%2)*10,d.z+d.h*(-.24+.48*Math.floor(i/2)),290,130,i%2); cloud(dyn,d.x,34,d.z,d.w*1.15,d.h*.62,1);
         mTree(dyn,d.x-d.w*.3,2,d.z-d.h*.3,1.3,true); mTree(dyn,d.x+d.w*.28,2,d.z+d.h*.26,1.1,true);
-        card(dyn,"boss",d.x,10,d.z,84,true); lab(`<span class="lk">🔒 大本 ${a.lv} 级</span>`,d.x,6,d.z+34); }
+        mEvil(dyn,d.x,6,d.z,2.5,true,true); lab(`<span class="lk">🔒 大本 ${a.lv} 级</span>`,d.x,6,d.z+34); }
     });
     // 片区名、下一片的锁
     { const x=CAMP.x0+12, z=CAMP.y0+22; lab(`<span class="nm">${S.hq>=1?"主营地(第一座天空岛)":"第一座天空岛"}</span>`,x,8,z,true); }
@@ -1166,7 +1185,7 @@ const G3=(function(){
     areas.forEach(a=>{ if(a.lv===0){ a.open=true; a.next=false; return; } a.open=S.hq>=a.lv; a.next=a.st==="next";
       if(a.st==="far"&&a.lv!==MAXLV) return;
       lab(`<span class="nm${a.open?"":" dk"}">${lvName(a.lv)} ${(a.cf.element?`【${a.cf.element}】`:"")+a.cf.name}</span>`,a.x0+10,8,a.y0+20,true);
-      if(a.st==="next"){ for(let i=0;i<6;i++) puff(dyn,a.x0+a.w*(i%2?.86:.14),22,a.y0+a.h*(.14+.36*Math.floor(i/2)),190,90,i%2);
+      if(a.st==="next"){ for(let i=0;i<6;i++) cloud(dyn,a.x0+a.w*(i%2?.86:.14),22,a.y0+a.h*(.14+.36*Math.floor(i/2)),190,90,i%2);
         lab(`<span class="pl">${S.hq===0?"🔒 建起营地后开放":`🔒 大本 ${a.lv} 级开放`}</span>`,a.cx,70,a.cy-20); } });
     // 地块:没打的盖着雾;能打的是亮草地;打下来变成自己的地,上面起建筑
     const task=nextTask();
@@ -1180,14 +1199,14 @@ const G3=(function(){
       if(FLASH===n.id&&!(now-GROW[n.id]<3000)) GROW[n.id]=now;
       const c=done?"#a8d672":(fog?(lock?"#bfc3c4":"#cfd2d0"):"#a39a7c");
       if(!done) box(dyn,n.x,n.y,w+5,h+5,2.4,fog?"#c6c1b3":"#ffe45c",y0,false);
-      const t=box(dyn,n.x,n.y,w,h,4,c,y0,false); t.userData={id:n.id}; picks.push(t);
-      if(fog){ puff(dyn,n.x-w*.2,y0+22,n.y-h*.1,w*1.25,h*.7,lock?1:0); puff(dyn,n.x+w*.22,y0+20,n.y+h*.16,w*1.1,h*.62,lock?1:0); }
+      const lift=done?7:0; const t=box(dyn,n.x,n.y,w,h,4+lift,c,y0,false); t.castShadow=done; t.userData={id:n.id}; picks.push(t);
+      if(fog){ cloud(dyn,n.x-w*.2,y0+22,n.y-h*.1,w*1.25,h*.7,lock?1:0); cloud(dyn,n.x+w*.22,y0+20,n.y+h*.16,w*1.1,h*.62,lock?1:0); }
       if(FLASH===n.id){ const f=mesh(GEO.box,new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.9,depthWrite:false}),w+8,3,h+8,n.x,y0+7,n.y,dyn,false); f.receiveShadow=false; flashes.push({o:f,t0:now}); }
       if(!fog){ const dk=n.lv*5+n.k*3, big=n.cw>70, gt=GROW[n.id], growing=done&&gt&&now-gt<GROWMS;
         if(!done||growing){ const wg=grp(dyn,n.x,y0+4,n.y,1); mWaste(wg,w,h,dk,big);
           if(growing){ const ov=mesh(GEO.box,new T.MeshToonMaterial({color:"#a39a7c",transparent:true,opacity:1}),w,1,h,n.x,y0+4.6,n.y,dyn,false);
             anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS); wg.scale.setScalar(Math.max(.001,1-v*2.2)); wg.position.y=y0+4-v*9; ov.material.opacity=Math.max(0,1-v*1.6); ov.visible=v<.62; }); } }
-        if(done){ const tg=grp(dyn,n.x,y0+4,n.y,1); mTidy(tg,w,h,dk,big);
+        if(done){ const tg=grp(dyn,n.x,y0+4+lift,n.y,1); mTidy(tg,w,h,dk,big);
           if(growing){ tg.scale.set(1,.001,1); anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS); tg.scale.set(1,Math.max(.001,back((v-.3)/.6)),1); }); } } }
     }); });
     // 龙巢上空的巨龙、飞来的巨龙
@@ -1210,18 +1229,19 @@ const G3=(function(){
       const done=!!S.done[n.id], can=avail(n), locked=n.lv>S.hq;
       if(n.type==="pal"&&!done&&!can&&!locked&&n.lv!==0) return;
       if(locked&&n.type!=="boss"&&!(a.next&&n.k===0)) return;
-      const lw=n.type!=="pal", boss=n.type==="boss", isTask=task.n&&task.n.id===n.id, hot=can&&!locked&&!done, y0=hy(n.y)+6;
+      const lw=n.type!=="pal", boss=n.type==="boss", isTask=task.n&&task.n.id===n.id, hot=can&&!locked&&!done, y0=hy(n.y)+6+(lw&&done?7:0);
       if(lw&&!done&&!can&&!locked&&!boss) return;
       if(lw){
         if(done){ if(n.id!=="L0m5"){ const bs=boss?1.15:.95, bk=(n.lv*3+n.k)%6, bd=dmg[n.id]?mWreck(dyn,n.x,y0,n.y+2,dmg[n.id],bk,bs):mBld(dyn,n.x,y0,n.y+2,bk,bs), gt=GROW[n.id]; if(gt&&now-gt<GROWMS){ bd.scale.setScalar(.001); anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS); bd.scale.setScalar(Math.max(.001,bs*back((v-.42)/.58))); });
-            const pc=card(dyn,"pal",n.x,y0,n.y,boss?56:40,false); pc.material=pc.material.clone(); const dx=CX-n.x, dz=CY-n.y, dl=Math.hypot(dx,dz)||1;
+            const pc=card(dyn,"pal",n.x,y0,n.y,boss?56:40,false); pc.material=pc.material.clone(); hops.splice(hops.indexOf(pc),1); const dx=CX-n.x, dz=CY-n.y, dl=Math.hypot(dx,dz)||1;
             const sm=[0,1,2].map(i=>{ const f=new T.Sprite(new T.SpriteMaterial({map:puffT,color:"#1a0f24",transparent:true,depthWrite:false,opacity:.8})); f.position.set(n.x+(i-1)*10,y0+26+i*6,n.y); dyn.add(f); return f; });
             anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS), r=Math.max(0,(v-.25)/.75); pc.position.set(n.x+dx/dl*70*r,y0+Math.abs(Math.sin(r*Math.PI*4))*14,n.y+dz/dl*70*r); pc.material.opacity=v>.85?Math.max(0,(1-v)/.15):1; pc.visible=v<1;
               sm.forEach((f,i)=>{ const u=Math.min(1,v*2.4); f.scale.setScalar(30+u*70); f.position.y=y0+26+i*6+u*40; f.material.opacity=.8*(1-u); f.visible=u<1; }); }); }
+          if(!RN&&(n.lv*7+n.k)%3===0&&!(GROW[n.id]&&now-GROW[n.id]<GROWMS)){ const wk=card(dyn,"pal",n.x,y0-2,n.y+n.ch/2-9,24,false), ph=fx(n.x+n.y)*6, rg=n.cw/2-12; anims.push(t=>{ wk.position.x=n.x+Math.sin(t*.45+ph)*rg; }); }
           pickBox(n.x,y0,n.y,44,40,44,{id:n.id,main:true}); } else pickBox(n.x,y0,n.y,30,8,30,{id:n.id,main:true}); }
         else { const dg=boss&&n.lv===MAXLV, up=n.id==="L0m5"?14:0, hgt=dg?210:(boss?72:50);
           blob(dyn,n.x,y0+.6+up,n.y,dg?40:(boss?26:17));
-          if(dg) mDragon(dyn,n.x,y0+84,n.y,1.9); else card(dyn,boss?"boss":"mon",n.x,y0+up,n.y,boss?80:50,!hot);
+          if(dg) mDragon(dyn,n.x,y0+84,n.y,1.9); else mEvil(dyn,n.x,y0+up,n.y,boss?2.3:1.5,boss,!hot);
           pickBox(n.x,y0+up,n.y,dg?150:(boss?52:38),hot?hgt+26:hgt,dg?150:(boss?40:34),{id:n.id,main:true,hot});
           if(hot) lab(`<span class="bd bob${isTask?" tk":""}">⚔</span>`,n.x,y0+up+hgt+16,n.y);
           const gl=goalIcon(n.lv); if(boss&&gl) lab(`<span class="gi">${gl}</span>`,n.x+20,y0+up+hgt-6,n.y-16);
@@ -1254,7 +1274,7 @@ const G3=(function(){
     cam.position.set(view.x+D*Math.cos(E)*Math.cos(ph),ty+D*Math.sin(E),view.y+D*Math.cos(E)*Math.sin(ph)); cam.lookAt(view.x,ty,view.y);
     cam.setViewOffset(W,H,0,-.1*H,W,H); cam.updateMatrixWorld();
     const hs=Math.max(760,view.w*pullC*2.7), sc=sun.shadow.camera; sc.left=-hs; sc.right=hs; sc.top=hs; sc.bottom=-hs; sc.updateProjectionMatrix();
-    sun.target.position.set(view.x,ty,view.y); sun.position.set(view.x-520,ty+1500,view.y+700); }
+    sun.target.position.set(view.x,ty,view.y); sun.position.set(view.x-900,ty+1250,view.y+820); }
   const v3=new T.Vector3();
   function project(x,y,z){ v3.set(x,y,z).project(cam); return {u:(v3.x+1)/2,v:(1-v3.y)/2,front:v3.z<1&&v3.z>-1}; }
   function placeLabs(){ const W=cv.clientWidth||386, H=cv.clientHeight||760, k=Math.max(.55,Math.min(1.7,W/view.w));
@@ -1278,6 +1298,11 @@ const G3=(function(){
     streakT.offset.y+=dt*.9; drift.forEach((p,i)=>{ p.position.x+=dt*(6+i%5*2); if(p.position.x>CAMPX+2900) p.position.x-=5800; });
     flashes.forEach(f=>{ f.o.material.opacity=Math.max(0,.9*(1-(t-f.t0)/900)); });
     anims.forEach(f=>f(t/1000));
+    { const ts=t/1000, fy=Math.PI/2-(Math.PI/4+yawCur*Math.PI/2); faces.forEach(g=>{ g.rotation.y=fy; });
+      sway.forEach((g,i)=>{ g.rotation.z=Math.sin(ts*1.3+i*1.7)*.06; g.rotation.x=Math.cos(ts*1.05+i)*.04; });
+      hops.forEach((c,i)=>{ const u=Math.abs(Math.sin(ts*2.1+i*1.3)); c.position.y=c.userData.y+u*u*5; });
+      breath.forEach((c,i)=>{ const u=1+.07*Math.sin(ts*.8+i); c.scale.set(c.userData.w*u,c.userData.h*u,1); c.position.x=c.userData.x+Math.sin(ts*.3+i*2)*7; });
+      spins.forEach(o=>{ o.rotation.z=ts*1.4; }); if(shaftM) shaftM.opacity=.04+.02*Math.sin(ts*.5); }
     pulses.forEach(p=>{ const s=64*(1+.07*Math.sin(t/180)); p.scale.set(s,1,s); });
     syncCam(); R.render(scene,cam); placeLabs(); }
   requestAnimationFrame(loop);
