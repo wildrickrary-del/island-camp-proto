@@ -57,7 +57,28 @@ td .old{color:#8a94a3}
 #task{position:absolute;left:8px;right:8px;bottom:10px;justify-content:space-between;background:rgba(255,255,255,.95);border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.3);}
 #task .l{font-size:11px;color:#6b7686}
 #task .x{font-size:14px;font-weight:600}
-#ctl{display:flex;gap:6px}
+#ctl{display:flex;gap:8px}
+#stage.intro #hud,#stage.intro #goal,#stage.intro #task,#stage.intro #nav{display:none}
+#pop{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:30px;font-weight:900;color:#ffe45c;text-shadow:0 2px 0 #7a4a00,0 0 12px rgba(0,0,0,.6);pointer-events:none;opacity:0}
+#pop.on{animation:pop 1.3s ease-out}
+@keyframes pop{0%{opacity:0;transform:translateY(20px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+#bAuto{flex:1;font-size:17px;font-weight:700;padding:12px 16px;background:#ff8a00;box-shadow:0 3px 10px rgba(255,138,0,.55)}
+#bAuto::before{content:"▶ "}
+#bReset{font-size:15px;padding:12px 16px}
+#fOn{padding:8px 10px;border:2px solid #2f6fed;border-radius:8px;background:#eef4ff;font-weight:600}
+#fOn input{width:18px;height:18px;flex:none}
+#hud div{background:rgba(20,30,45,.72);color:#fff}
+#hud div:first-child{flex:none;width:54px;text-align:center;background:linear-gradient(#4a9cf0,#1f5fc0);border:2px solid #fff}
+#task{bottom:60px;background:linear-gradient(90deg,rgba(62,140,66,.96),rgba(62,140,66,.78));color:#fff}
+#task .l{color:#dff5d8}
+#taskGo{background:#ffb703;color:#3a2a00;font-weight:700}
+#nav{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;align-items:stretch;background:#16324f}
+#nav button{border-radius:0;width:92px;font-size:14px;font-weight:700;color:#3a2a00;background:linear-gradient(#ffd65a,#f29a1f)}
+#nav span{flex:1;min-width:0;color:#cfe0f2;font-size:11px;line-height:1.5;padding:8px 10px;overflow:hidden}
+.bob{animation:bob .9s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.flash{animation:flash .9s ease-out forwards}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
 #ctl button.g{background:#eef1f5;box-shadow:none}
 button{font:inherit;font-size:13px;border:0;border-radius:8px;padding:6px 12px;background:#2f6fed;color:#fff;cursor:pointer;white-space:nowrap;flex:none}
 button.g{background:#fff;color:#1f2a37;box-shadow:0 1px 4px rgba(0,0,0,.25)}
@@ -96,6 +117,8 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
       </div>
       <div id="goal"><div class="t">主目标</div><div class="n" id="goalName"></div><div id="pips"></div><div id="stoneLine"></div><div id="raidLine"></div></div>
       <div id="task"><div><div class="l">任务(一次一条)</div><div class="x" id="taskText"></div></div><button id="taskGo">去做</button></div>
+      <div id="nav"><button id="nPal">🐾 帕萌</button><span>世界频道 · 系统:欢迎来到天空岛<br>伙伴帕萌:再打下一块地吧</span><button id="nWorld">🌍 大世界</button></div>
+      <div id="pop"></div>
       <div id="raidFx"></div>
       <div id="toast"></div>
       <div id="mask"><div id="dlg"></div></div>
@@ -128,7 +151,8 @@ const L = CFG.levels, MAXLV = L[L.length-1].lv;
 const gsvg = document.getElementById("map"), OV = [0].map(i=>document.getElementById("over"+i));
 let svg = gsvg, BB = false;      // BB:游戏内视角,地面压扁、图标立起来
 const TILT = 0.6;
-const bb = (x,y) => BB ? `translate(${x} ${y}) scale(1 ${1/TILT}) translate(${-x} ${-y})` : "";
+const bb = (x,y) => BB ? `translate(${x} ${y}) rotate(-45) scale(1 ${1/TILT}) translate(${-x} ${-y})` : "";
+const BLD = ["🏠","🌾","⛺","🏡","🪵","⚒️"];
 const $ = id => document.getElementById(id);
 function el(tag, attrs, parent, text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;(parent||svg).appendChild(e);return e;}
 const rad = d => d*Math.PI/180;
@@ -142,6 +166,7 @@ const VW = 460, G = 230, CH = 300, R0 = 40;
 const WW = 7.6*G, CAMPX = WW/2, CAMPY = 4.4*CH, HH = 8.9*CH;
 const SLOT = [null,[0,1],[1,0],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1],[2,0],[-2,0],[0,-2],[2,-1],[-2,-1],[2,1],[-2,1],[1,-2],[-1,-2],[0,-3.9]];
 const CAMP = {x0:CAMPX-G/2, y0:CAMPY-CH/2, w:G, h:CH};
+const rot = (x,y) => { const k=Math.SQRT1_2, dx=x-CAMPX, dy=y-CAMPY; return [CAMPX+(dx-dy)*k, CAMPY+(dx+dy)*k]; }; // 手机画面照 Last War 斜 45 度看
 const GROUND = {x0:CAMPX-G*.75, y0:CAMPY+2.85*CH, w:G*1.5, h:CH*1.45};
 const CX = CAMPX, CY = CAMPY - 16;
 const areas = [];
@@ -169,16 +194,19 @@ const lvName = lv => lv===0?"建营地前":lv+" 级";
 areas.forEach(a=>{
   const m=a.cf.monsters, p=a.cf.pals, base=Math.floor(a.cf.tiles/m), sx=a.w-68, road=a.lv===0, gx=GROUND.x0+GROUND.w/2;
   const px=t=>34+(a.dir>0?t:1-t)*sx, py=t=>a.h*(.80-.52*t);
+  const rows=Math.ceil(m/2), cw=(a.w-20)/2, chh=Math.min(96,(a.h-36)/rows), top=30+((a.h-36)-rows*chh)/2;
+  const cell=k=>{ const r=Math.floor(k/2); let c=k%2; if(r%2) c=1-c; if(a.dir<0) c=1-c; const solo=(m%2===1&&k===m-1);
+    return [solo?a.w/2:10+(c+.5)*cw, top+(rows-1-r+.5)*chh, solo?cw*2:cw]; };
   const L0=[[gx-36,GROUND.y0+GROUND.h-70],[gx-36,GROUND.y0+GROUND.h-190],[gx-36,GROUND.y0+GROUND.h-310],
-            [CAMP.x0+48,CAMP.y0+CAMP.h-96],[CAMP.x0+CAMP.w-48,CAMP.y0+CAMP.h-96],[CX,CAMP.y0+CAMP.h-34]];
+            [CAMP.x0+48,CAMP.y0+CAMP.h-96],[CAMP.x0+CAMP.w-48,CAMP.y0+CAMP.h-96],[CX,CY+4]];
   for(let k=0;k<m;k++){
     const boss=k===m-1, t=k/(m-1);
-    a.nodes.push({id:`L${a.lv}m${k}`,lv:a.lv,type:boss?"boss":"mon",k,ox:road?L0[k][0]:px(t),oy:road?L0[k][1]:py(t),tiles:boss?a.cf.tiles-base*(m-1):base});
+    a.nodes.push({id:`L${a.lv}m${k}`,lv:a.lv,type:boss?"boss":"mon",k,ox:road?L0[k][0]:cell(k)[0],oy:road?L0[k][1]:cell(k)[1],cw:road?64:cell(k)[2],ch:road?64:chh,tiles:boss?a.cf.tiles-base*(m-1):base});
   }
   for(let j=0;j<p;j++){
     const parentK=Math.min(m-2,Math.floor(j*(m-1)/p)), par=a.nodes[parentK], t=(parentK+0.5)/(m-1);
     a.nodes.push(road? {id:`L${a.lv}p${j}`,lv:a.lv,type:"pal",parent:par.id,ox:parentK<3?par.ox+76:CAMP.x0+48,oy:parentK<3?par.oy:CAMP.y0+70}
-                     : {id:`L${a.lv}p${j}`,lv:a.lv,type:"pal",parent:par.id,ox:px(t),oy:py(t)+38});
+                     : {id:`L${a.lv}p${j}`,lv:a.lv,type:"pal",parent:par.id,ox:par.ox+(j%2?-1:1)*par.cw*.27,oy:par.oy+chh*.27});
   }
 });
 const ROUTE=[]; areas.forEach(a=>a.nodes.filter(n=>n.type!=="pal").forEach(n=>ROUTE.push(n)));
@@ -231,9 +259,9 @@ function goalProgress(){
 let vb=[0,0,VW,VW], vbTarget=null, vbAnim=null, dragged=false;
 function applyVB(){ // 手机竖屏 + 斜着看;镜头只在升大本时自己移一格,其余时候不动,玩家可以自己拖
   const r=gsvg.getBoundingClientRect(), ar=(r.height||780)/(r.width||390), w=vb[2]||VW, h=w*ar/TILT;
-  const cx=Math.max(0,Math.min(WW,vb[0]+w/2)), cy=Math.max(0,Math.min(HH,vb[1]+VW/2)), x=cx-w/2, y=cy-h*0.60;
+  const cx=Math.max(-HH,Math.min(WW+HH,vb[0]+w/2)), cy=Math.max(-HH,Math.min(HH*2,vb[1]+VW/2)), x=cx-w/2, y=cy-h*0.60;
   gsvg.setAttribute("viewBox",[x,y,w,h].join(" "));
-  document.querySelectorAll("#overs .cam").forEach(c=>{c.setAttribute("x",x);c.setAttribute("width",w);c.setAttribute("y",y);c.setAttribute("height",h);});
+  document.querySelectorAll("#overs .cam").forEach(c=>{c.setAttribute("x",x);c.setAttribute("width",w);c.setAttribute("y",y);c.setAttribute("height",h);c.setAttribute("transform",`rotate(-45 ${CAMPX} ${CAMPY})`);});
 }
 function fit(){ // 整页按 1600×900 设计,整体缩放到窗口大小,任何窗口和缩放比例下排版都一样
   const k=Math.min(innerWidth/1600,innerHeight/900), a=$("app");
@@ -243,8 +271,16 @@ window.addEventListener("resize",()=>{fit();applyVB();});
 function setVB(t,instant){vbTarget=t; cancelAnimationFrame(vbAnim); if(instant){vb=t.slice();applyVB();return;}
   const from=vb.slice(), t0=performance.now();
   (function step(now){const u=Math.min(1,(now-t0)/450), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; vb=from.map((v,i)=>v+(t[i]-v)*e); applyVB(); if(u<1) vbAnim=requestAnimationFrame(step);})(t0);}
-function focusBox(lv){ place(); const a=areas[lv]; if(lv===0) return S.done["L0m2"]?[CAMPX-VW/2,CAMPY-VW/2,VW,VW]:[a.cx-VW/2,a.cy-VW/2-60,VW,VW]; const K=2/TILT, dx=Math.abs(a.cx-CAMPX), dy=a.cy-CAMPY, w=Math.max(VW, dx+G*1.15, dy<0?(-dy+CH*0.7)/(0.6*K):(dy+CH*0.7)/(0.4*K)), fx=(CAMPX+a.cx)/2; return [fx-w/2,CAMPY-VW/2,w,VW]; } // 照 Last War:镜头贴近,只保证大本和正在打的那座岛同时在画面里,其余靠拖
-function camera(instant){ dragged=false; setVB(focusBox(S.hq),instant); }
+function focusBox(lv){ place(); const a=areas[lv], [ax,ay]=rot(a.cx,a.cy); if(lv===0) return S.done["L0m2"]?[CAMPX-160,CAMPY-VW/2,320,VW]:[ax-160,ay-VW/2-60,320,VW]; const K=2/TILT, dx=Math.abs(ax-CAMPX), dy=ay-CAMPY, l=Math.min(CAMPX-110,ax-165), r=Math.max(CAMPX+110,ax+165), w=Math.max(VW, r-l, dy<0?(-dy+CH*0.7)/(0.6*K):(dy+CH*0.7)/(0.4*K)), fx=(l+r)/2; return [fx-w/2,CAMPY-VW/2,w,VW]; } // 照 Last War:镜头贴近,只保证大本和正在打的那座岛同时在画面里,其余靠拖
+function safeBox(b){ // 任务目标不能被上面的目标牌、下面的任务条挡住,也不能在屏幕外
+  place(); const t=nextTask(), [tx,ty]=t.n?rot(t.n.x,t.n.y):[CX,CY];
+  const r=gsvg.getBoundingClientRect(), ar=(r.height||780)/(r.width||390), w=b[2]||VW, h=w*ar/TILT, x=b[0], y=b[1]+VW/2-h*0.60;
+  let dx=0, dy=0;
+  if(tx<x+w*.14) dx=tx-(x+w*.14); else if(tx>x+w*.86) dx=tx-(x+w*.86);
+  if(ty<y+h*.34) dy=ty-(y+h*.34); else if(ty>y+h*.82) dy=ty-(y+h*.82);
+  return [b[0]+dx,b[1]+dy,b[2],b[3]]; }
+function seeTask(){ if(!dragged&&!QUIET) setVB(safeBox(vbTarget||vb)); }
+function camera(instant){ dragged=false; setVB(safeBox(focusBox(S.hq)),instant); }
 
 function draw(){
   svg=gsvg; BB=true; scene();
@@ -257,8 +293,9 @@ function scene(){
   place();
   const defs=el("defs",{});
   const gr=el("linearGradient",{id:"sea",x1:0,y1:0,x2:0,y2:1},defs); el("stop",{offset:"0","stop-color":"#6faee2"},gr); el("stop",{offset:"1","stop-color":"#cfe8f8"},gr);
-  el("rect",{x:-800,y:-800,width:WW+1600,height:HH+1600,fill:"url(#sea)"});
+  el("rect",{x:-3000,y:-3000,width:WW+6000,height:HH+6000,fill:"url(#sea)"});
   for(let i=0;i<26;i++){ const x=(i*397+120)%WW, y=(i*683+90)%HH; el("ellipse",{cx:x,cy:y,rx:80+(i%4)*28,ry:22+(i%3)*8,fill:"#fff",opacity:.5}); }
+  if(BB) svg=el("g",{transform:`rotate(45 ${CAMPX} ${CAMPY})`});
   const FENCE="#8a5a2b";
   // 地面的海岛:只有开局在这里
   { const g0=GROUND, gx=g0.x0+g0.w/2; el("ellipse",{cx:gx,cy:g0.y0+g0.h/2,rx:g0.w*.95,ry:g0.h*.74,fill:"#3f9ccc"});
@@ -279,22 +316,32 @@ function scene(){
       el("ellipse",{cx:a.cx,cy:a.cy,rx:44,ry:30,fill:"#9fb3c2",opacity:.75,stroke:"#fff","stroke-width":2,"stroke-dasharray":"5 5"},g);
       el("text",{x:a.cx,y:a.cy+5,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#fff"},g,"🎈 "+a.lv+" 级"); return; }
     el("rect",{x:a.x0-10,y:a.y0-10,width:a.w+20,height:a.h+20,rx:30,fill:a.lv===MAXLV?"#6b5868":"#f1e2b0"});
-    el("rect",{x:a.x0,y:a.y0,width:a.w,height:a.h,rx:22,fill:a.lv===MAXLV?(st==="mine"?"#b5d391":"#8b7488"):(st==="mine"?"#b5d391":(st==="open"?"#8fae72":"#7f97a8")),stroke:st==="mine"?FENCE:"none","stroke-width":4});
+    el("rect",{x:a.x0,y:a.y0,width:a.w,height:a.h,rx:22,fill:a.lv===MAXLV?(st==="mine"?"#b5d391":"#8b7488"):(st==="mine"?"#b5d391":(st==="open"?"#8fae72":(BB?"#55695f":"#7f97a8"))),stroke:st==="mine"?FENCE:"none","stroke-width":4});
   });
   // 路:地面一条路;飞上天空岛;每座岛上一只接一只
-  areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; const ms=a.nodes.filter(n=>n.type!=="pal"); let px=null,py=null;
+  if(!BB) areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; const ms=a.nodes.filter(n=>n.type!=="pal"); let px=null,py=null;
     if(a.lv===0){ px=GROUND.x0+GROUND.w/2; py=GROUND.y0+GROUND.h; }
     ms.forEach(n=>{ if(px!==null){ const on=!!S.done[n.id], fly=a.lv===0&&n.k===3;
         el("line",{x1:px,y1:py,x2:n.x,y2:n.y,stroke:fly?"#ffffff":(on?"#c9a26b":"#e9dcae"),"stroke-width":fly?(on?6:3):(on?7:4),"stroke-dasharray":on&&!fly?"":"4 10","stroke-linecap":"round",opacity:on?1:.8}); }
       px=n.x; py=n.y; }); });
   // 已开的地块(打赢一只亮一片方格)
-  areas.forEach(a=>a.nodes.forEach(n=>{ if(S.done[n.id]){ const h=n.type==="pal"?16:22; el("rect",{x:n.x-h,y:n.y-h,width:2*h,height:2*h,rx:6,fill:n.type==="pal"?"#bfe6d6":"#cfeaa0",stroke:"#a9cf7c","stroke-width":1.5,opacity:.95}); } }));
+  if(!BB) areas.forEach(a=>a.nodes.forEach(n=>{ if(S.done[n.id]){ const h=n.type==="pal"?16:22; el("rect",{x:n.x-h,y:n.y-h,width:2*h,height:2*h,rx:6,fill:n.type==="pal"?"#bfe6d6":"#cfeaa0",stroke:"#a9cf7c","stroke-width":1.5,opacity:.95}); } }));
+  // 手机画面:一块地一场仗。没打的盖着雾、站着怪;打赢闪白,变成自己的地
+  if(BB) areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; a.nodes.forEach(n=>{ if(n.type==="pal") return;
+    const done=!!S.done[n.id], lock=n.lv>S.hq, w=n.cw-6, h=n.ch-6, x=n.x-w/2, y=n.y-h/2;
+    const c=el("rect",{class:"node",x,y,width:w,height:h,rx:6,fill:done?"#e2cfa0":(lock?"#48594f":"#6f8f5f"),stroke:done?"#b9a06c":(lock?"#3a4a41":"#56734a"),"stroke-width":2});
+    c.onclick=()=>clickNode(n);
+    if(!done) for(let i=0;i<3;i++) el("ellipse",{cx:x+w*(.25+.25*i),cy:y+h*(.3+.2*((i*7+n.k)%3)),rx:w*.16,ry:h*.1,fill:"#000",opacity:.10,"pointer-events":"none"});
+    if(FLASH===n.id) el("rect",{class:"flash",x:x-4,y:y-4,width:w+8,height:h+8,rx:8,fill:"#fff","pointer-events":"none"});
+  }); });
   // 片区名
   areas.forEach(a=>{
     if(a.lv===0||(a.st==='far'&&a.lv!==MAXLV)) return;
     const x=a.x0+10, y=a.y0+20;
     const name=(a.cf.element?`【${a.cf.element}】`:"")+a.cf.name;
     el("text",{x,y,"font-size":12,"font-weight":700,fill:a.open?"#26401c":"#eef4f8",opacity:.9,transform:bb(x,y)},null,`${lvName(a.lv)} ${name}`);
+    if(BB&&a.st==="next"){ const g=el("g",{transform:bb(a.cx,a.cy)}); el("rect",{x:a.cx-80,y:a.cy-66,width:160,height:30,rx:8,fill:"rgba(15,25,35,.88)",stroke:"#ffc94a","stroke-width":2},g);
+      el("text",{x:a.cx,y:a.cy-46,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#fff"},g,S.hq===0?"🔒 建起营地后开放":`🔒 大本 ${a.lv} 级开放`); }
   });
   { const d=areas[MAXLV]; if(!bossDone(MAXLV)){ const top=d.y0, lg=el("g",{transform:bb(d.cx,top)});
     el("text",{x:d.cx,y:top-34,"text-anchor":"middle","font-size":44},lg,"🐲");
@@ -310,6 +357,7 @@ function scene(){
   const dx=GROUND.x0+56, dy=GROUND.y0+GROUND.h+30; const dockOn=S.hq>=CFG.dock_from_lv;
   const dock=el("g",{class:"node",transform:bb(dx,dy)}); el("rect",{x:dx-30,y:dy-16,width:60,height:32,rx:8,fill:dockOn?"#b98548":"#8fa3b0",stroke:"#fff","stroke-width":2,class:S.waiting?"pulse":""},dock);
   el("text",{x:dx,y:dy+5,"text-anchor":"middle","font-size":14,fill:"#fff"},dock,"⛵ 码头"); dock.onclick=()=>toast(dockOn?"码头:出海去大世界(原型不展开)。等大本倒计时的时候,任务会带你来这里。":`码头在大本 ${CFG.dock_from_lv} 级开放`);
+  if(S.hq===0) el("text",{x:CX,y:CY+16,"text-anchor":"middle","font-size":44,"pointer-events":"none",transform:bb(CX,CY)},null,"🏚️"); // 大本一开始就在,是座破屋,守岛大怪趴在上面
   // 点
   const task=nextTask();
   areas.forEach(a=>a.nodes.forEach(n=>{
@@ -321,25 +369,35 @@ function scene(){
     const r=n.type==="boss"?19:(n.type==="pal"?12:15);
     const fill=done?"#ffffff":(n.type==="pal"?"#36b3a8":(n.type==="boss"?"#d1493f":"#e08a2e"));
     const isTask=task.n&&task.n.id===n.id;
+    const lw=BB&&n.type!=="pal";
+    if(lw){ const boss=n.type==="boss"; el("rect",{x:n.x-26,y:n.y-48,width:52,height:72,fill:"transparent"},g);
+      if(done) el("text",{x:n.x,y:n.y+9,"text-anchor":"middle","font-size":boss?30:24},g,BLD[(n.lv*3+n.k)%BLD.length]);
+      else { el("text",{x:n.x,y:n.y+(boss?12:9),"text-anchor":"middle","font-size":boss?34:24,opacity:can&&!locked?1:.75},g,boss?(n.lv===MAXLV?"🐲":"👹"):"👾");
+        if(can&&!locked){ const b=el("g",{class:"bob"},g); el("circle",{cx:n.x,cy:n.y-34,r:14,fill:"#ffb703",stroke:isTask?"#fff36b":"#fff","stroke-width":isTask?4:3},b); el("text",{x:n.x,y:n.y-29,"text-anchor":"middle","font-size":14},b,"⚔"); } }
+    } else
     el("circle",{cx:n.x,cy:n.y,r,fill,stroke:isTask?"#ffe45c":"#fff","stroke-width":3,opacity:locked?.75:1,class:isTask?"pulse":""},g);
     const gl=goalIcon(n.lv);
     const icon=done?(n.type==="pal"?"🐾":"✔"):(n.type==="pal"?"🐾":(n.type==="boss"?(n.lv===MAXLV?"🐲":"👹"):"⚔"));
-    el("text",{x:n.x,y:n.y+(n.type==="boss"?7:5),"text-anchor":"middle","font-size":n.type==="boss"?20:14,fill:done?"#5a8f2e":"#fff"},g,icon);
+    if(!lw) el("text",{x:n.x,y:n.y+(n.type==="boss"?7:5),"text-anchor":"middle","font-size":n.type==="boss"?20:14,fill:done?"#5a8f2e":"#fff"},g,icon);
     if(n.type==="boss"&&!done&&gl){ // 目标物隔着雾也看得见
       el("circle",{cx:n.x+24,cy:n.y-22,r:13,fill:"#ffc94a",stroke:"#fff","stroke-width":2},g);
       el("text",{x:n.x+24,y:n.y-17,"text-anchor":"middle","font-size":13},g,gl);
     }
-    if(locked&&a.next&&n.k===0) el("text",{x:n.x,y:n.y-22,"text-anchor":"middle","font-size":12,fill:"#fff"},g,S.hq===0?"🔒 建起营地后":`🔒 大本 ${n.lv} 级`);
+    if(!BB&&locked&&a.next&&n.k===0) el("text",{x:n.x,y:n.y-22,"text-anchor":"middle","font-size":12,fill:"#fff"},g,S.hq===0?"🔒 建起营地后":`🔒 大本 ${n.lv} 级`);
     if(n.lv===0&&n.type==="pal"&&!done){ el("rect",{x:n.x-22,y:n.y-34,width:44,height:17,rx:8,fill:"#fff",opacity:.95},g); el("text",{x:n.x,y:n.y-21,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#c0392b"},g,"救命!"); }
+    if(isTask&&BB&&S.hq===0) el("text",{x:n.x+(n.type==="pal"?10:16),y:n.y+(n.type==="pal"?36:2),"font-size":30,class:"bob","pointer-events":"none"},g,"👆");
     g.onclick=()=>clickNode(n);
   }));
+  [...svg.querySelectorAll("g.node")].filter(g=>g.querySelector(".bob")).forEach(g=>g.parentNode.appendChild(g)); // 能打的那只放最上面,别被旁边的怪挡住
   // 岛中央:开局是一块空地,救够帕萌、收回海滩后在这里建营地;来袭时巨龙飞到营地上空
   const raid=raidPending(), raidNow=raid&&bossDone(S.hq);
   const canUp=S.hq<MAXLV&&bossDone(S.hq)&&!raid;
   const hq=el("g",{class:"node",transform:bb(CX,CY)});
   if(S.hq===0){
-    el("circle",{cx:CX,cy:CY,r:R0-8,fill:"#e9dcae",stroke:canUp?"#ffb300":"#c9b77a","stroke-width":canUp?6:3,"stroke-dasharray":canUp?"":"8 6",class:canUp?"pulse":""},hq);
-    el("text",{x:CX,y:CY+(canUp?-4:6),"text-anchor":"middle","font-size":canUp?26:13,fill:"#6b4a12","font-weight":700},hq,canUp?"🛖":"空岛");
+    if(canUp){ const b=el("g",{class:"bob"},hq); el("circle",{cx:CX,cy:CY-40,r:17,fill:"#ffb703",stroke:"#fff","stroke-width":3},b); el("text",{x:CX,y:CY-34,"text-anchor":"middle","font-size":17},b,"🔨");
+      el("rect",{x:CX-32,y:CY-32,width:64,height:64,fill:"transparent"},hq); el("text",{x:CX+22,y:CY+40,"font-size":30,class:"bob","pointer-events":"none"},hq,"👆"); }
+    if(0) el("circle",{cx:CX,cy:CY,r:R0-8,fill:"#e9dcae",stroke:canUp?"#ffb300":"#c9b77a","stroke-width":canUp?6:3,"stroke-dasharray":canUp?"":"8 6",class:canUp?"pulse":""},hq);
+    if(0) el("text",{x:CX,y:CY+(canUp?-4:6),"text-anchor":"middle","font-size":canUp?26:13,fill:"#6b4a12","font-weight":700},hq,canUp?"🛖":"空岛");
     if(canUp) el("text",{x:CX,y:CY+26,"text-anchor":"middle","font-size":15,"font-weight":700,fill:"#b26a00"},hq,"▲ 建营地");
   }else{
     el("circle",{cx:CX,cy:CY,r:R0-8,fill:"#fff7e0",stroke:raidNow?"#d1493f":(canUp?"#ffb300":"#c99b4a"),"stroke-width":(canUp||raidNow)?6:4,class:(canUp||raidNow)?"pulse":""},hq);
@@ -353,6 +411,7 @@ function scene(){
   }
   hq.onclick=upgradeHQ;
   // 界面
+  $("stage").classList.toggle("intro",S.hq===0);
   $("hHq").textContent=S.hq===0?"没有":S.hq+" 级"; $("hPw").textContent=power(); $("hPal").textContent=palsAll()+" 只"; $("hTile").textContent=S.tiles+" 格";
   const gp=goalProgress(); $("goalName").textContent=`${gp.title} ${gp.got}/${gp.total}`;
   const sl=stoneLine(); $("stoneLine").style.display=sl?"block":"none"; $("stoneLine").textContent=sl;
@@ -416,6 +475,7 @@ function side(){
 let toastT=null;
 function toast(msg){if(QUIET)return;const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600);}
 function dialog(html){$("dlg").innerHTML=html;$("mask").classList.add("on");}
+function pop(t){ if(quiet()) return; const p=$("pop"); p.textContent=t; p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); }
 function closeDlg(){$("mask").classList.remove("on"); if(RD){raidEnd();draw();}}
 function flashNode(n){follow=true;camera();draw();}
 
@@ -431,7 +491,10 @@ function clickNode(n,won){
   }
   if(!avail(n)) return toast(n.type==="pal"?(n.lv===0?"先打掉守着它的怪,才能把它救下来":"先打掉旁边的怪,栖息点才露出来"):"要先打掉前一只怪");
   if(n.type==="pal"){
-    S.done[n.id]=1; toast(`${n.lv===0?(cnt(0,"pal")===1?"救下第一只帕萌,它成了你的伙伴帕萌":"救下一只帕萌并捕捉"):"捕捉到一只帕萌"},出战战力 +20(现在 ${power()})`); draw();
+    S.done[n.id]=1; toast(`${n.lv===0?(cnt(0,"pal")===1?"救下第一只帕萌,它成了你的伙伴帕萌":"救下一只帕萌并捕捉"):"捕捉到一只帕萌"},出战战力 +20(现在 ${power()})`); draw(); seeTask();
+    pop("战力 +20");
+    if(n.lv===0&&cnt(0,"pal")===1&&!quiet()) dialog(`<h3>🐾 伙伴帕萌</h3><p>"谢谢你救了我!这座岛被巨龙的爪牙占了,我的同伴还困在前面。我们一起把它们救出来。"</p>
+      <div class="opt first"><span>跟着手指,打下一只怪</span><button onclick="closeDlg()">走吧</button></div>`);
     if(n.lv===0&&cnt(0,"pal")===2&&!S.seenDragon){ S.seenDragon=true;
       if(!quiet()) dialog(`<h3>🐲 巨龙掠过</h3><p>一头巨龙从头顶掠过,抢走了伙伴帕萌身边的一只同伴,飞回远海的龙巢。这座岛上的怪都是它的爪牙。</p>
         <div class="opt first"><span>先把剩下的帕萌救下来,给自己和它们建一个营地</span><button onclick="closeDlg()">知道了</button></div>`); }
@@ -449,6 +512,8 @@ function clickNode(n,won){
   }
   if(!won && !quiet() && $("cFight").checked){ openFight(n); return; }
   S.done[n.id]=1; S.tiles+=n.tiles;
+  if(!quiet()){ FLASH=n.id; setTimeout(()=>{FLASH=null;},900); }
+  pop("战力 +10");
   if(n.lv===0&&n.k===2){ draw(); toast("会飞的伙伴帕萌带你飞上天空岛:上面还有一只帕萌等着救"); camera(); return; }
   if(n.type==="boss"){
     const got=bossesDone(0,MAXLV), tot=MAXLV+1;
@@ -456,9 +521,9 @@ function clickNode(n,won){
     else if(n.lv===0) toast(`打下占着这座天空岛的大怪!可以把它建成主营地了`);
     else toast(`打下守岛大怪!把${a.cf.name}抓回来,贴在主营地旁 · 拓展领地 ${got}/${tot} · ${raidPending()?"进化石凑齐,巨龙到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"大本可以升级了"}`);
   } else toast(`打赢!开 ${n.tiles} 格地,露出下一只${a.nodes.some(x=>x.type==="pal"&&x.parent===n.id)?"和一处帕萌栖息点":""}`);
-  draw();
+  draw(); seeTask();
 }
-let FN=null, FT=null;
+let FN=null, FT=null, FLASH=null;
 function openFight(n){
   FN=n; $("fName").textContent=areas[n.lv].cf.name+(n.type==="boss"?(n.lv===MAXLV?" · 巨龙":" · 守岛大怪"):" · 打怪");
   const first=n.lv===0&&n.type==="pal"&&!Object.values(S.done).some(Boolean);      // 第一场:主角和第一只电系帕萌对抗怪物
@@ -532,7 +597,9 @@ function upgradeHQ(){
 function finishUp(){
   S.waiting=false; S.hq++; const c=areas[S.hq].cf;
   toast(`${S.hq===1?"营地建成,大本 1 级":"大本 "+S.hq+" 级:帕萌等级上限提高"},出战战力 +100 · 放出${c.name}:${c.tiles} 格、${c.monsters} 只怪、${c.pals} 只帕萌、${c.slots} 个建筑位`);
-  draw(); camera();
+  draw(); camera(); pop("战力 +100");
+  if(S.hq===1&&!quiet()) dialog(`<h3>🛖 营地建成 · 大本 1 级</h3><p>伙伴帕萌:"我们有家了!接下来,把周围的天空岛一座座抓回来,拴在营地旁边。总有一天,我们要打上云顶龙巢,把被抢走的同伴救回来。"</p>
+    <div class="opt first"><span>下一步:飞向${c.name},打下守岛大怪</span><button onclick="closeDlg()">出发</button></div>`);
   if(raidPending()&&!quiet()) dialog(`<h3>🐲 巨龙快到了 · 备战</h3><p>伙伴帕萌的进化石还差最后 1 块,巨龙离营地只剩 1 片(正式版这里是倒计时,原型不计时)。凑齐的那一刻,巨龙第 ${RAIDS.indexOf(S.hq)+1} 次来袭,要打三波守住营地,伙伴帕萌会临阵进化成${cycleOf(S.hq).name}。</p>
     <div class="opt first"><span>备战:收回${c.name}拿最后 1 块进化石,把这片的 ${c.pals} 只帕萌捉齐</span><button onclick="closeDlg()">去备战</button></div>`);
 }
@@ -562,6 +629,7 @@ function jump(i){ closeFight();
 $("stages").innerHTML=STAGES.map((x,i)=>`<button class="${i===0?"on":""}" onclick="jump(${i})">${i+1} ${x[0]}</button>`).join("");
 window.jump=jump;
 $("taskGo").onclick=doTask;
+$("nPal").onclick=()=>toast("帕萌界面:原型不展开"); $("nWorld").onclick=()=>toast(S.hq>=CFG.dock_from_lv?"大世界:原型不展开":`大世界在大本 ${CFG.dock_from_lv} 级开放`);
 $("hHq").parentNode.style.cursor="pointer"; $("hHq").parentNode.onclick=()=>upgradeHQ();
 $("bReset").onclick=()=>{closeFight();raidEnd();stopAuto();S=fresh();follow=true;closeDlg();draw();camera(true);};
 function stopAuto(){clearInterval(autoTimer);autoTimer=null;$("bAuto").textContent="自动走一遍";}
