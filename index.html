@@ -169,7 +169,8 @@ const pol = (r,a,cx=CX,cy=CY) => [cx+r*Math.cos(rad(a)), cy+r*Math.sin(rad(a))];
 L.forEach(c=>{ if(c.lv===0) c.name="海滩和第一座天空岛"; else if(c.lv<=8) c.name+="浮岛"; else if(c.lv===MAXLV) c.name="云顶龙巢"; });
 const VW = 460, G = 230, CH = 300, R0 = 40;
 const WW = 7.6*G, CAMPX = WW/2, CAMPY = 4.4*CH, HH = 8.9*CH;
-const SLOT = [null,[0,1],[1,0],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1],[2,0],[-2,0],[0,-2],[2,-1],[-2,-1],[2,1],[-2,1],[1,-2],[-1,-2],[0,-3.9]];
+const SLOT = [null,[1,0],[-1,0],[0,-1],[1,-1],[-1,-1],[1,1],[-1,1],[0,1], // 第一圈从两侧和上方贴起,地面和主营地之间那一格留到第 8 座,开局飞上来的路上不夹着一座打不了的岛
+  [2,0],[-2,0],[0,-2],[2,-1],[-2,-1],[2,1],[-2,1],[1,-2],[-1,-2],[0,-3.9]];
 const CAMP = {x0:CAMPX-G/2, y0:CAMPY-CH/2, w:G, h:CH};
 const rot = (x,y) => { const k=Math.SQRT1_2, dx=x-CAMPX, dy=y-CAMPY; return [CAMPX+(dx-dy)*k, CAMPY+(dx+dy)*k]; }; // 手机画面照 Last War 斜 45 度看
 const GROUND = {x0:CAMPX-G*.75, y0:CAMPY+2.85*CH, w:G*1.5, h:CH*1.45};
@@ -180,7 +181,8 @@ L.forEach(cf=>{ const lv=cf.lv, a={lv,cf,nodes:[],dir:lv%2===0?1:-1,w:G-28,h:CH-
 function areaState(a){ return a.lv===0?"mine":(S.hq<a.lv?(a.lv===S.hq+1?"next":"far"):(bossDone(a.lv)?"mine":"open")); }
 function place(){ areas.forEach(a=>{
   if(a.lv===0){ a.x0=0; a.y0=0; a.cx=GROUND.x0+GROUND.w/2; a.cy=GROUND.y0+GROUND.h/2; a.st="mine"; }
-  else { const [i,j]=SLOT[a.lv], st=areaState(a), f=a.lv===MAXLV?0:(st==="mine"?0:(st==="open"?.5:(st==="next"?1:1.6)));
+  else { const [i,j]=SLOT[a.lv], st=areaState(a); let f=a.lv===MAXLV?0:(st==="mine"?0:(st==="open"?.5:(st==="next"?1:1.6)));
+    if(i===0&&j===1&&f>1) f=1;
     a.cx=CAMPX+(i+Math.sign(i)*f)*G; a.cy=CAMPY+(j+Math.sign(j)*f)*CH; a.x0=a.cx-a.w/2; a.y0=a.cy-a.h/2; a.st=st; }
   a.nodes.forEach(n=>{ n.x=a.x0+n.ox; n.y=a.y0+n.oy; }); }); }
 const RAIDS = CFG.raids;
@@ -340,9 +342,10 @@ function scene(){
   // 手机画面:一块地一场仗。没打的盖着雾、站着怪;打赢闪白,变成自己的地
   if(BB) areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; a.nodes.forEach(n=>{ if(n.type==="pal") return;
     const done=!!S.done[n.id], lock=n.lv>S.hq, w=n.cw-6, h=n.ch-6, x=n.x-w/2, y=n.y-h/2;
-    const c=el("rect",{class:"node",x,y,width:w,height:h,rx:6,fill:done?"#e2cfa0":(lock?"#48594f":"#6f8f5f"),stroke:done?"#b9a06c":(lock?"#3a4a41":"#56734a"),"stroke-width":2});
+    const fog=!done&&!avail(n), prev=n.k>0?a.nodes[n.k-1].id:null, reveal=!done&&!fog&&FLASH&&FLASH===prev;
+    const c=el("rect",{class:"node",x,y,width:w,height:h,rx:6,fill:done?"#e2cfa0":(fog?(lock?"#5d6f73":"#7f9499"):"#6f8f5f"),stroke:done?"#b9a06c":(fog?"#6b7f85":"#ffe45c"),"stroke-width":done||fog?2:3});
     c.onclick=()=>clickNode(n);
-    if(!done) for(let i=0;i<3;i++) el("ellipse",{cx:x+w*(.25+.25*i),cy:y+h*(.3+.2*((i*7+n.k)%3)),rx:w*.16,ry:h*.1,fill:"#000",opacity:.10,"pointer-events":"none"});
+    if(fog||reveal){ const cg=el("g",{class:reveal?"flash":"","pointer-events":"none"}); for(let i=0;i<5;i++) el("ellipse",{cx:x+w*(.2+.3*(i%3))+(i>2?w*.15:0),cy:y+h*(i>2?.7:.32),rx:w*.27,ry:h*.24,fill:"#fff",opacity:lock?.7:.88},cg); }
     if(FLASH===n.id) el("rect",{class:"flash",x:x-4,y:y-4,width:w+8,height:h+8,rx:8,fill:"#fff","pointer-events":"none"});
   }); });
   // 片区名
@@ -382,9 +385,11 @@ function scene(){
     const fill=done?"#ffffff":(n.type==="pal"?"#36b3a8":(n.type==="boss"?"#d1493f":"#e08a2e"));
     const isTask=task.n&&task.n.id===n.id;
     const lw=BB&&n.type!=="pal";
+    if(lw&&!done&&!can&&!locked&&n.type!=="boss") return; // 雾里的普通怪不露出来,轮到它雾才散
+
     if(lw){ const boss=n.type==="boss"; el("rect",{x:n.x-26,y:n.y-48,width:52,height:72,fill:"transparent"},g);
       if(done) el("text",{x:n.x,y:n.y+9,"text-anchor":"middle","font-size":boss?30:24},g,BLD[(n.lv*3+n.k)%BLD.length]);
-      else { el("text",{x:n.x,y:n.y+(boss?12:9),"text-anchor":"middle","font-size":boss?34:24,opacity:can&&!locked?1:.75},g,boss?(n.lv===MAXLV?"🐲":"👹"):"👾");
+      else { el("text",{x:n.x,y:n.y+(boss?12:9),"text-anchor":"middle","font-size":boss?34:24,opacity:can&&!locked?1:.4},g,boss?(n.lv===MAXLV?"🐲":"👹"):"👾");
         if(can&&!locked){ const b=el("g",{class:"bob"},g); el("circle",{cx:n.x,cy:n.y-34,r:14,fill:"#ffb703",stroke:isTask?"#fff36b":"#fff","stroke-width":isTask?4:3},b); el("text",{x:n.x,y:n.y-29,"text-anchor":"middle","font-size":14},b,"⚔"); } }
     } else
     el("circle",{cx:n.x,cy:n.y,r,fill,stroke:isTask?"#ffe45c":"#fff","stroke-width":3,opacity:locked?.75:1,class:isTask?"pulse":""},g);
