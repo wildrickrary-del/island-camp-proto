@@ -48,7 +48,7 @@ td .old{color:#8a94a3}
 #raidLine{display:none;margin-top:6px;padding:3px 8px;border-radius:7px;background:#d1493f;font-size:12px;font-weight:600}
 #side td.l{text-align:left}
 #stoneLine{display:none;margin-top:6px;font-size:12px;font-weight:600;color:#ffe9a8}
-#raidFx{position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,rgba(150,20,10,.15),rgba(60,0,0,.62));animation:fx 1.2s ease-in-out infinite}
+#raidFx{position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,rgba(150,20,10,.04),rgba(60,0,0,.34));animation:fx 1.2s ease-in-out infinite}
 #raidFx.on{display:block}
 @keyframes fx{0%,100%{opacity:.75}50%{opacity:1}}
 #dlg .vs{display:flex;justify-content:space-around;align-items:center;margin:8px 0;font-size:13px;text-align:center}
@@ -92,6 +92,12 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 #hqMark{position:absolute;transform:translate(-50%,-50%);display:none;background:linear-gradient(#4a9cf0,#1f5fc0);color:#fff;border:2px solid #fff;border-radius:14px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 #mask{position:absolute;inset:0;background:rgba(10,20,30,.55);display:none;align-items:center;justify-content:center}
 #mask.on{display:flex}
+#mask.dock{background:none;align-items:flex-end;pointer-events:none}
+#mask.dock #dlg{pointer-events:auto;margin-bottom:122px;width:92%;padding:10px 14px;background:rgba(16,24,38,.9);color:#fff;border:1px solid rgba(255,255,255,.4)}
+#mask.dock #dlg p{margin:2px 0 6px;font-size:12px;line-height:1.5}
+#mask.dock #dlg h3{font-size:15px}
+#mask.dock #dlg .waves span{color:#1c2530}
+#mask.dock #dlg .waves span.on{color:#fff}
 #fight{position:absolute;inset:0;background:#1d2a24;display:none;flex-direction:column;z-index:9}
 #fight.on{display:flex;animation:fin .5s}
 @keyframes fin{0%,55%{opacity:0}100%{opacity:1}}
@@ -709,7 +715,7 @@ function side(){
 /* ---------- 交互 ---------- */
 let toastT=null;
 function toast(msg){if(QUIET)return;const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600);}
-function dialog(html){$("dlg").innerHTML=html;$("mask").classList.add("on");}
+function dialog(html){$("dlg").innerHTML=html;$("mask").classList.remove("dock");$("mask").classList.add("on");}
 function pop(t){ if(quiet()) return; const p=$("pop"); p.textContent=t; p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); }
 function closeDlg(){$("mask").classList.remove("on"); if(RD){raidEnd();draw();}}
 function flashNode(n){follow=true;camera();draw();}
@@ -802,6 +808,7 @@ function raidShow(){
     <div class="row"><button onclick="raidNext()">迎战${q.d.name}</button></div>`);
   else { if(!quiet()) evoFx(); dialog(`<h3>🐾 伙伴帕萌进化了</h3>${wv}<p>4 块进化石同时亮起,伙伴帕萌在${q.d.name}面前<b>临阵进化成${q.g.name}</b>,蓄好了新学会的大招。</p>
     <div class="row"><button onclick="raidNext()">放大招</button></div>`); }
+  if(M3D) $("mask").classList.add("dock");      // 3D 版:卡片收到屏幕下方,不盖住龙和营地
 }
 function raidLose(q,why,first){
   raidEnd(); draw();
@@ -810,10 +817,11 @@ function raidLose(q,why,first){
     <div class="row"><button class="g" onclick="closeDlg()">关掉</button></div>`);
 }
 function raidNext(){
-  if(!RD) return; const q=raidNeed();
+  if(!RD||RD.busy) return; const q=raidNeed();
   if(RD.step===1&&q.mine1<q.foe1) return raidLose(q,`救回的帕萌只有 <b>${q.mine1}</b> 只,挡不住 ${q.foe1} 只邪恶帕萌`,`岛上还有 ${q.tot-q.mine1} 只帕萌没抓,回去多抓几只`);
   if(RD.step===2&&q.mine2<q.foe2) return raidLose(q,`我方出战战力 <b>${q.mine2}</b>,${q.d.name} <b>${q.foe2}</b>,这片的帕萌只捉到 ${cnt(S.hq,"pal")}/${q.a.cf.pals} 只`,`${q.a.cf.name}还有 ${q.a.cf.pals-cnt(S.hq,"pal")} 只帕萌没抓,抓齐就守得住`);
-  RD.step++; if(RD.step>3) return raidWin(); raidShow();
+  const go=()=>{ if(!RD) return; RD.busy=false; RD.step++; if(RD.step>3) return raidWin(); raidShow(); };
+  if(M3D&&!quiet()&&!/[?&]still=1/.test(location.search)){ RD.busy=true; $("mask").classList.remove("on"); G3.raidAct(RD.step); setTimeout(go,[2500,2700,2700][RD.step-1]); } else go();   // 3D 版:这一波先在地图上演完,再出下一张
 }
 function raidFight(){
   const q=raidNeed(), g=q.g, tot=g.to-g.from+1, got=bossesDone(g.from,g.to);
@@ -963,6 +971,8 @@ const G3=(function(){
   const SM={}; function sprMat(key,dim){ const k=key+(dim?"d":""); return SM[k]||(SM[k]=new T.SpriteMaterial({map:TEX[key],transparent:true,alphaTest:.25,opacity:dim?.5:1,color:dim?"#9fb0bd":"#ffffff"})); }
 
   const haloM=new T.SpriteMaterial({map:puffT,color:"#ffe9a8",transparent:true,opacity:.5,depthWrite:false});
+  var RACT=null;
+  var RAIDT={}, RAIDN=[0,0], RAIDTM=0, LASTD=null;
   var sway=[], hops=[], breath=[], spins=[], faces=[], shaftM=null;     // 一直在动的东西:树摇、立牌蹦、云雾起伏、风车转、模型朝镜头
   /* 小工具 */
   function grp(p,x,y,z,s){ const g=new T.Group(); g.position.set(x,y,z); if(s) g.scale.setScalar(s); p.add(g); return g; }
@@ -1093,6 +1103,12 @@ const G3=(function(){
     return g; }
   { const m=shaftM=new T.MeshBasicMaterial({color:"#fff0c0",transparent:true,opacity:.04,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false});
     [[-260,-120,150],[120,-300,210],[380,60,130],[-60,260,180],[-420,200,120]].forEach((q,i)=>{ const o=new T.Mesh(GEO.plane,m); o.scale.set(q[2],1700,1); o.position.set(CAMPX+q[0],520,CAMPY+q[1]); o.rotation.set(0,Math.PI/4,.42); scene.add(o); }); }
+  // 风:飘落的叶子、几道划过去的白色弧线(数量很少,跟着镜头走)
+  const leaves=[], gusts=[];
+  { const lm=[ "#e9b740","#f2cf62","#d89a2e" ].map(c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide,transparent:true,opacity:.95,depthWrite:false}));
+    for(let i=0;i<26;i++){ const o=new T.Mesh(GEO.plane,lm[i%3]); o.scale.set(7,4,1); o.userData={a:fx(i*3.1),b:fx(i*5.7),c:fx(i*9.3)}; scene.add(o); leaves.push(o); }
+    const cv3=new T.QuadraticBezierCurve3(new T.Vector3(-130,0,0),new T.Vector3(0,30,36),new T.Vector3(130,0,0)), gg=new T.TubeGeometry(cv3,24,1,4,false);
+    for(let i=0;i<4;i++){ const o=new T.Mesh(gg,new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:0,depthWrite:false,fog:false})); o.userData={p:i*.25+fx(i)*.1,z:(fx(i*7)-.5)}; o.rotation.y=Math.PI/5; scene.add(o); gusts.push(o); } }
   let anims=[];
   function mDragon(p,x,y,z,s,face,kind){ const g=grp(p,x,y,z,s), K=DK[kind==null?3:kind]; g.rotation.y=face==null?Math.PI/4:face;
     const C1=K.c1, C2=K.c2, BN="#eadfc6", BK="#140709";
@@ -1196,7 +1212,18 @@ const G3=(function(){
     pullT=RN?[1.25,1.6,2.1,3][RI]:(S.hq===0?1.4:1); if(STILL) pullC=pullT;
     { const k=RN?SKY[RI]:null; sun.color.set(k?k[0]:"#fff0cc"); sun.intensity=k?k[1]:2.2; scene.fog.color.set(k?k[2]:"#cfe6f7"); }
     if(RN){ const L=[]; areas.forEach(a=>a.nodes.forEach(n=>{ if(n.type!=="pal"&&S.done[n.id]&&n.id!=="L0m5") L.push(n); }));
-      L.sort((p,q)=>Math.hypot(p.x-CX,p.y-CY)-Math.hypot(q.x-CX,q.y-CY)); L.slice(0,[1,3,8,Math.ceil(L.length*.6)][RI]).forEach((n,i)=>{ dmg[n.id]=RI===0?1:(RI===1?(i?3:2):(i%3?3:2)); }); }
+      L.sort((p,q)=>Math.hypot(p.x-CX,p.y-CY)-Math.hypot(q.x-CX,q.y-CY));
+      // 龙占着营地一栋一栋地毁:不是一落地就全毁完,越后面的龙毁得越多、占得越久
+      const cnt=Math.min(L.length,[3,6,12,Math.ceil(L.length*.6)][RI]), iv=[2800,2600,2400,1000][RI]; if(!RAIDT[S.hq]) RAIDT[S.hq]=now;
+      const el=now-RAIDT[S.hq], shown=STILL?cnt:Math.min(cnt,Math.floor(el/iv)); RAIDN=[shown,cnt]; LASTD={lv:S.hq,ids:[],t0:0};
+      L.slice(0,shown).forEach((n,i)=>{ const k=RI===0?(i%2?2:1):(RI===1?(i%3?3:2):(i%3?3:2)); dmg[n.id]=k; LASTD.ids.push([n.id,k]);
+        const ht=RAIDT[S.hq]+(i+1)*iv; if(!STILL&&now-ht<700){ const f=mesh(GEO.box,new T.MeshBasicMaterial({color:"#ffb27a",transparent:true,opacity:.9,depthWrite:false}),n.cw+8,3,n.ch+8,n.x,hy(n.y)+22,n.y,dyn,false); f.receiveShadow=false; flashes.push({o:f,t0:ht});
+          try{ const ph=$("dcard").parentNode; ph.classList.remove("shake"); void ph.offsetWidth; ph.classList.add("shake"); setTimeout(()=>ph.classList.remove("shake"),600); }catch(e){} } });
+      if(shown<cnt){ clearTimeout(RAIDTM); RAIDTM=setTimeout(()=>{ dirty=true; },iv-(el%iv)+30); } }
+    else if(LASTD&&S.raid[LASTD.lv]){ if(!LASTD.t0) LASTD.t0=now;                      // 打退之后:被毁的房子一栋一栋修好
+      const fixed=STILL?LASTD.ids.length:Math.floor((now-LASTD.t0)/800); LASTD.ids.slice(fixed).forEach(q=>{ dmg[q[0]]=q[1]; });
+      if(fixed<LASTD.ids.length){ clearTimeout(RAIDTM); RAIDTM=setTimeout(()=>{ dirty=true; },820-((now-LASTD.t0)%800)); } else LASTD=null; }
+    else if(!raidPending()) { RAIDT={}; }
     areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; a.nodes.forEach(n=>{ if(n.type==="pal") return;
       const done=!!S.done[n.id], lock=n.lv>S.hq, w=n.cw-6, h=n.ch-6, y0=hy(n.y)+2, fog=!done&&!avail(n);
       if(FLASH===n.id&&!(now-GROW[n.id]<3000)) GROW[n.id]=now;
@@ -1265,7 +1292,21 @@ const G3=(function(){
       mCastle(dyn,CX,6,CY+4,cs); pickBox(CX,6,CY+4,66*cs,ch*.8,96*cs,{id:"hq",main:true,hot:act});
       lab(`<span class="lv">大本 ${S.hq} 级</span>`+(raidsWon()?`<br><span class="st">🐾${"★".repeat(raidsWon())}</span>`:""),CX+34,10,CY+56);
       if(canUp) lab(`<span class="up bob">▲ 可升级</span>`,CX,ch+16,CY+4);
-      if(raid&&raidNow){ const ds=[1.5,2.6,3.8,5.4][RI], off=70+ds*34; mDragon(dyn,CX-off,150+ds*(RI===3?40:52),CY-off,ds,null,RI); lab(`<span class="rd">${DRG[RI].name}到了 · 迎战</span>`,CX,ch+16,CY+4); } }
+      if(raid&&raidNow){ const ds=[1.5,2.6,3.8,5.4][RI], off=70+ds*34; mDragon(dyn,CX-off,150+ds*(RI===3?40:52),CY-off,ds,null,RI); const dgm=dyn.children[dyn.children.length-1], DX=CX-off, DY=150+ds*(RI===3?40:52), DZ=CY-off;
+        // 来袭三波在地图上演出来:邪恶帕萌扑向天空之心、帕萌扑向龙、进化后一招把龙打飞
+        if(typeof RD!=="undefined"&&RD){ const st=RD.step, act=RACT&&RACT.step===st&&now-RACT.t0<3200?RACT:null, N=8, R0=150*cs+170, R1=150*cs-10, RP=118*cs, pals=[];
+          for(let i=0;i<N;i++){ const a=i/N*6.283+.4; pals.push(card(dyn,"pal",CX+Math.cos(a)*RP,8,CY+4+Math.sin(a)*RP,36,false)); }
+          if(st===1) for(let i=0;i<N;i++){ const a=i/N*6.283+.8, ca=Math.cos(a), sa=Math.sin(a), e=mEvil(dyn,CX+ca*R0,8,CY+4+sa*R0,1.35,false,false); blob(dyn,CX+ca*R0,8.4,CY+4+sa*R0,16);
+            if(act) anims.push(()=>{ const v=Math.min(1,(performance.now()-act.t0)/2300), t1=.42+i*.055, u=Math.min(1,v/t1), r=R0+(R1-R0)*u*u; e.position.x=CX+ca*r; e.position.z=CY+4+sa*r; e.position.y=8+Math.abs(Math.sin(u*9))*10;
+              if(v>t1){ const k=Math.max(.001,1-(v-t1)*7); e.scale.setScalar(1.35*k); e.position.y+= (1-k)*60; } }); }
+          if(st===2){ lab(`<span class="rd" id="dhp">${DRG[RI].name} 100%</span>`,DX,DY+70*ds,DZ);
+            if(act) anims.push(t=>{ const v=Math.min(1,(performance.now()-act.t0)/2500); pals.forEach((c,i)=>{ const u=Math.max(0,Math.min(1,(v-i*.07)/.4)), w=(u<1?u:Math.max(0,1-(v-i*.07-.4)/.25)); const a=i/N*6.283+.4, x0=CX+Math.cos(a)*RP, z0=CY+4+Math.sin(a)*RP;
+                c.userData.y=8+(DY-20-8)*w+Math.sin(w*Math.PI)*60; c.position.x=x0+(DX-x0)*w; c.position.z=z0+(DZ-z0)*w; if(c.userData.halo) c.userData.halo.visible=false; });
+              if(v>.3){ dgm.position.x=DX+Math.sin(t*46)*5*ds; dgm.rotation.z=Math.sin(t*31)*.05; } const e=document.getElementById("dhp"); if(e) e.textContent=DRG[RI].name+" "+Math.round(100-Math.max(0,(v-.3)/.7)*70)+"%"; }); }
+          if(st===3){ lab(`<span class="rd" id="dhp">${DRG[RI].name} 30%</span>`,DX,DY+70*ds,DZ);
+            if(act){ const b=mesh(GEO.sph,new T.MeshBasicMaterial({color:"#fff3b0"}),1,1,1,CX,ch,CY+4,dyn,false), gl=new T.Sprite(new T.SpriteMaterial({map:puffT,color:"#ffe27a",transparent:true,depthWrite:false,blending:T.AdditiveBlending})); dyn.add(gl);
+              anims.push(()=>{ const v=Math.min(1,(performance.now()-act.t0)/2500), u=Math.min(1,v/.3), k=u<1?18+u*30:Math.max(.001,48*(1-(v-.3)*5)); b.position.set(CX+(DX-CX)*u,ch+(DY-ch)*u,CY+4+(DZ-CY-4)*u); b.scale.setScalar(k); gl.position.copy(b.position); gl.scale.setScalar(u<1?k*5:Math.max(1,(1-(v-.3)*3)*900));
+                if(v>.3){ const w=(v-.3)/.7; dgm.position.set(DX-w*w*900,DY+w*w*700,DZ-w*w*900); dgm.scale.setScalar(ds*Math.max(.05,1-w*.8)); dgm.rotation.z=w*3; const e=document.getElementById("dhp"); if(e) e.textContent=DRG[RI].name+" 被打飞"; } }); } } } lab(`<span class="rd">${DRG[RI].name}占据营地 · 已毁 ${RAIDN[0]}/${RAIDN[1]} 栋 · 点大本迎战</span>`,CX,ch+16,CY+4); } }
     scene.updateMatrixWorld(true);
   }
 
@@ -1305,13 +1346,16 @@ const G3=(function(){
       sway.forEach((g,i)=>{ g.rotation.z=Math.sin(ts*1.3+i*1.7)*.06; g.rotation.x=Math.cos(ts*1.05+i)*.04; });
       hops.forEach((c,i)=>{ const u=Math.abs(Math.sin(ts*2.1+i*1.3)); c.position.y=c.userData.y+u*u*5; });
       breath.forEach((c,i)=>{ const u=1+.07*Math.sin(ts*.8+i); c.scale.set(c.userData.w*u,c.userData.h*u,1); c.position.x=c.userData.x+Math.sin(ts*.3+i*2)*7; });
+      { const sp=Math.max(500,view.w*1.3);
+        leaves.forEach(o=>{ const d=o.userData, u=(ts*(.05+d.c*.04)+d.a)%1; o.position.set(view.x-sp/2+((d.b+ts*.035)%1)*sp+Math.sin(ts*1.3+d.a*9)*18, 260*(1-u)+6, view.y-sp/2+((d.c+u*.25)%1)*sp); o.rotation.set(ts*(1.5+d.a),ts*(1+d.b),d.c*6); });
+        gusts.forEach(o=>{ const d=o.userData, u=(ts*.11+d.p)%1; o.position.set(view.x-sp*.6+u*sp*1.2, 70+d.z*40, view.y+d.z*sp*.8+u*sp*.25); o.material.opacity=.55*Math.sin(u*Math.PI)**2; o.scale.set(1+u*.6,1,1); }); }
       spins.forEach(o=>{ o.rotation.z=ts*1.4; }); if(shaftM) shaftM.opacity=.04+.02*Math.sin(ts*.5); }
     pulses.forEach(p=>{ const s=64*(1+.07*Math.sin(t/180)); p.scale.set(s,1,s); });
     syncCam(); R.render(scene,cam); placeLabs(); }
   requestAnimationFrame(loop);
   return {ok:true, mark(){ dirty=true; }, sinE:Math.sin(E), wide:WIDE, setView(x,y,w){ if(view.x!==x||view.y!==y||view.w!==w*WIDE) stale=true; view.x=x; view.y=y; view.w=w*WIDE; }, project(x,y,z){ syncCam(); return project(x,y,z); },
     click, check, resize, turn(){ yaw++; }, yaw:()=>yaw, yawCur:()=>yawCur,
-    spin(){ yawCur=yaw-4; stale=true; }, setOn(b){ on=b; cv.style.display=b?"block":"none"; labBox.style.display=b?"block":"none"; if(b){ resize(); dirty=true; } } };
+    spin(){ yawCur=yaw-4; stale=true; }, raidAct(step){ RACT={step:step,t0:performance.now()}; dirty=true; }, setOn(b){ on=b; cv.style.display=b?"block":"none"; labBox.style.display=b?"block":"none"; if(b){ resize(); dirty=true; } } };
 })();
 
 let M3D=false;
