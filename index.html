@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 01:31</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 01:35</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -2265,12 +2265,14 @@ var openWorld=function(){};
       A(seen?"已侦查":"侦查",()=>{ w.seen[o.i]=1; show(o,"→ "+(contested(o)?"看到赤潮联盟的一队帕萌正在采。去采会打起来,打赢能多采一半":"岛上没有别人的采集队")); },true,seen); }
     else if(o.k==="den"){ const need=o.lv*260, el=o.i%4;
       h=`<h4>邪恶帕萌巢 <em>${o.lv} 级</em></h4><p>一群被巨龙变成邪恶帕萌的族群占着这座岛。打赢它们,它们会清醒过来:给帕萌经验和资源,有的巢里有一只愿意跟你回营地。</p><p>要出战战力 ${need}(你现在 ${power()},${power()>=need?"打得过":"打不过,叫盟友一起能打 2.5 倍"});离你 ${dist} 里。${dn?"<br><b style='color:#bff3d6'>这个巢已经清醒了。</b>":""}</p>`;
+      h+=`<p style="background:rgba(255,210,74,.16);border-radius:8px;padding:4px 8px">这一趟:${power()>=need?"打得过":"<b style='color:#ffb3a6'>现在打不过,先别去</b>"}。打赢带回约 ${150+o.lv*20} ${RES[el][1]}、帕萌经验(战力 +30)${S.waiting?" · 办成了天空之心蓄光 +34%(现在 "+Math.floor(S.charge||0)+"%)":" · 大本这会儿没在蓄光,不影响升级"}</p>`;
       const fightDen=(n)=>trip(o,n,()=>{ const mine=power()*(n>1?2.5:1), win=mine>=need;
         return { ok:win, at: win?"打赢了!一群邪恶帕萌身上的黑雾散了":"打不过(我方 "+Math.round(mine)+",它要 "+need+"),小队撤了",
           back:()=>{ if(!win) return "这趟没办成,没有损失。"+(n>1?"等大本再升几级再来":"叫盟友一起,或者挑等级低一点的巢"); mark(o); const k=n>1?.6:1; return "带回 "+gain(el,(150+o.lv*20)*k)+"、帕萌经验("+addPow(n>1?20:30)+")"+(o.i%3===0?";一只清醒过来的帕萌跟你回了营地("+addPow(20)+")":"")+(n>1?";奖励和盟友分了":""); } }; });
       A(dn?"已清醒":"出战讨伐",()=>fightDen(1),false,dn); A("叫盟友一起",()=>fightDen(3),true,dn); }
     else if(o.k==="ruin"){ const el=o.i%4;
       h=`<h4>古国遗迹 <em>探索点</em></h4><p>古国没碎之前留下的石殿。派伙伴帕萌进去探索,能带回古国留下的东西,也多知道一点巨龙是怎么变成这样的。</p><p>离你 ${dist} 里。${dn?"<br><b style='color:#bff3d6'>这座石殿已经探过了。</b>":""}</p>`;
+      h+=`<p style="background:rgba(255,210,74,.16);border-radius:8px;padding:4px 8px">这一趟:不用打。带回一段古国的记录和 260 ${RES[el][1]}${S.waiting?" · 办成了天空之心蓄光 +34%(现在 "+Math.floor(S.charge||0)+"%)":" · 大本这会儿没在蓄光,不影响升级"}</p>`;
       const LORE=["石壁上刻着:天空之心原来有一条龙守着。","一只石碗里还留着给帕萌喂食的果核:古国的人和帕萌是住在一起的。","地上有一道很深的爪痕,从石殿一直划到悬崖边。","一块石板上画着黑雾从云下面涌上来。","墙角有一枚和进化石一样纹路的印记。","最里面的石门上刻着一双翅膀,翅膀下面护着一枚蛋。"];
       A(dn?"已探索":"派伙伴去探索",()=>trip(o,1,()=>({ at:"伙伴帕萌飞进了石殿…", back:()=>{ mark(o); w.ruin=(w.ruin||0)+1; return "它带回一段古国的记录(第 "+w.ruin+"/6 段):<b>"+LORE[(w.ruin-1)%6]+"</b><br>还在石殿里捡到 "+gain(el,260); } })),false,dn); }
     else if(o.k==="camp"){ const ally=o.side===0, pw=o.hq*210+300, el=o.i%4;
