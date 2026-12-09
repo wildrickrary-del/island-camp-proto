@@ -230,7 +230,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:34</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:37</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -1579,7 +1579,7 @@ const G3=(function(){
             { const q=SLOT[d.lv], lf=LIBFROM[d.lv], ox=lf?lf.dx:Math.sign(q[0])*NEARF*G, oz=lf?lf.dz:Math.sign(q[1])*NEARF*CH, u=(w=>w*w*(3-2*w))(Math.min(1,e/2400)); lg.position.set(ox*(1-u),-26*(1-u)+(v<1?Math.sin(v*Math.PI)*10:0),oz*(1-u)); } gm.opacity=v<1?.75:Math.max(0,.75-(e-1300)/500);
             sm.opacity=e<1300?0:Math.max(0,1-(e-1300)/1900)*(.75+.25*Math.sin(e/60)); st.scale.y=Math.max(.001,15*Math.min(1,Math.max(0,(e-1500)/700))); st.position.y=5+st.scale.y/2;
             if(e>=1300&&PIECESH!==pt){ PIECESH=pt; try{ const ph=$("dcard").parentNode; ph.classList.remove("shake"); void ph.offsetWidth; ph.classList.add("shake"); setTimeout(()=>ph.classList.remove("shake"),650); }catch(er){} } }); } }
-      const top=d.st==="camp"?(S.hq>=1&&!(FOUND&&now-FOUND.t0<5700)?"#e6dfcc":"#a9b78c"):(d.dark?(d.st==="mine"?"#a9c98c":"#8b7488"):(d.lv>=1&&!far&&(d.st==="mine"||d.st==="open")?(d.st==="mine"?"#e6dfcc":ELTOP[1][elOf(d.lv)]):(d.st==="mine"?"#a9c98c":(d.st==="open"?"#a9a2b4":(far?"#d3e3ec":"#cfcabd")))));
+      const top=d.st==="camp"?(S.hq>=1&&!(FOUND&&now-FOUND.t0<5700)?"#e6dfcc":(S.hq===0&&bossDone(0)?"#8a9878":"#a9b78c")):(d.dark?(d.st==="mine"?"#a9c98c":"#8b7488"):(d.lv>=1&&!far&&(d.st==="mine"||d.st==="open")?(d.st==="mine"?"#e6dfcc":ELTOP[1][elOf(d.lv)]):(d.st==="mine"?"#a9c98c":(d.st==="open"?"#a9a2b4":(far?"#d3e3ec":"#cfcabd")))));
       const tp=new T.Mesh(slabGeo(d.w-4,d.h-4,22,2),[mat(top),mat(top)]); tp.position.set(d.x,2,d.z); tp.receiveShadow=true; lg.add(tp); if(!far&&!d.dark&&d.lv>=1){ try{ terrain(lg,d); }catch(er){ console.error("terrain",d.lv,er); } }
       const rc=d.dark?"#3b3040":(far?"#93a9bd":(d.lv>=1&&d.st!=="camp"?ELROCK[elOf(d.lv)]:"#6a5545")), Hh=300+(d.lv*37%130);
       const sp=mesh(SPK[d.lv%5],rc,W*.5,Hh,H*.5,d.x,-30-Hh/2,d.z,lg,false); sp.receiveShadow=false;
@@ -1609,7 +1609,7 @@ const G3=(function(){
     // 地块:没打的盖着雾;能打的是亮草地;打下来变成自己的地,上面起建筑
     const task=nextTask();
     const RN=raidPending()&&bossDone(S.hq), RI=RAIDS.indexOf(S.hq), dmg={};
-    pullT=RN?[1.25,1.4,1.55,1.75][RI]:(S.hq===0?(born()?bornCam().pull:1.2):1); if(STILL) pullC=pullT; else if(BUMP&&!(typeof quiet!=="undefined"&&quiet())) pullC=pullT+BUMP; BUMP=0;       // 碎片拼回:只轻轻拉远再推回
+    pullT=RN?[1.25,1.4,1.55,1.75][RI]:(S.hq===0?(born()?bornCam().pull:1):1); if(STILL) pullC=pullT; else if(BUMP&&!(typeof quiet!=="undefined"&&quiet())) pullC=pullT+BUMP; BUMP=0;       // 碎片拼回:只轻轻拉远再推回
     { const k=RN?SKY[RI]:null; sun.color.set(k?k[0]:"#fff0cc"); sun.intensity=k?k[1]:2.2; scene.fog.color.set(k?k[2]:"#cfe6f7"); }
     if(RN){ const L=[]; areas.forEach(a=>a.nodes.forEach(n=>{ if(n.type!=="pal"&&S.done[n.id]&&n.id!=="L0m5") L.push(n); }));
       L.sort((p,q)=>Math.hypot(p.x-CX,p.y-CY)-Math.hypot(q.x-CX,q.y-CY));
@@ -1713,6 +1713,12 @@ const G3=(function(){
     }));
     // 岛中央:开局是破屋,建营地后是城堡;来袭时巨龙飞到营地上空
     const raid=raidPending(), raidNow=raid&&bossDone(S.hq), canUp=S.hq<MAXLV&&bossDone(S.hq)&&!raid;
+    if(S.hq===0&&!born()){ const t0=performance.now(), hc=FHC(), TB=(c,o,add)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending});     /* 飞上去那块岛:暗淡的天空之心一闪一闪、带一道淡光柱;能建营地时正中金光 + 半透明的营地轮廓 */
+      const hs=new T.Sprite(heartHaloM.clone()); hs.position.set(CX-13.6,38,CY+6); hs.scale.set(70,90,1); dyn.add(hs); const pl=mesh(GEO.cyl,TB(canUp?"#ffd65a":hc,.12,true),canUp?9:4,300,canUp?9:4,CX,156,CY+4,dyn,false); pl.receiveShadow=false;
+      anims.push(()=>{ const t=(performance.now()-t0)/1000, b=Math.pow(Math.max(0,Math.sin(t*2.2)),6); hs.material.opacity=.18+.5*b; hs.scale.set(70+b*50,90+b*60,1); pl.material.opacity=(canUp?.22:.08)+.1*b; });
+      if(canUp){ const gd=mesh(GEO.disc,TB("#ffd65a",.34),128,1,128,CX,7.3,CY+4,dyn,false); gd.receiveShadow=false; const rs=[0,1].map(()=>{ const r=mesh(GEO.ring,TB("#fff2b0",.9),60,1,60,CX,7.6,CY+4,dyn,false); r.receiveShadow=false; return r; });
+        const gm=TB("#fff0b8",.4), gh=grp(dyn,CX,6,CY+4); [[0,20,0,120,40,120],[0,56,0,84,32,84],[0,90,0,50,36,50],[-48,34,-48,18,68,18],[48,34,-48,18,68,18],[-48,34,48,18,68,18],[48,34,48,18,68,18]].forEach(q=>mesh(GEO.box,gm,q[3],q[4],q[5],q[0],q[1],q[2],gh,false).receiveShadow=false); mesh(GEO.cone,gm,34,40,34,0,128,0,gh,false).receiveShadow=false;
+        anims.push(()=>{ const t=(performance.now()-t0)/1000; rs.forEach((r,k)=>{ const w=(t*.55+k*.5)%1; r.scale.set(60+w*110,1,60+w*110); r.material.opacity=(1-w)*.9; }); gm.opacity=.34+.14*Math.sin(t*3); gh.scale.y=.96+.04*Math.sin(t*3); }); } }
     if(S.hq===0){ if(canUp){ lab(`<span class="bd bob tk">🔨</span>`,CX,70,CY); lab(`<span class="up">▲ 建营地</span>`,CX,8,CY+50); lab(`<span class="hd bob">▼</span>`,CX,104,CY);
         pickBox(CX,6,CY+4,70,60,70,{id:"hq",main:true,hot:true}); } }
     else { const act=canUp||raidNow;
