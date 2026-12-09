@@ -154,7 +154,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 #dcard.on{animation:dcard var(--dt,2.2s) ease-out both}
 @keyframes dcard{0%{opacity:0;transform:scaleY(.1)}10%{opacity:1;transform:scaleY(1.12)}16%{transform:scaleY(1)}84%{opacity:1}100%{opacity:0;transform:scaleY(1)}}
 .shake{animation:shake .62s linear}
-.foundfx{position:absolute;left:50%;top:46%;width:40px;height:40px;margin:-20px;border-radius:50%;pointer-events:none;z-index:30;background:radial-gradient(circle,#fff 0,#7fe9ff 45%,rgba(217,166,255,0) 72%);animation:foundfx 1.6s ease-out forwards}
+.foundfx{position:absolute;left:50%;top:46%;width:40px;height:40px;margin:-20px;border-radius:50%;pointer-events:none;z-index:30;background:radial-gradient(circle,#fff 0,#2fc4f2 45%,rgba(217,166,255,0) 72%);animation:foundfx 1.6s ease-out forwards}
 @keyframes foundfx{0%{transform:scale(.2);opacity:0;box-shadow:0 0 0 0 rgba(127,233,255,.9)}25%{transform:scale(1);opacity:1;box-shadow:0 0 0 0 rgba(127,233,255,.9)}100%{transform:scale(1.2);opacity:0;box-shadow:0 0 0 260px rgba(127,233,255,0)}}
 @keyframes shake{0%,100%{transform:translate(0,0)}12%{transform:translate(-7px,5px)}26%{transform:translate(6px,-6px)}40%{transform:translate(-5px,-3px)}55%{transform:translate(5px,4px)}70%{transform:translate(-3px,2px)}85%{transform:translate(2px,-1px)}}
 #evo{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:29;background:radial-gradient(circle at 50% 48%,#fff 0,rgba(255,240,150,.95) 22%,rgba(255,200,60,.5) 46%,rgba(255,200,60,0) 72%)}
@@ -186,7 +186,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 /* 界面换轻:细白线、半透明深色底、细一点的字;亮色只留金色(己方)和红色(龙) */
 #hud div{background:rgba(14,22,34,.5);border:1px solid rgba(255,255,255,.38);box-shadow:none;font-weight:400;backdrop-filter:blur(3px)}
 #hud div:first-child{background:rgba(14,22,34,.5);border:1px solid #9fe6ff;color:#bfeeff}
-#hud div:first-child b{background:linear-gradient(90deg,#7fe9ff,#d9a6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#hud div:first-child b{background:linear-gradient(90deg,#2fc4f2,#a070f0);-webkit-background-clip:text;background-clip:text;color:transparent}
 #hud b{font-weight:600}
 #goal{background:rgba(14,22,34,.55);border:1px solid rgba(255,255,255,.38);box-shadow:none;backdrop-filter:blur(3px)}
 #goal.mini{font-weight:500}
@@ -221,7 +221,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 13:43</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 13:56</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -525,7 +525,7 @@ function castle(g,x,y,s){ ishadow(g,x+8*s,y+18*s,70*s,30*s);       // 平面版�
   if(T>=1&&T<5){ [-1,1].forEach(d=>{ const t=ip(x,y,d*10*s,0,0); ibox(g,t[0],t[1],4*s,4*s,up+r*2.8,"#f1ebdb",z); }); ibox(g,x,y,26*s,7*s,4*s,T>=3?"#e9c46a":"#cfc6b0",z+up+r*2.8); }
   if(T===5) el("line",{x1:tp[0],y1:tp[1],x2:tp[0],y2:tp[1]-130*s,stroke:"#bfeaff","stroke-width":5*s,opacity:.6},g);
   el("circle",{cx:tp[0],cy:tp[1],r:r*2.1,fill:"#bfeaff",opacity:.45},g);
-  { const lg=el("linearGradient",{id:"heartG",x1:0,y1:0,x2:1,y2:1},g); el("stop",{offset:0,"stop-color":"#7fe9ff"},lg); el("stop",{offset:1,"stop-color":"#d9a6ff"},lg); }
+  { const lg=el("linearGradient",{id:"heartG",x1:0,y1:0,x2:1,y2:1},g); el("stop",{offset:0,"stop-color":"#2fc4f2"},lg); el("stop",{offset:1,"stop-color":"#a070f0"},lg); }
   if(T>=4) el("ellipse",{cx:tp[0],cy:tp[1],rx:r*2.6,ry:r*1.1,fill:"none",stroke:"#f1ebdb","stroke-width":2.2*s},g);
   el("polygon",{points:PT([[tp[0],tp[1]-r*1.35],[tp[0]+r,tp[1]],[tp[0],tp[1]+r*1.35],[tp[0]-r,tp[1]]]),fill:"url(#heartG)",stroke:"#ffffff","stroke-width":1.5*s},g);
   col(-31,31); col(31,-31); col(31,31); }
@@ -1132,12 +1132,12 @@ const G3=(function(){
     return g; }
   function mRuin(p,x,y,z,s){ const g=grp(p,x,y,z,s); box(g,0,0,30,30,11,"#cfc6b0"); box(g,-9,13,12,4,11,"#b9b09a",11); box(g,13,-8,4,12,9,"#a39a84",11); const b=box(g,2,-2,3,3,22,"#9a6a42",8); b.rotation.z=-.6; }
   GEO.spire=new T.LatheGeometry(Array.from({length:13},(_,i)=>{ const y=i/12; return new T.Vector2(.5*(1-Math.pow(y,2.3))+.012,y); }),10);   // 抛物线收尖的塔身
-  const HEARTC="#7fe9ff", HEARTC2="#d9a6ff"; const glowY=new T.MeshBasicMaterial({color:"#fff1a8"});
+  const HEARTC="#2fc4f2", HEARTC2="#a070f0", heartOutM=new T.MeshBasicMaterial({color:"#1d3a5c",side:T.BackSide});   /* 颜色加深,加深色描边:浅色背景上也看得清 */ const glowY=new T.MeshBasicMaterial({color:"#fff1a8"});
   /* 天空之心的专属颜色:青蓝到粉紫慢慢流动,只有它和它发出来的东西用 */
   const heartM=new T.MeshBasicMaterial({color:HEARTC}), heartHaloM=new T.SpriteMaterial({map:puffT,color:HEARTC,transparent:true,opacity:.38,depthWrite:false}), heartCoreM=new T.SpriteMaterial({map:puffT,color:"#ffffff",transparent:true,opacity:.45,depthWrite:false,depthTest:false}), heartDimM=new T.SpriteMaterial({map:puffT,color:HEARTC,transparent:true,opacity:.2,depthWrite:false}), HC1=new T.Color(HEARTC), HC2=new T.Color(HEARTC2);
   GEO.gem=flat(new T.OctahedronGeometry(1,0)); GEO.tor=(()=>{ const g=new T.TorusGeometry(1,.055,6,36); g.rotateX(Math.PI/2); return g; })();
-  const crestOn=new T.MeshBasicMaterial({color:"#9fe6ff",side:T.DoubleSide}), crestOff=new T.MeshBasicMaterial({color:"#b9ad92",side:T.DoubleSide}), beamM=new T.MeshBasicMaterial({color:"#bfeaff",transparent:true,opacity:.3,blending:T.AdditiveBlending,depthWrite:false,fog:false});
-  const hqTier=l=>l<=3?0:(l<=6?1:(l<=9?2:(l<=13?3:(l<=17?4:5)))), HQH=[86,92,98,112,132,180]; var HQLV=-1, HQUP=null;      // 大本六档外形:各档从地面到顶的高度
+  const crestOn=new T.MeshBasicMaterial({color:"#9fe6ff",side:T.DoubleSide}), crestOff=new T.MeshBasicMaterial({color:"#b9ad92",side:T.DoubleSide}), beamM=new T.MeshBasicMaterial({color:"#bfeaff",transparent:true,opacity:.2,blending:T.AdditiveBlending,depthWrite:false,fog:false});
+  const hqTier=l=>l<=3?0:(l<=6?1:(l<=9?2:(l<=13?3:(l<=17?4:5)))), HQH=[100,122,131,153,181,213]; var HQLV=-1, HQUP=null;      // 大本六档外形:各档从地面到顶的高度
   function mSpire(g,x,z,r,H,c,tip,slit){ const h=H/1.06;   // H 是从地面到塔尖的总高;r 是塔底直径
     mesh(GEO.cyl,c,r,h*.3,r,x,h*.15,z,g); mesh(GEO.spire,c,r,h*.7,r,x,h*.3,z,g);
     mesh(GEO.cyl,"#c7b48d",r*1.1,h*.02,r*1.1,x,h*.3,z,g,false); mesh(GEO.cyl,"#c7b48d",r*.9,h*.016,r*.9,x,h*.56,z,g,false); mesh(GEO.cyl,"#c7b48d",r*.62,h*.014,r*.62,x,h*.78,z,g,false);
@@ -1169,17 +1169,17 @@ const G3=(function(){
         else { box(g,q[0],q[1],8,8,TH,ST3,1.6); box(g,q[0],q[1],9.6,9.6,2,ST2,1.6+TH); roof(g,q[0],q[1],10.5,10.5,3.6+TH,9,ST2); ty=12.6+TH; if(TR>=4){ const o=mesh(GEO.gem,heartM,2.2,3,2.2,q[0],ty+3,q[1],g,false); o.receiveShadow=false; } }
         if(k<sub){ const fy=1.6+TH*.7, fo=q[0]+Math.sign(q[0])*(TR===0?3:4.6); mesh(GEO.box,"#7a5230",.7,12,.7,fo,fy+6,q[1],g,false); mesh(GEO.box,"#f4c542",6,3.6,.5,fo+3.3,fy+10,q[1],g,false); crest(g,fo+3.3,fy+10,q[1]+.4,.22,"#b8862b"); crest(g,fo+3.3,fy+10,q[1]-.4,.22,"#b8862b"); } }); }
     for(let i=0;i<sub;i++){ const ox=(i%2?1:-1)*(22+Math.floor(i/2)*9); box(g,ox,50,4,4,12,ST3,1.6); mesh(GEO.pyr,ST2,5,3,5,ox,15.1,50,g,false); }   // 前庭小石柱
-    const R=[8.5,8.5,9,9,9.5,11][TR]; let gy;
-    if(TR===0){ box(top,0,0,22,22,5,ST2,th); box(top,0,0,24,24,1,ST3,th+5,false); box(top,0,0,13,13,14,ST3,th+6); box(top,0,0,15.5,15.5,1.5,GOLD,th+20,false); [[-14,-14],[14,-14],[-14,14],[14,14]].forEach(q=>{ mesh(GEO.cyl,ST3,2,13,2,q[0],th+6.5,q[1],top); mesh(GEO.pyr,ST2,3.4,3,3.4,q[0],th+14.5,q[1],top,false); }); gy=th+21.5+R*1.4; }
-    else if(TR<=2){ const ah=26+TR*2; [[-11,0],[11,0]].concat(TR===2?[[0,-11],[0,11]]:[]).forEach(q=>box(top,q[0],q[1],5.5,5.5,ah,ST3,th)); box(top,0,0,30,7,5,ST2,th+ah); if(TR===2) box(top,0,0,7,30,5,ST2,th+ah); mesh(GEO.pyr,GOLD,6,5,6,0,th+ah+7.5,0,top,false); gy=th+ah*.52; }
+    const R=[9,10,11,12.5,14.5,17][TR]; let gy;   /* 天空之心随档位变大,每一档都悬在最高处 */
+    if(TR===0){ box(top,0,0,22,22,5,ST2,th); box(top,0,0,24,24,1,ST3,th+5,false); box(top,0,0,13,13,14,ST3,th+6); box(top,0,0,15.5,15.5,1.5,GOLD,th+20,false); [[-14,-14],[14,-14],[-14,14],[14,14]].forEach(q=>{ mesh(GEO.cyl,ST3,2,13,2,q[0],th+6.5,q[1],top); mesh(GEO.pyr,ST2,3.4,3,3.4,q[0],th+14.5,q[1],top,false); }); gy=th+24.5+R*1.75; }
+    else if(TR<=2){ const ah=26+TR*2; [[-11,0],[11,0]].concat(TR===2?[[0,-11],[0,11]]:[]).forEach(q=>box(top,q[0],q[1],5.5,5.5,ah,ST3,th)); box(top,0,0,30,7,5,ST2,th+ah); if(TR===2) box(top,0,0,7,30,5,ST2,th+ah); mesh(GEO.pyr,GOLD,6,5,6,0,th+ah+7.5,0,top,false); gy=th+ah+13+R*1.75; }
     else { const ph=[0,0,0,38,42,60][TR]; [[-11,-11],[11,-11],[-11,11],[11,11]].forEach(q=>{ mesh(GEO.cyl,ST3,1.9,ph,1.9,q[0],th+ph/2,q[1],top); box(top,q[0],q[1],5.4,5.4,2,ST2,th); });
-      if(TR<5){ box(top,0,0,29,29,3,ST2,th+ph); mesh(GEO.sph,ST3,13.5,10,13.5,0,th+ph+3,0,top); mesh(GEO.cone,GOLD,1.6,6,1.6,0,th+ph+15.5,0,top,false); gy=th+ph*.52; }
-      else { [[0,1],[0,-1],[1,0],[-1,0]].forEach(d=>{ box(top,d[0]*12.5,d[1]*12.5,d[0]?4:29,d[0]?29:4,3,ST2,th+ph); const o=mesh(GEO.pyr,ST3,9,20,9,d[0]*17,th+ph+11,d[1]*17,top); o.rotation.z=-d[0]*.55; o.rotation.x=d[1]*.55; }); gy=th+ph+20; } }
-    const gem=mesh(GEO.gem,heartM,R*1.05,R*1.75,R*1.05,0,gy,0,top,false); gem.receiveShadow=false; const hw=grp(top,0,gy,0), hr=grp(hw,0,0,0); hw.rotation.z=.38; hw.rotation.x=.18; { const a=mesh(GEO.ring,heartM,R*2,1,R*2,0,0,0,hr,false); a.receiveShadow=false; [0,1,2].forEach(k=>{ const o=mesh(GEO.gem,heartM,R*.3,R*.62,R*.3,Math.cos(k*2.094)*R*2,0,Math.sin(k*2.094)*R*2,hr,false); o.receiveShadow=false; }); }   /* 天空之心的外形:一颗长晶石,外面斜套一圈光环,环上三片小晶片慢慢转 */ const core=new T.Sprite(heartCoreM); core.scale.set(R*.5,R*.5,1); core.position.set(0,gy,0); core.renderOrder=5; top.add(core); const hl=new T.Sprite(heartHaloM); hl.scale.set(R*3,R*3,1); hl.position.set(0,gy,0); top.add(hl);   // 天空之心
+      if(TR<5){ box(top,0,0,29,29,3,ST2,th+ph); mesh(GEO.sph,ST3,13.5,10,13.5,0,th+ph+3,0,top); mesh(GEO.cone,GOLD,1.6,6,1.6,0,th+ph+15.5,0,top,false); gy=th+ph+21.5+R*1.75; }
+      else { [[0,1],[0,-1],[1,0],[-1,0]].forEach(d=>{ box(top,d[0]*12.5,d[1]*12.5,d[0]?4:29,d[0]?29:4,3,ST2,th+ph); const o=mesh(GEO.pyr,ST3,9,20,9,d[0]*17,th+ph+11,d[1]*17,top); o.rotation.z=-d[0]*.55; o.rotation.x=d[1]*.55; }); gy=th+ph+27+R*1.75; } }
+    const gem=mesh(GEO.gem,heartM,R*1.05,R*1.75,R*1.05,0,gy,0,top,false); gem.receiveShadow=false; { const ol=new T.Mesh(GEO.gem,heartOutM); ol.scale.setScalar(1.13); gem.add(ol); } const hw=grp(top,0,gy,0), hr=grp(hw,0,0,0); hw.rotation.z=.38; hw.rotation.x=.18; { const a=mesh(GEO.tor,heartM,R*2,R*5,R*2,0,0,0,hr,false); a.receiveShadow=false; [0,1,2].forEach(k=>{ const o=mesh(GEO.gem,heartM,R*.4,R*.85,R*.4,Math.cos(k*2.094)*R*2,0,Math.sin(k*2.094)*R*2,hr,false); o.receiveShadow=false; }); }   /* 天空之心的外形:一颗长晶石,外面斜套一圈光环,环上三片小晶片慢慢转 */ const core=new T.Sprite(heartCoreM); core.scale.set(R*.5,R*.5,1); core.position.set(0,gy,0); core.renderOrder=5; core.visible=false; top.add(core); const hl=new T.Sprite(heartHaloM); hl.scale.set(R*3,R*3,1); hl.position.set(0,gy,0); top.add(hl);   // 天空之心
     anims.push(t=>{ const hk=(Math.sin(t*1.57)+1)/2; heartM.color.copy(HC1).lerp(HC2,hk); heartHaloM.color.copy(heartM.color); crestOn.color.copy(HC1).lerp(HC2,hk*.6); gem.rotation.y=t*.7; hr.rotation.y=-t*.45; if(TR>0){ gem.position.y=gy+Math.sin(t*1.6)*1.2; core.position.y=gem.position.y; hw.position.y=gem.position.y; } hl.scale.setScalar(R*(2.9+Math.sin(t*2.2)*.2)); });
-    if(TR>=4){ (TR===5?[1.05,-.75]:[.42]).forEach((tilt,i)=>{ const rr=(TR===5?34:26)-i*5, h=grp(top,0,gy,0), sp=grp(h,0,0,0); h.rotation.x=tilt; h.rotation.z=i?.5:0; mesh(GEO.tor,ST3,rr,rr,rr,0,0,0,sp);      // 飞起的石环,慢慢转
+    if(TR>=4){ (TR===5?[.3,-.25]:[.25]).forEach((tilt,i)=>{ const rr=(TR===5?38:30)-i*6, h=grp(top,0,gy-R*2.5-i*5,0), sp=grp(h,0,0,0); h.rotation.x=tilt; h.rotation.z=i?.5:0; mesh(GEO.tor,ST3,rr,rr,rr,0,0,0,sp);      // 飞起的石环,慢慢转
         [0,1,2].forEach(k=>mesh(GEO.box,GOLD,3.4,3.4,3.4,Math.cos(k*2.094)*rr,0,Math.sin(k*2.094)*rr,sp,false)); anims.push(t=>{ sp.rotation.y=t*(i?-.5:.4); }); }); }
-    if(TR===5){ [3.4,7.5].forEach(r=>{ const b=mesh(GEO.cyl,beamM,r,900,r,0,gy+450,0,top,false); b.receiveShadow=false; }); }                                          // 18 级:一道光柱通到天上
+    if(TR===5){ [2,4.5].forEach(r=>{ const b=mesh(GEO.cyl,beamM,r,900,r,0,gy+R*2.6+450,0,top,false); b.receiveShadow=false; }); }                                          // 18 级:一道光柱通到天上
     [[-34,-46],[34,-46]].forEach(q=>{ mTree(g,q[0],1.6,q[1],1.1,false); mTree(g,q[0],1.6,q[1]+15,1,true); });   /* 树放到背面两角,不挡正面 */
     return g; }
   /* 建营地的画面:推近旧石台 → 石头亮起、碎石飞回 → 石台一层层升起 → 光圈扫过全岛 → 光柱冲天;点一下跳过 */
@@ -1621,12 +1621,12 @@ const G3=(function(){
 
   /* 镜头:主脚本算出"对着哪、看多宽",这里摆成斜着往下看的透视镜头;可以转四分之一圈 */
   const view={x:CAMPX,y:CAMPY,w:ZW}; let yaw=0, yawCur=0;
-  const E0=50*Math.PI/180, WIDE=1.22; let E=E0, LOW=null, ENDED=0, BUMP=0;
+  const E0=50*Math.PI/180, WIDE=1.22; let E=E0, LOW=null, ENDED=0, BUMP=0, FK=0, HOLD=false, FOCH=0, DOCKFROM=null;   /* FK:建营地时镜头对准大本半腰的程度;HOLD:画面播完、说明还开着时停在大本上 */
   function low(ms,deg,in0){ if(STILL||(typeof quiet!=="undefined"&&quiet())) return; LOW={t0:performance.now(),ms:ms,a:deg*Math.PI/180,in0:!!in0}; }      // 大节点:镜头压平露出天,两三秒后落回平时的位置      // 视角拉高:比平面版更接近俯视,同时看得更宽
   function syncCam(){ const W=cv.clientWidth||386, H=cv.clientHeight||760; cam.aspect=W/H;
-    const ph=Math.PI/4+yawCur*Math.PI/2, D=view.w*pullC/(2*Math.tan(cam.fov*Math.PI/360)*cam.aspect), ty=hT(view.y);
+    const ph=Math.PI/4+yawCur*Math.PI/2, D=view.w*pullC/(2*Math.tan(cam.fov*Math.PI/360)*cam.aspect), ty=hT(view.y)+FOCH*FK;
     cam.position.set(view.x+D*Math.cos(E)*Math.cos(ph),ty+D*Math.sin(E),view.y+D*Math.cos(E)*Math.sin(ph)); cam.lookAt(view.x,ty,view.y);
-    cam.setViewOffset(W,H,0,-.14*H,W,H); cam.updateMatrixWorld();
+    cam.setViewOffset(W,H,0,-.14*H*(1-FK),W,H); cam.updateMatrixWorld();
     const hs=Math.max(760,view.w*pullC*2.7), sc=sun.shadow.camera; sc.left=-hs; sc.right=hs; sc.top=hs; sc.bottom=-hs; sc.updateProjectionMatrix();
     sun.target.position.set(view.x,ty,view.y); sun.position.set(view.x-900,ty+1250,view.y+820); }
   const v3=new T.Vector3();
@@ -1650,10 +1650,10 @@ const G3=(function(){
   function loop(t){ requestAnimationFrame(loop); if(!on) return; fr++; if(dirty) stale=true; if(STILL&&fr>14&&!(stale&&fr%5==0)&&fr%40) return; stale=false; if(dirty) rebuild(); const dt=Math.min(.1,(t-last)/1000)||0; last=t;
     if(LOW){ const e=(performance.now()-LOW.t0)/LOW.ms, sm=v=>{ v=Math.max(0,Math.min(1,v)); return v*v*(3-2*v); }; if(e>=1){ LOW=null; E=E0; } else E=E0-(E0-LOW.a)*Math.min(LOW.in0?1:sm(e/.18),1-sm((e-.6)/.4)); stale=true; }
     if(BT&&!STILL){ const k=Math.min(1,dt*2.4); view.x+=(BT.x-view.x)*k; view.y+=(BT.y-view.y)*k; stale=true; }
-    if(FOUND){ const e=(performance.now()-FOUND.t0)/FS; if(e>=9000){ const cb=FOUND.cb; FOUND=null; dirty=true; yawAdd=0; E=E0; if(LASTV){ view.x=LASTV.x; view.y=LASTV.y; } if(cb) cb(); }
-      else { const sm=v=>{ v=Math.max(0,Math.min(1,v)); return v*v*(3-2*v); }, k=sm(e/1300)*(1-sm((e-7800)/1200)); pullC=pullT*(1-.46*k)+sm((e-8000)/1000)*.25; yawAdd=0;   /* 不转镜头,始终是正的斜俯视 */ E=E0-(E0-38*Math.PI/180)*k;       /* 镜头在大本上停足近 7 秒再放开 */ if(LASTV){ view.x=LASTV.x+(CX-LASTV.x)*k; view.y=LASTV.y+(CY+4-LASTV.y)*k; } stale=true; } }
+    if(FOUND||HOLD){ const e=FOUND?(performance.now()-FOUND.t0)/FS:9000; if(FOUND&&e>=9000){ const cb=FOUND.cb; FOUND=null; HOLD=true; dirty=true; if(cb) cb(); }   /* 播完不跳走,停在大本上,等说明关掉 */
+      { const sm=v=>{ v=Math.max(0,Math.min(1,v)); return v*v*(3-2*v); }, k=sm(e/1300), E1=38*Math.PI/180, cs1=1.95+S.hq*.025, fw=143*cs1, fh=fw*Math.sin(E1)+HQH[0]*cs1*Math.cos(E1), pf=Math.max(fw,fh*cam.aspect)/.76/view.w; FK=k; FOCH=HQH[0]*cs1*.45; pullC=pullT+(pf-pullT)*k; yawAdd=0;   /* 大本整座放在画面正中间:对准半腰,按围墙和总高算远近 */ E=E0-(E0-E1)*k;       /* 镜头在大本上停足近 7 秒再放开 */ if(LASTV){ view.x=LASTV.x+(CX-LASTV.x)*k; view.y=LASTV.y+(CY+4-LASTV.y)*k; } stale=true; } }
     if(DOCKT>1&&performance.now()-DOCKT<5600){ const e=(performance.now()-DOCKT)/5600, k=Math.min(1,Math.sin(e*Math.PI)*2.2), k1=e<.42?Math.min(1,Math.sin(e/.42*Math.PI)*1.6):0;       // 营地建成:先看出生岛并上来,再拉到最远看整片天空
-          pullC=pullT+k*2.4; yawAdd=0; if(LASTV){ const tx=CX+(DOCKC.x-CX)*k1, ty=CY+(DOCKC.y+CH*.35-CY)*k1; view.x=LASTV.x+(tx-LASTV.x)*k; view.y=LASTV.y+(ty-LASTV.y)*k; } stale=true; if(e>.98) yawAdd=0; } if(FLY){ const e=(performance.now()-FLY.t0)/3000, k=e>=1?1:e*e*(3-2*e); if(LASTV){ view.x=FLY.x0+(LASTV.x-FLY.x0)*k; view.y=FLY.y0+(LASTV.y-FLY.y0)*k; } pullC=pullT+Math.sin(Math.min(1,e)*Math.PI)*.35; stale=true; if(e>=1){ FLY=null; dirty=true; } }
+          const DF=DOCKFROM&&e<.5?DOCKFROM:null, B0=DF||LASTV; pullC=pullT+k*2.4+(DF?(DF.p-pullT)*(1-k):0); yawAdd=0; if(DF){ FK=1-k; E=Math.min(E,E0-(E0-38*Math.PI/180)*FK); } else if(DOCKFROM){ FK=0; DOCKFROM=null; } if(B0){ const tx=CX+(DOCKC.x-CX)*k1, ty=CY+(DOCKC.y+CH*.35-CY)*k1; view.x=B0.x+(tx-B0.x)*k; view.y=B0.y+(ty-B0.y)*k; } stale=true; if(e>.98) yawAdd=0; } else if(!FOUND&&!HOLD&&FK>0){ FK=0; DOCKFROM=null; stale=true; } if(FLY){ const e=(performance.now()-FLY.t0)/3000, k=e>=1?1:e*e*(3-2*e); if(LASTV){ view.x=FLY.x0+(LASTV.x-FLY.x0)*k; view.y=FLY.y0+(LASTV.y-FLY.y0)*k; } pullC=pullT+Math.sin(Math.min(1,e)*Math.PI)*.35; stale=true; if(e>=1){ FLY=null; dirty=true; } }
     yawCur+=(yaw+yawAdd-yawCur)*Math.min(1,dt*(Math.abs(yaw+yawAdd-yawCur)>1.5?2.2:(yawAdd?1.6:7))); if(pullC!==pullT){ pullC=STILL?pullT:pullC+(pullT-pullC)*Math.min(1,dt*1.5); if(Math.abs(pullT-pullC)<.004) pullC=pullT; } if(Math.abs(yaw+yawAdd-yawCur)<.002) yawCur=yaw+yawAdd;
     streakT.offset.y+=dt*.9; drift.forEach((p,i)=>{ p.position.x+=dt*(6+i%5*2); if(p.position.x>CAMPX+2900) p.position.x-=5800; });
     flashes.forEach(f=>{ f.o.material.opacity=Math.max(0,.9*(1-(t-f.t0)/900)); });
@@ -1671,7 +1671,7 @@ const G3=(function(){
   requestAnimationFrame(loop);
   return {ok:true, mark(){ dirty=true; }, sinE:Math.sin(E0), low:low, wide:WIDE, setView(x,y,w){ if(typeof RD!=="undefined"&&RD){ x=CX; y=CY+4; } LASTV={x:x,y:y,w:w}; { const b=document.getElementById("bRot"); if(b) b.style.display=born()?"none":""; } if(born()){ const c=bornCam(); WASBORN=true; yawAdd=STILL?0:c.yaw; w=320; if(STILL||!BT){ BT={x:c.x,y:c.y}; x=c.x; y=c.y; } else { BT={x:c.x,y:c.y}; view.w=w*WIDE; return; } }   /* 出生岛:每一步一个设定好的机位,玩家拖不动 */
       else { yawAdd=0; BT=null; if(WASBORN&&!STILL&&S.hq===0){ WASBORN=false; FLY={t0:performance.now(),x0:view.x,y0:view.y}; dirty=true; } WASBORN=false; if(FLY){ view.w=w*WIDE; return; } }      /* 来袭三波进行时镜头对准天空之心 */ if(view.x!==x||view.y!==y||view.w!==w*WIDE) stale=true; view.x=x; view.y=y; view.w=w*WIDE; }, project(x,y,z){ syncCam(); return project(x,y,z); },
-    dock(){ if(STILL) return; DOCKT=performance.now(); low(5600,11); dirty=true; }, click, check, resize, turn(){ if(born()) return; yaw++; }, yaw:()=>yaw, yawCur:()=>yawCur,
+    dock(){ if(STILL) return; if(HOLD){ HOLD=false; DOCKFROM={x:CX,y:CY+4,p:pullC}; } DOCKT=performance.now(); low(5600,11); dirty=true; }, click, check, resize, turn(){ if(born()) return; yaw++; }, yaw:()=>yaw, yawCur:()=>yawCur,
     spin(){ yawCur=yaw-4; stale=true; }, found(cb){ if(STILL||(typeof quiet!=="undefined"&&quiet())){ if(cb) cb(); return; } FOUND={t0:performance.now(),cb:cb}; dirty=true; }, swoop(){ SWOOP=performance.now(); dirty=true; }, raidAct(step){ RACT={step:step,t0:performance.now()}; dirty=true; }, setOn(b){ on=b; cv.style.display=b?"block":"none"; labBox.style.display=b?"block":"none"; if(b){ resize(); dirty=true; } } };
 })();
 
