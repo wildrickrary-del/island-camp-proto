@@ -223,7 +223,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 14:49</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 15:08</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -454,9 +454,13 @@ function setVB(t,instant){vbTarget=t; cancelAnimationFrame(vbAnim); if(instant){
   const dur=Math.max(350,Math.min(950,Math.hypot(t[0]+t[2]/2-from[0]-from[2]/2,t[1]-from[1])*1.1));
   (function step(now){const u=Math.min(1,(now-t0)/dur), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; vb=from.map((v,i)=>v+(t[i]-v)*e); applyVB(); if(u<1) vbAnim=requestAnimationFrame(step);})(t0);}
 const ZW=320; let ZOOM=1;   // 全程一个远近,镜头对着眼前要做的事,大本不必在画面里
-function focusBox(lv){ place(); const t=nextTask(), z=ZW/ZOOM;   // 一块地约占屏宽三分之一;大本出了画面由屏幕边的大本标记指着
+let LIBSEE=null;   /* 刚打下头目:镜头先停在这座岛要并上来的位置,看它被拉过来、房子一栋栋建起来,再回去看下一步 */
+function focusBox(lv){ place(); const t=nextTask(), z=ZW/ZOOM;
+  if(LIBSEE){ const k=S.hq+"|"+Object.keys(S.done).length; if(LIBSEE.k==null) LIBSEE.k=k; if(LIBSEE.k!==k||Date.now()-LIBSEE.t>=5600) LIBSEE=null; }   /* 玩家已经点了下一步就不再等 */
+  if(LIBSEE&&areas[LIBSEE.lv]){ const a=areas[LIBSEE.lv], [ax,ay]=rot(a.cx,a.cy), w=z*1.25; return [ax-w/2,ay-VW/2,w,VW]; }   // 一块地约占屏宽三分之一;大本出了画面由屏幕边的大本标记指着
   const [tx,ty]=t.n?(S.hq===0&&t.n.lv===0&&t.n.y>GROUND.y0-30?rot(GROUND.x0+GROUND.w/2,GROUND.y0+GROUND.h/2):rot(t.n.x,t.n.y)):rot(CX,CY); return [tx-z/2,ty-VW/2,z,VW]; }   // 开局那块小碎片整块摆在画面正中
 function safeBox(b){ // 任务目标不能被上面的目标牌、下面的任务条挡住,也不能在屏幕外
+  if(LIBSEE&&Date.now()-LIBSEE.t<5600&&LIBSEE.k===S.hq+"|"+Object.keys(S.done).length) return b;
   place(); const t=nextTask(), [tx,ty]=t.n?rot(t.n.x,t.n.y):[CX,CY];
   const r=gsvg.getBoundingClientRect(), ar=(r.height||780)/(r.width||390), w=b[2]||VW, h=w*ar/TILT, x=b[0], y=b[1]+VW/2-h*0.60;
   let dx=0, dy=0;
@@ -845,10 +849,11 @@ function clickNode(n,won){
   pop("战力 +10");
   if(n.lv===0&&n.k===2){ draw(); toast("小飞龙:被抓走的同伴在上面!救下旁边这一只,我们就追上去"); camera(); return; }
   if(n.type==="boss"){
+    if(n.lv>=1&&n.lv<MAXLV&&!quiet()&&M3D&&!/[?&]still=1/.test(location.search)){ LIBSEE={lv:n.lv,t:Date.now()}; setTimeout(()=>{ if(LIBSEE&&LIBSEE.lv===n.lv){ LIBSEE=null; seeTask(); } },5700); }
     const got=bossesDone(0,MAXLV), tot=MAXLV+1;
     if(n.lv===MAXLV) toast(`巨龙醒了!它变回金色的守护龙,天空之心全亮 · 天空岛碎片 ${got}/${tot},拼全了 · 可是云下的黑暗还在……`);
     else if(n.lv===0) toast(`打赢趴在天空之心上的头目,它清醒过来加入了你!可以在天空之心旁建营地了`);
-    else toast(`打赢邪恶帕萌头目,它清醒过来加入战队!${a.cf.name}解放了,天空之心把它拉过来并上营地,能量流向天空之心,岛上露出一块壁画(点右上“壁画册”看) · 天空岛碎片 ${got}/${tot} · ${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"能量够了,大本可以升级"}`);
+    else toast(`打赢邪恶帕萌头目,它清醒过来加入战队!${a.cf.name}解放了,天空之心把它拉过来并上营地,帕萌们在岛上盖起房子,能量流向天空之心,岛上露出一块壁画(点右上“壁画册”看) · 天空岛碎片 ${got}/${tot} · ${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"能量够了,大本可以升级"}`);
   } else toast(`打赢!黑烟散了,它变回原样加入战队 · 开 ${n.tiles} 格地,露出下一只${a.nodes.some(x=>x.type==="pal"&&x.parent===n.id)?"和一处帕萌栖息点":""}`);
   draw(); seeTask();
 }
@@ -969,7 +974,7 @@ function jump(i){ closeFight();
 }
 $("stages").innerHTML=STAGES.map((x,i)=>`<button class="${i===0?"on":""}" onclick="jump(${i})">${i+1} ${x[0]}</button>`).join("");
 window.jump=jump;
-$("taskGo").onclick=()=>{ const t=nextTask(), cur=(vbTarget||vb), [tx,ty]=t.n?rot(t.n.x,t.n.y):rot(CX,CY), w=cur[2];
+$("taskGo").onclick=()=>{ LIBSEE=null; const t=nextTask(), cur=(vbTarget||vb), [tx,ty]=t.n?rot(t.n.x,t.n.y):rot(CX,CY), w=cur[2];
   const off=Math.abs(tx-(cur[0]+w/2))>w*.42||Math.abs(ty-(cur[1]+VW/2))>w*.9;
   if((dragged||off)&&t.kind!=="end"){ dragged=false; setVB(safeBox(focusBox(S.hq))); return; } doTask(); };
 $("hqMark").onclick=()=>{ const [hx,hy]=rot(CX,CY), z=ZW/ZOOM; dragged=true; setVB([hx-z/2,hy-VW/2,z,VW]); };
@@ -1145,11 +1150,11 @@ const G3=(function(){
       const ph=fx(x+z)*6; anims.push(t=>{ const u=Math.sin(t*3.2+ph), h=Math.abs(Math.sin(t*2.3+ph)); b.scale.set(1+u*.045,1-u*.06,1+u*.045); b.position.y=h*h*3.2; b.rotation.z=Math.sin(t*1.6+ph)*.06; au.scale.setScalar((boss?46:38)*(1+.12*Math.sin(t*2+ph))); }); }
     return g; }
   /* 每座浮岛自己的地形元素。同一套风化浅石、苔绿、木色;高的东西只放在背面两条边,不挡岛上的怪和帕萌 */
-  const TFIT={};
+  const TFIT={}; let BNEXT=1e18, BLDT=0;
   function terrain(lg,d){ const SC=1.4, g=grp(lg,d.x,4.3-3*SC,d.z,SC), hw=(d.w/2-20)/SC, hh=(d.h/2-20)/SC, P=(u,v)=>[u*hw,v*hh], k=(d.lv-1)%17,   /* 物件整体放大 1.4 倍,位置仍按岛的大小摆 */ S1="#cfd0c6", S2="#9aa39c", WD="#9a6a42", GR="#8fae6a";
     /* 不穿模:每件立着的东西先找空地——避开怪和房子的位置、帕萌、主角和小飞龙站的位置、壁画石碑、已经放下的别的物件;原位放不下就挪到最近的空地,再不行缩小,还不行就不放。贴地的色块不算。 */
     const OB=[], PR=[], LX=d.w/2/SC-2, LZ=d.h/2/SC-2, A=d.a;
-    if(A){ A.nodes.forEach(n=>{ const x=(n.ox-A.w/2)/SC, z=(n.oy-A.h/2)/SC; const so=spotOff(n); OB.push([x,z,(n.type==="pal"?15:(n.type==="boss"?38:29))/SC]); OB.push([x+so[0]/SC,z+so[1]/SC,26/SC]); }); OB.push([(-d.w/2-5)/SC,(d.h/2+5)/SC,11/SC]); }
+    if(A){ A.nodes.forEach(n=>{ const x=(n.ox-A.w/2)/SC, z=(n.oy-A.h/2)/SC; const so=spotOff(n); OB.push([x,z,(n.type==="pal"?15:(n.type==="boss"?38:29))/SC]); OB.push([x+so[0]/SC,z+so[1]/SC,26/SC]); if(n.cw&&(n.lv*7+n.k)%3===0){ const rg=n.cw/2-12; [-1,0,1].forEach(i=>OB.push([x+i*rg/SC,z+(n.ch/2-9)/SC,12/SC])); }   /* 采集帕萌来回走的那一条也让开 */ }); OB.push([(-d.w/2-5)/SC,(d.h/2+5)/SC,11/SC]); }
     const free=(x,z,rx,rz)=>{ if(Math.abs(x)+rx>LX||Math.abs(z)+rz>LZ) return false;
       for(const o of OB){ const dx=Math.max(Math.abs(o[0]-x)-rx,0), dz=Math.max(Math.abs(o[1]-z)-rz,0); if(dx*dx+dz*dz<o[2]*o[2]) return false; }
       for(const q of PR){ if(Math.abs(q[0]-x)<q[2]+rx+.6&&Math.abs(q[1]-z)<q[3]+rz+.6) return false; } return true; };
@@ -1457,7 +1462,7 @@ const G3=(function(){
   function lab(html,x,y,z,left){ const e=document.createElement("div"); e.className="l3"; e.innerHTML=`<div class="${left?"cl":"cc"}">${html}</div>`; labBox.appendChild(e); labs.push({e,x,y,z}); }
   function pickBox(x,y,z,a,h,b,ud){ const o=new T.Mesh(GEO.box,hid); o.scale.set(a,h,b); o.position.set(x,y+h/2,z); o.userData=ud; dyn.add(o); picks.push(o); return o; }
   function rebuild(){
-    dirty=false; place(); ISL.forEach(o=>{ o.g.visible=!areas.some(a=>a.lv>=1&&Math.abs(a.cx-o.x)<a.w/2+o.r+90&&Math.abs(a.cy-o.z)<a.h/2+o.r+90); }); dyn.clear(); labBox.innerHTML=""; labs=[]; picks=[]; flashes=[]; pulses=[]; anims=[]; sway.length=0; hops.length=0; breath.length=0; spins.length=0; faces.length=0;
+    dirty=false; BNEXT=1e18; place(); ISL.forEach(o=>{ o.g.visible=!areas.some(a=>a.lv>=1&&Math.abs(a.cx-o.x)<a.w/2+o.r+90&&Math.abs(a.cy-o.z)<a.h/2+o.r+90); }); dyn.clear(); labBox.innerHTML=""; labs=[]; picks=[]; flashes=[]; pulses=[]; anims=[]; sway.length=0; hops.length=0; breath.length=0; spins.length=0; faces.length=0;
     const now=performance.now();
     // 岛:石板边、草皮、往下收的尖岩;外沿放碎石,部分岛的石口往下落水
     if(typeof FLASH!=="undefined"&&FLASH) areas.forEach(a=>a.nodes.forEach(n=>{ if(n.id===FLASH&&a.lv>=1&&n.id===a.nodes[a.cf.monsters-1].id&&!(now-PIECE[a.lv]<5000)){ PIECE[a.lv]=now; BUMP=.3; } }));   // 头目刚打下:这块碎片飞回来拼上
@@ -1482,7 +1487,7 @@ const G3=(function(){
         pickBox(sx,2,sz,16,22,12,{id:"mural"+d.lv,fn:()=>muralBook(d.lv)});
         if(fresh){ lab(`<span class="pl bob">壁画露出 · 点石碑看</span>`,sx,34,sz);
           for(let i=0;i<9;i++){ const o=new T.Sprite(heartHaloM); o.scale.set(34,34,1); o.renderOrder=6; dyn.add(o); const ph=(fx(i*3+d.lv)-.5)*d.w*.6, pz=(fx(i*5+d.lv)-.5)*d.h*.6;      // 解放:能量光球从岛上飞进天空之心
-            anims.push(()=>{ const e=(performance.now()-pt-1300-i*150)/1100, v=Math.max(0,Math.min(1,e)), u=v*v; o.visible=e>0&&e<1; o.position.set(d.x+ph+(CX-d.x-ph)*u,14+Math.sin(v*Math.PI)*90+60*u,d.z+pz+(CY-d.z-pz)*u); }); } setTimeout(()=>{ dirty=true; },3450-(now-pt));
+            anims.push(()=>{ const e=(performance.now()-pt-1300-i*150)/1100, v=Math.max(0,Math.min(1,e)), u=v*v; o.visible=e>0&&e<1; o.position.set(d.x+ph+(CX-d.x-ph)*u,14+Math.sin(v*Math.PI)*90+60*u,d.z+pz+(CY-d.z-pz)*u); }); } setTimeout(()=>{ dirty=true; },3450-(now-pt)); if(now-pt<2450) setTimeout(()=>{ dirty=true; },2470-(now-pt));
           let dx=d.x-CX, dz=d.z-CY; const dl=Math.hypot(dx,dz)||1; dx/=dl; dz/=dl;
           const gm=new T.MeshBasicMaterial({color:"#d6f4ff",transparent:true,opacity:.75,depthWrite:false}), gh=mesh(GEO.box,gm,W,12,H,d.x,6,d.z,lg,false); gh.receiveShadow=false;
           const sm=new T.MeshBasicMaterial({color:HEARTC,transparent:true,opacity:0,depthWrite:false}); [[0,-1],[0,1],[-1,0],[1,0]].forEach(q=>{ const o=mesh(GEO.box,sm,q[0]?5:W+6,3,q[0]?H+6:5,d.x+q[0]*W/2,6,d.z+q[1]*H/2,lg,false); o.receiveShadow=false; });
@@ -1545,7 +1550,7 @@ const G3=(function(){
     const HIDE={}; GM.forEach((id,i)=>{ const m=NB(id), q=NB(GP[i]); if(!m||!q) return; const vis=!!S.done[id]||(avail(m)&&(i===0||!!S.done[GP[i-1]])); if(!vis){ HIDE[id]=1; HIDE[GP[i]]=1; } else { if(S.done[GP[i]]) HIDE[GP[i]]=1; [id,GP[i]].forEach(k=>{ if(!SEEN[k]) SEEN[k]=STILL||!T0?1:now; }); } });
     if(!T0){ T0=now; if(S.hq===0&&!S.done.L0m0) low(4400,5,true); }
     if(bossDone(MAXLV)&&!ENDED){ ENDED=1; low(3800,9); }
-    areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; a.nodes.forEach(n=>{ if(n.type==="pal"||HIDE[n.id]) return; if(DKING&&n.lv===0&&n.oy>GROUND.y0-30) return; if(PULLING[n.lv]) return;
+    areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; a.nodes.forEach(n=>{ if(n.type==="pal"||HIDE[n.id]) return; if(DKING&&n.lv===0&&n.oy>GROUND.y0-30) return; if(PULLING[n.lv]||(n.lv>=1&&!STILL&&PIECE[n.lv]&&now-PIECE[n.lv]<2450)) return;
       const done=!!S.done[n.id], lock=n.lv>S.hq, w=n.cw-6, h=n.ch-6, y0=hy(n.y,n.x)+2, fog=!done&&!avail(n);
       if(FLASH===n.id&&!(now-GROW[n.id]<3000)) GROW[n.id]=now;
       const born0=n.lv===0&&n.oy>GROUND.y0-30, c=done?(born0?"#8fd66a":"#a9c98c"):(fog?(lock?"#bfc3c4":"#b3b5a8"):(born0?"#b5c98a":"#a39a7c"));
@@ -1582,7 +1587,7 @@ const G3=(function(){
           if(k===0) mRuin(dyn,x,4,z,.62+fx(i)*.3); else if(k===1) mPillar(dyn,x,4,z,.85+fx(i)*.4); else if(k===2){ mRock(dyn,x,8,z,11+fx(i)*7,"#b9b3a3"); mRock(dyn,x+13,6,z+6,6,"#a39d8e"); }
           else [[0,0,7],[6,3,5],[-5,4,6],[2,-6,5]].forEach(q=>mesh(GEO.cone,"#b9b07c",2.6,q[2],2.6,x+q[0],4+q[2]/2,z+q[1],dyn,false)); } } }           // 大本一开始就在,是座破屋,守岛大怪趴在上面
     // 点:怪、守岛大怪、巨龙、帕萌(立牌),打下来的地上是建筑(模型)
-    areas.forEach(a=>a.nodes.forEach(n=>{ if(HIDE[n.id]) return; if(DKING&&n.lv===0&&n.oy>GROUND.y0-30) return; if(PULLING[n.lv]) return;
+    areas.forEach(a=>a.nodes.forEach(n=>{ if(HIDE[n.id]) return; if(DKING&&n.lv===0&&n.oy>GROUND.y0-30) return; if(PULLING[n.lv]||(n.lv>=1&&!STILL&&PIECE[n.lv]&&now-PIECE[n.lv]<2450)) return;
       if(SEEN[n.id]>1&&now-SEEN[n.id]<1100&&!S.done[n.id]){ const t0=SEEN[n.id], yy=hy(n.y,n.x)+8, ps=[0,1,2,3,4].map(i=>{ const q=new T.Sprite(sosM); dyn.add(q); return q; });     // 这一轮带着黑雾落地
         anims.push(()=>{ const v=Math.min(1,(performance.now()-t0)/1000); ps.forEach((q,i)=>{ const a=i*1.257, r=8+v*34; q.position.set(n.x+Math.cos(a)*r,yy+(1-v)*(220-i*20)*(1-v)+v*10,n.y+Math.sin(a)*r); q.scale.set(46*(1-v*.6),34*(1-v*.6),1); q.visible=v<1; }); }); }
       if(a.st==="far"&&a.lv!==MAXLV) return;
@@ -1592,12 +1597,14 @@ const G3=(function(){
       const lw=n.type!=="pal", boss=n.type==="boss", isTask=task.n&&task.n.id===n.id, hot=can&&!locked&&!done, y0=hy(n.y,n.x)+6+(lw&&done?7:0);
       if(lw&&!done&&!can&&!locked&&!boss) return;
       if(lw){
-        if(done){ if(n.id!=="L0m5"){ const bs=boss?1.15:.95, bk=(n.lv*3+n.k)%6, bd=dmg[n.id]?mWreck(dyn,n.x,y0,n.y+2,dmg[n.id],bk,bs):mBld(dyn,n.x,y0,n.y+2,bk,bs), gt=GROW[n.id]; if(gt&&now-gt<GROWMS){ bd.scale.setScalar(.001); anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS); bd.scale.setScalar(Math.max(.001,bs*back((v-.42)/.58))); });
+        if(done){ if(n.id!=="L0m5"){ const bs=boss?1.15:.95, bk=(n.lv*3+n.k)%6, bd=dmg[n.id]?mWreck(dyn,n.x,y0,n.y+2,dmg[n.id],bk,bs):mBld(dyn,n.x,y0,n.y+2,bk,bs), gt=GROW[n.id], bAt=n.lv>=1&&!STILL&&PIECE[n.lv]?PIECE[n.lv]+2600+n.k*240:0, bOn=n.lv===0||(a.st==="mine"&&now>=bAt);   /* 先把浮岛拉过来,再在岛上一栋栋建房子 */
+            if(!bOn){ bd.visible=false; if(a.st==="mine"&&bAt<BNEXT){ BNEXT=bAt; clearTimeout(BLDT); BLDT=setTimeout(()=>{ dirty=true; },Math.max(30,bAt-now+20)); } } else if(bAt&&now-bAt<900){ bd.scale.setScalar(.001); anims.push(()=>{ const v=Math.min(1,(performance.now()-bAt)/900); bd.scale.setScalar(Math.max(.001,bs*back(v))); }); }
+            if(gt&&now-gt<GROWMS){ if(n.lv===0){ bd.scale.setScalar(.001); anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS); bd.scale.setScalar(Math.max(.001,bs*back((v-.42)/.58))); }); }
             const pc=card(dyn,"pal",n.x,y0,n.y,boss?56:40,false); pc.material=pc.material.clone(); hops.splice(hops.indexOf(pc),1); if(pc.userData.halo) pc.userData.halo.visible=false; const dx=CX-n.x, dz=CY-n.y, dl=Math.hypot(dx,dz)||1;
             const sm=[0,1,2].map(i=>{ const f=new T.Sprite(new T.SpriteMaterial({map:puffT,color:"#1a0f24",transparent:true,depthWrite:false,opacity:.8})); f.position.set(n.x+(i-1)*10,y0+26+i*6,n.y); dyn.add(f); return f; });
             anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS), r=Math.max(0,(v-.25)/.75); pc.position.set(n.x+dx/dl*70*r,y0+Math.abs(Math.sin(r*Math.PI*4))*14,n.y+dz/dl*70*r); pc.material.opacity=v>.85?Math.max(0,(1-v)/.15):1; pc.visible=v<1;
               sm.forEach((f,i)=>{ const u=Math.min(1,v*2.4); f.scale.setScalar(30+u*70); f.position.y=y0+26+i*6+u*40; f.material.opacity=.8*(1-u); f.visible=u<1; }); }); }
-          if(!RN&&(n.lv*7+n.k)%3===0&&!(GROW[n.id]&&now-GROW[n.id]<GROWMS)){ const wk=card(dyn,"pal",n.x,y0-2,n.y+n.ch/2-9,24,false), ph=fx(n.x+n.y)*6, rg=n.cw/2-12; lab(`<span class="gat">${["🪵","🪨","🌾"][(n.lv+((n.k/3)|0))%3]}</span>`,n.x,y0+30,n.y+n.ch/2-9); const gl=labs[labs.length-1];   /* 救下的帕萌在营地里采集:头上冒出采到的东西 */ anims.push(t=>{ wk.position.x=n.x+Math.sin(t*.45+ph)*rg; if(wk.userData.halo) wk.userData.halo.position.x=wk.position.x; const u=(t*.3+ph)%1; gl.x=wk.position.x; gl.y=y0+26+u*22; gl.e.style.opacity=u<.8?Math.min(1,Math.sin(u/.8*Math.PI)*1.6):0; }); }
+          if(!RN&&bOn&&(n.lv*7+n.k)%3===0&&!(GROW[n.id]&&now-GROW[n.id]<GROWMS)){ const wk=card(dyn,"pal",n.x,y0-2,n.y+n.ch/2-9,24,false), ph=fx(n.x+n.y)*6, rg=n.cw/2-12; lab(`<span class="gat">${["🪵","🪨","🌾"][(n.lv+((n.k/3)|0))%3]}</span>`,n.x,y0+30,n.y+n.ch/2-9); const gl=labs[labs.length-1];   /* 救下的帕萌在营地里采集:头上冒出采到的东西 */ anims.push(t=>{ wk.position.x=n.x+Math.sin(t*.45+ph)*rg; if(wk.userData.halo) wk.userData.halo.position.x=wk.position.x; const u=(t*.3+ph)%1; gl.x=wk.position.x; gl.y=y0+26+u*22; gl.e.style.opacity=u<.8?Math.min(1,Math.sin(u/.8*Math.PI)*1.6):0; }); }
           pickBox(n.x,y0,n.y,44,40,44,{id:n.id,main:true}); } else pickBox(n.x,y0,n.y,30,8,30,{id:n.id,main:true}); }
         else { const dg=boss&&n.lv===MAXLV, up=n.id==="L0m5"?14:0, hgt=dg?210:(boss?72:50);
           blob(dyn,n.x,y0+.6+up,n.y,dg?40:(boss?26:17));
