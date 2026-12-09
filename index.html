@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 03:42</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 03:47</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -432,7 +432,7 @@ L.forEach(c=>{ const g=GU.find(g=>c.lv>=g.from&&c.lv<=g.to);
   c.world = c.lv===0 ? "你被巨龙打下来,摔在一块小碎片上;救下会飞的帕萌,它带你飞到连着天空之心的那块岛,打下占岛的邪恶帕萌头目,建起营地"
     : (c.lv===MAXLV ? "打上云顶龙巢,把巨龙叫醒,拼全天空岛" : `骑飞龙飞去${c.name},清完岛上的邪恶帕萌,天空之心把它拉过来并上营地、多一份能量`+(g?`;进化石 ${c.lv-g.from+1}/4`:"")+(CFG.raids.includes(c.lv)?`;伙伴帕萌进化成${g.name},${(d=>d.cls==="all"?"巨龙亲自降落":d.name+"来袭")(DRG[CFG.raids.indexOf(c.lv)])},打三波守住主营地`:"")); });
 const formNow = () => raidsWon()? GU[raidsWon()-1].name : "幼崽形态";
-function playerGoal(lv){let t="打邪恶帕萌,开地块,捉帕萌"; if(lv>=2)t+=";凑够帕萌打邪恶帕萌头目"; if(lv>=4)t+=";练帕萌提战力"; if(lv>=7)t+=";升大本"; return t;}
+function playerGoal(lv){let t="打邪恶帕萌,开地块,捉帕萌"; if(lv>=2)t+=";凑够帕萌打邪恶帕萌头目"; if(lv>=4)t+=";练帕萌提战力"; if(lv>=5)t+=";等蓄光时去大世界"; return t;}
 const lvName = lv => lv===0?"建营地前":lv+" 级";
 
 /* 每座岛上的点:怪排成一串(最后一只是邪恶帕萌头目),旁边挂帕萌。存的是相对岛的位置 */
@@ -868,7 +868,7 @@ function side(){
     h+=`<tr><td><b>合计</b></td><td><span class="old">${so("tiles")} →</span> ${sum("tiles")}</td><td><span class="old">${so("monsters")} →</span> ${sum("monsters")}</td><td><span class="old">${so("slots")} →</span> ${sum("slots")}</td><td>${sum("pals")}</td></tr></table>`;
   }else{
     h+=`<p style="margin:2px 0;color:#6b7686"><b style="color:#1f2a37">点哪行,左边跳到哪级。</b>一行 = 升 1 级 = 拉回 1 座岛 · 🐲 = 龙来袭</p>`;
-    const stg=lv=>{ if(lv===0) return ["巨龙袭岛","救帕萌,建营地"]; const g=cycleOf(lv); if(!g) return ["决战","带着帕萌打上龙巢"]; const i=GU.indexOf(g), d=drgAt(g.to); return [(i<2?"拼回碎片":"凑打龙的阵容")+" · 第 "+(i+1)+" 段",g.to+" 级"+d.name+"来袭 → 伙伴进化成"+g.name]; };
+    const stg=lv=>{ if(lv===0) return ["巨龙袭岛","救帕萌,建营地"]; const g=cycleOf(lv); if(!g) return lv<MAXLV?["通往龙巢","拼回最后一块碎片,打开去龙巢的路"]:["决战","带着帕萌打上龙巢"]; const i=GU.indexOf(g), d=drgAt(g.to); return [(i<2?"拼回碎片":"凑打龙的阵容")+" · 第 "+(i+1)+" 段",g.to+" 级"+d.name+"来袭 → 伙伴进化成"+g.name]; };
     const stgBg=["#fff3d6","#e3f1ff","#e6f6e3","#f3e8ff","#ffe9e3","#ffe1e1"];
     h+=`<table><tr><th style="text-align:left">世界观阶段</th><th>大本</th><th style="text-align:left">片区</th><th style="white-space:nowrap">地块数量</th><th style="white-space:nowrap">战斗场次</th><th style="white-space:nowrap">帕萌数量</th><th style="white-space:nowrap">建筑物解锁</th></tr>`;
     let si=-1, prev="";
@@ -888,7 +888,7 @@ function side(){
   <li>点<b>邪恶帕萌</b>(紫黑色、红眼睛):打赢,它清醒过来,周围的地亮起来。</li>
   <li>点<b>没救的帕萌</b>(开局关在笼子里,之后在岛上的栖息点):救下来,战力当场涨,它住进营地干活。</li>
   <li>点个头最大的<b>邪恶帕萌头目</b>:打下来,天空之心把这座岛拉回来并进营地,大本就能升。</li>
-  <li>开局没有大本:你摔在一块小碎片上,沿一条路救 3 只帕萌(其中一只被巨龙抓走),伙伴帕萌带你飞到天空之心那块岛,打下占岛的头目、救回被抓走的那只,再点<b>去做</b>建营地。</li>
+  <li>开局没有大本:你摔在一块小碎片上,沿一条路救 3 只帕萌(其中一只被巨龙抓走),伙伴帕萌带你飞到天空之心那块岛,救回被抓走的那只、打下占岛的头目,再点<b>黄色按钮</b>建营地。</li>
   <li>建营地以后每一级都一样:骑小飞龙飞去下一座岛 → 清掉岛上的邪恶帕萌、救帕萌 → 岛被拉回营地 → 升大本。</li>
   <li>拉回来的岛会产资源(泉水、粮食、雷晶、熔石),岛上冒气泡就点一下收。</li>
   <li>每打下一只头目掉 <b>1 块进化石</b>,是给<b>伙伴帕萌</b>(开局救下的第一只)的;凑齐 4 块,<b>龙来袭</b>(大本 ${RAIDS.join("、")} 级,依次是火龙、水龙、电龙、巨龙本体),打三波,伙伴帕萌在第三波临阵进化,守住才能升下一级。</li>
@@ -908,7 +908,7 @@ function side(){
   <li><b>点击式,不走路;采集交给救下的帕萌。</b>救下的帕萌住进营地后自己干活,每座岛按属性产一种资源(泉水、粮食、雷晶、熔石),攒够了冒气泡,点一下收(设想)。点怪就打、点帕萌就救;底下的任务按钮点一下直接做。</li></ul>`;
   h+=`</details><h2>每一级大本的目标<span class="tag">设想</span></h2><table><tr><th>大本</th><th style="text-align:left">世界观目标</th><th style="text-align:left">大本情况</th></tr>`;
   L.forEach(c=>{h+=`<tr class="${c.lv===S.hq?"cur":""}"><td style="white-space:nowrap">${c.lv===0?"没有":c.lv+" 级"}</td><td class="l">${c.world}</td><td class="l">${c.base}</td></tr>`;});
-  h+=`</table><p style="color:#6b7686;margin:4px 0">玩家主目标每一级都是打邪恶帕萌、开地块、捉帕萌;2 级起要凑够帕萌打邪恶帕萌头目,4 级起要练帕萌,7 级起升大本成了主要的事。</p>`;
+  h+=`</table><p style="color:#6b7686;margin:4px 0">玩家主目标每一级都是打邪恶帕萌、开地块、捉帕萌;2 级起要凑够帕萌打邪恶帕萌头目,4 级起要练帕萌,5 级起升大本要等蓄光、等的时候去大世界。</p>`;
   const sd=$("side"); sd.innerHTML=h; syncStage();
   if(side.last!==S.hq){ side.last=S.hq; const r=sd.querySelector("tr.cur"); if(r){ const A=sd.getBoundingClientRect(), B=r.getBoundingClientRect(), k=(A.height/sd.offsetHeight)||1, top=(B.top-A.top)/k, bh=B.height/k; if(top<30||top+bh>sd.clientHeight-10) sd.scrollTop+=top-sd.clientHeight*.4; } }   /* 当前这一级滚到看得见 */
 }
@@ -2446,7 +2446,7 @@ var pieceCard=function(){ return false; };
   $i("hRes").onclick=()=>palPanel();
   /* 开场三句话:你是谁、出了什么事、现在干什么;不挡点击,做完第一件事或 9 秒后收起 */
   { const st=document.createElement("style"); st.textContent="#story{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:84%;pointer-events:none;background:rgba(14,22,34,.78);border:1px solid rgba(255,217,120,.7);border-radius:14px;padding:10px 12px;color:#fff;font-size:13px;line-height:1.75;opacity:0;transition:opacity .5s;z-index:6}#story.on{opacity:1}#story b{color:#ffe08a}#story i{font-style:normal;display:inline-block;width:22px}"; document.head.appendChild(st);
-    const d=document.createElement("div"); d.id="story"; d.innerHTML="<div><i>🐉</i>巨龙打碎了天空岛,<b>你摔在一块小碎片上</b></div><div><i>🐾</i>岛上的帕萌被邪恶帕萌困住了</div><div><i>👉</i>点下面的<b>黄色按钮</b>:先击退守卫,再解救帕萌,一共救 3 只</div>"; stage.appendChild(d); }
+    const d=document.createElement("div"); d.id="story"; d.innerHTML="<div><i>🐉</i>巨龙打碎了天空岛,<b>你摔在一块小碎片上</b></div><div><i>🐾</i>岛上的帕萌被邪恶帕萌困住了</div><div><i>👉</i>点下面的<b>黄色按钮</b>:先击退守卫,再解救帕萌;这座岛上救 3 只</div>"; stage.appendChild(d); }
   let storyT0=0; const storyTick=()=>{ const d=$i("story"); if(!d) return; const fresh0=S.hq===0&&!Object.keys(S.done).length&&!STILLQ&&!quiet(); if(!fresh0){ storyT0=0; d.classList.remove("on"); return; } if(!storyT0) storyT0=performance.now(); const e=performance.now()-storyT0; d.classList.toggle("on",e>3800&&e<13000);   /* 等主角摔下来、站起来以后再出说明 */ };
   setInterval(()=>{ if(typeof S==="undefined"||!S) return; tick(); storyTick(); if(typeof teamTick==="function") teamTick(); },250);
   (function loop(){ if(typeof S!=="undefined"&&S) place(); requestAnimationFrame(loop); })();
