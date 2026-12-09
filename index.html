@@ -94,6 +94,8 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 #toast{position:absolute;left:50%;top:150px;width:86%;transform:translateX(-50%);background:rgba(20,30,45,.9);color:#fff;padding:8px 14px;border-radius:9px;font-size:13px;max-width:70%;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
 #toast.on{opacity:1}
 #hqMark{position:absolute;transform:translate(-50%,-50%);display:none;background:linear-gradient(#4a9cf0,#1f5fc0);color:#fff;border:2px solid #fff;border-radius:14px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#lock{position:absolute;inset:0;z-index:40;display:none}
+#lock.on{display:block}
 #mask{position:absolute;inset:0;background:rgba(10,20,30,.55);display:none;align-items:center;justify-content:center}
 #mask.on{display:flex}
 #mask.dock{background:none;align-items:flex-end;pointer-events:none}
@@ -137,13 +139,16 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 #wx{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.2s}
 #wx.omen{opacity:1;background:linear-gradient(rgba(20,24,48,.42),rgba(20,24,48,.12))}
 #wx.fire{opacity:1;background:linear-gradient(rgba(190,40,10,.62),rgba(255,120,30,.22) 55%,rgba(60,10,0,.30))}
-#wx.water{opacity:1;background:linear-gradient(rgba(20,50,90,.70),rgba(60,100,140,.34) 55%,rgba(10,30,60,.36))}
-#wx.elec{opacity:1;background:linear-gradient(rgba(50,20,100,.74),rgba(100,70,170,.36) 55%,rgba(20,10,50,.42))}
+#wx.water{opacity:1;background:linear-gradient(rgba(12,30,62,.82),rgba(36,74,118,.46) 50%,rgba(24,96,160,.5))}
+#wx.elec{opacity:1;background:linear-gradient(rgba(38,34,20,.74),rgba(120,100,30,.34) 55%,rgba(30,26,10,.44))}
 #wx.all{opacity:1;background:linear-gradient(rgba(8,4,12,.6),rgba(60,14,24,.4) 55%,rgba(8,4,12,.5))}
 #wx i,#wx u{position:absolute;inset:-60% -30%;display:none}
 #wx.fire i,#wx.all i{display:block;background-image:radial-gradient(circle,rgba(255,170,60,.95) 0 2px,rgba(255,120,30,0) 4px);background-size:74px 96px;animation:wxfall 1.5s linear infinite;transform:rotate(14deg)}
 #wx.water i,#wx.all u{display:block;background-image:repeating-linear-gradient(100deg,rgba(190,225,255,0) 0 15px,rgba(190,225,255,.5) 15px 16px);animation:wxrain .42s linear infinite}
-#wx.elec i{display:block;inset:0;background:rgba(240,230,255,.92);opacity:0;animation:wxbolt 2.6s linear infinite}
+/* 大雨:两层一截一截的斜雨丝,近的粗而快、远的细而密,不再是一排静止的细线 */
+#wx.water i{background-image:repeating-linear-gradient(100deg,rgba(225,240,255,0) 0 22px,rgba(225,240,255,.85) 22px 25px);-webkit-mask-image:repeating-linear-gradient(10deg,#000 0 34px,transparent 34px 70px);mask-image:repeating-linear-gradient(10deg,#000 0 34px,transparent 34px 70px);animation:wxrain .22s linear infinite}
+#wx.water u{display:block;background-image:repeating-linear-gradient(100deg,rgba(200,228,255,0) 0 8px,rgba(200,228,255,.55) 8px 9px);-webkit-mask-image:repeating-linear-gradient(10deg,#000 0 16px,transparent 16px 40px);mask-image:repeating-linear-gradient(10deg,#000 0 16px,transparent 16px 40px);animation:wxrain .34s linear infinite}
+#wx.elec i{display:block;inset:0;background:rgba(255,244,170,.92);opacity:0;animation:wxbolt 2.6s linear infinite}
 #wx.all::after{content:"";position:absolute;inset:0;background:rgba(240,230,255,.9);opacity:0;animation:wxbolt 3.4s linear infinite}
 @keyframes wxfall{to{background-position:0 96px}}
 @keyframes wxrain{to{background-position:-18px 96px}}
@@ -223,7 +228,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 16:10</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 16:42</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -240,6 +245,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
       <div id="pop"></div>
       <div id="raidFx"></div>
       <div id="toast"></div>
+      <div id="lock"></div>
       <div id="mask"><div id="dlg"></div></div>
       <div id="fight"><div id="fbar"><button class="g" id="fBack">← 回地图</button><span id="fName"></span><button id="fSkip">跳过,算打赢</button></div><iframe id="fFrame"></iframe></div>
     </div>
@@ -309,6 +315,8 @@ const CX = CAMPX, CY = CAMPY - 16;
 const areas = [];
 L.forEach(cf=>{ const lv=cf.lv, a={lv,cf,nodes:[],dir:lv%2===0?1:-1,w:G-28,h:CH-28,kind:lv===0?"road":"islet"};
   if(lv===MAXLV){ a.w=G*1.5; a.h=CH; } else if(lv>=1){ const q=SLOT[lv]; if(q[0]===0) a.w=G*KC-28; if(q[1]===0) a.h=CH*KC-28; } areas.push(a); });
+/* 每座岛的主元素(水土电火, 定):和立体版 scene3d.js 里 EL 那一行同一张表,改要两边一起改 */
+const ELI=[1,1,2,0,0,3,0,2,0,3,1,2,1,0,2,2,3], ELN=["水","土","电","火"], ELC=["#5fb7e8","#c9a877","#ffd84a","#ff8a3c"]; function elemIdx(lv){ return lv>=1&&lv<MAXLV?ELI[(lv-1)%17]:-1; }
 function areaState(a){ return a.lv===0?"mine":(S.hq<a.lv?(a.lv===S.hq+1?"next":"far"):(bossDone(a.lv)?"mine":"open")); }
 /* 还没拉回来的岛停在哪:一次算好、之后不变。每座岛顺着自己的方向往外推,直到不压着营地最后的范围、龙巢和巨龙、别的远处的岛;正北那一列偏到两侧,不挡在龙巢前面 */
 const FARP={};
@@ -349,7 +357,7 @@ function drawCd(){ const e=document.getElementById("drgCd"); if(!e||!S) return;
   if(nx){ const d=drgAt(nx); e.textContent=`${DICON[d.cls]} 下一只:${d.name} · 大本 ${nx} 级时开始倒计时`; return; }
   e.textContent=S.hq<MAXLV||!bossDone(MAXLV)?"🐲 巨龙逃回了云顶龙巢 · 18 级打上去":"🌟 巨龙醒了,天空岛拼全了"; }
 setInterval(drawCd,1000);
-let CARDLV=-1; const DCOL={fire:"#ff7a1f",water:"#5cc8ff",elec:"#c79bff",all:"#ff3b30"};
+let CARDLV=-1; const DCOL={fire:"#ff7a1f",water:"#5cc8ff",elec:"#ffd84a",all:"#ff3b30"};
 const GU = CFG.guardians, LASTRAID = RAIDS[RAIDS.length-1];
 function goalIcon(lv){return lv===0?"":(lv===MAXLV?"🐲":(lv>LASTRAID?"":"💎"));}
 const cycleOf = lv => GU.find(g=>lv>=g.from&&lv<=g.to);
@@ -629,8 +637,10 @@ function scene(){
     if(st==="far"&&a.lv!==MAXLV){ const g=el("g",{transform:bb(a.cx,a.cy)});
       el("ellipse",{cx:a.cx,cy:a.cy,rx:44,ry:30,fill:"#9fb3c2",opacity:.75,stroke:"#fff","stroke-width":2,"stroke-dasharray":"5 5"},g);
       el("text",{x:a.cx,y:a.cy+5,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#fff"},g,"🎈 "+a.lv+" 级"); return; }
-    el("rect",{x:a.x0-10,y:a.y0-10,width:a.w+20,height:a.h+20,rx:30,fill:a.lv===MAXLV?"#6b5868":"#f1e2b0"});
+    const ei=elemIdx(a.lv);   /* 平面版也带元素色:岛边一圈、前角一块元素石 */
+    el("rect",{x:a.x0-10,y:a.y0-10,width:a.w+20,height:a.h+20,rx:30,fill:a.lv===MAXLV?"#6b5868":"#f1e2b0",stroke:ei>=0?ELC[ei]:"none","stroke-width":ei>=0?5:0});
     el("rect",{x:a.x0,y:a.y0,width:a.w,height:a.h,rx:22,fill:a.lv===MAXLV?(st==="mine"?"#b5d391":"#8b7488"):(st==="mine"?"#b5d391":(st==="open"?(BB?"#b3c96a":"#8fae72"):(BB?"#55695f":"#7f97a8"))),stroke:st==="mine"?FENCE:"none","stroke-width":4});
+    if(ei>=0){ const ex=a.x0+a.w-20, ey=a.y0+a.h-20, eg=el("g",{transform:bb(ex,ey),"pointer-events":"none"}); el("circle",{cx:ex,cy:ey,r:13,fill:ELC[ei],stroke:"#fff","stroke-width":2.5},eg); el("text",{x:ex,y:ey+5,"text-anchor":"middle","font-size":13,"font-weight":700,fill:ei===2?"#5a4300":"#fff"},eg,ELN[ei]); }
   });
   // 路:地面一条路;飞上天空岛;每座岛上一只接一只
   if(!BB) areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; const ms=a.nodes.filter(n=>n.type!=="pal"); let px=null,py=null;
@@ -931,6 +941,8 @@ function raidFight(){
   RD={step:1}; $("raidFx").classList.add("on"); draw(); raidShow();
 }
 function foundFlat(){ if(M3D||quiet()) return; try{ const ph=$("dcard").parentNode, d=document.createElement("div"); d.className="foundfx"; ph.appendChild(d); setTimeout(()=>d.remove(),1700); }catch(e){} }   // 平面版简版:石头亮起、一圈光扫开
+/* 大本升级(含建营地)的画面播放时,手机画面里别的都点不动;播完或到时自动放开 */
+let LOCKT=0; function lockUI(ms){ const e=$("lock"); if(!e) return; e.classList.add("on"); clearTimeout(LOCKT); LOCKT=setTimeout(unlockUI,ms); } function unlockUI(){ clearTimeout(LOCKT); const e=$("lock"); if(e) e.classList.remove("on"); }
 function upgradeHQ(){
   if(S.hq>=MAXLV) return toast("原型画到大本 18 级;再往后是赛季岛(待定)");
   if(S.hq===0&&!bossDone(0)) return toast(`先救够 4 只帕萌(${cnt(0,"pal")}/4)、打下占着这块岛的邪恶帕萌头目,才能在天空之心旁建营地`);
@@ -938,8 +950,8 @@ function upgradeHQ(){
   if(!bossDone(S.hq)) return toast(`先打下${areas[S.hq].cf.name}的邪恶帕萌头目,大本才能升`);
   if(S.hq+1>=CFG.wait_from_lv && !quiet()){
     S.waiting=true; draw();
-    dialog(`<h3>大本升级中…</h3><p>从这一级起升大本要等一段时间(时长沿用现在的)。等的时候不让你空着:</p>
-      <div class="opt first"><span>🎈 去云港乘飞艇(大世界),换主力帕萌的经验和升星材料</span><button onclick="toast('飞艇:原型不展开')">起飞</button></div>
+    dialog(`<h3>天空之心正在蓄光…</h3><p>拼回的碎片越多,天空之心要照到下一块碎片,蓄光就越久(时长沿用现在的大本升级时间)。光蓄满之前不让你空着:</p>
+      <div class="opt first"><span>🎈 从云港下到云海下面的大世界:找失散的帕萌族群,带回主力帕萌的经验和升星材料</span><button onclick="toast('大世界:原型不展开')">出发</button></div>
       <div class="row"><button onclick="closeDlg();finishUp()">跳过等待(原型)</button></div>`);
     return;
   }
@@ -949,8 +961,9 @@ function finishUp(){
   S.waiting=false; S.hq++; const c=areas[S.hq].cf;
   const tmsg=(`${S.hq===1?"营地建成,大本 1 级":"大本 "+S.hq+" 级:天空之心更亮,帕萌等级上限提高"},出战战力 +100 · 天空之心照到了远处的${c.name}:骑小飞龙飞过去,清完岛上的邪恶帕萌,天空之心才把它拉过来并进营地:${c.tiles} 格、${c.monsters} 只怪、${c.pals} 只帕萌、${c.slots} 个建筑位`); const late=S.hq===1&&!quiet()&&M3D&&G3.found&&!/[?&]still=1/.test(location.search); if(!late) toast(tmsg);   /* 建营地的画面播完再出提示 */
   draw(); camera(); pop("战力 +100");
+  if(M3D&&!quiet()&&!/[?&]still=1/.test(location.search)) lockUI(late?16000:1800);
   if(S.hq===1&&!quiet()){ DOCKWAIT=!/[?&]still=1/.test(location.search); } if(S.hq===1&&!quiet()){ const dl=()=>dialog(`<h3>💠 营地建成 · 大本 1 级</h3><p>天空之心亮了。救下的帕萌住进营地,开始帮你采集木头和石头,不用你动手。天空岛是被巨龙打碎的;岛上这些紫黑纹、红眼睛的邪恶帕萌,都是被它抓走后变成这样的,打赢它们,它们就会清醒过来。往远处看:整片天空散着被邪恶帕萌占着的浮岛。天空之心先把你掉下去的那块小岛拉了上来。别的浮岛还被邪恶帕萌占着,拉不动:要骑上小飞龙飞过去,清掉岛上的邪恶帕萌,天空之心才能把它拉过来并进营地。每拉回一座,天空之心就多一份能量,大本升级后能照到更远的岛。</p><p>伙伴帕萌碰了一下营地正中那块发光的石头,石头一下亮了起来——是天空之心。伙伴帕萌:"它认得我……天空岛原来是一整块,被巨龙打碎了。我们把散在云里的碎片一块块拼回来,总有一天打上云顶龙巢,把被抢走的同伴救回来。"</p>
-    <div class="opt first"><span>下一步:骑小飞龙飞去${c.name},清掉邪恶帕萌,把它拉回来</span><button onclick="closeDlg()">出发</button></div>`); if(M3D&&G3.found&&DOCKWAIT) G3.found(()=>{ toast(tmsg); dl(); }); else { foundFlat(); dl(); } }
+    <div class="opt first"><span>下一步:骑小飞龙飞去${c.name},清掉邪恶帕萌,把它拉回来</span><button onclick="closeDlg()">出发</button></div>`); if(M3D&&G3.found&&DOCKWAIT) G3.found(()=>{ unlockUI(); toast(tmsg); dl(); }); else { foundFlat(); dl(); } }
   if(raidPending()) S.cdEnd=Date.now()+CD_MS;
   if(S.hq===10&&!quiet()) dialog(`<h3>🌙 伙伴帕萌做了个梦</h3><p>夜里伙伴帕萌一直在发抖。新拼回的这块碎片上,壁画里第一次出现了一条龙的影子——金色的,守在天空之心旁边。</p><p>伙伴帕萌:"壁画上的龙……我好像见过它。"</p>
     <div class="opt first"><span>继续拼回碎片</span><button onclick="closeDlg()">知道了</button></div>`);
@@ -988,7 +1001,8 @@ $("taskGo").onclick=()=>{ LIBSEE=null; STAYHQ=false; if(typeof G3!=="undefined"&
 $("hqMark").onclick=()=>{ const [hx,hy]=rot(CX,CY), z=ZW/ZOOM; dragged=true; setVB([hx-z/2,hy-VW/2,z,VW]); };
 $("nPal").onclick=()=>toast("帕萌界面:原型不展开"); $("nWorld").onclick=()=>toast(S.hq>=CFG.dock_from_lv?"大世界:原型不展开":`大世界在大本 ${CFG.dock_from_lv} 级开放`);
 $("hHq").parentNode.style.cursor="pointer"; $("hHq").parentNode.onclick=()=>upgradeHQ();
-$("bReset").onclick=()=>{closeFight();raidEnd();stopAuto();S=fresh();follow=true;closeDlg();draw();camera(true); if(M3D&&G3.intro) G3.intro();};   /* 重来时再放一遍开场一眼 */
+$("lock").onclick=()=>toast(S.hq===1?"营地正在建起来,稍等一下":"大本升级中,稍等一下");
+$("bReset").onclick=()=>{unlockUI();closeFight();raidEnd();stopAuto();S=fresh();follow=true;closeDlg();draw();camera(true); if(M3D&&G3.intro) G3.intro();};   /* 重来时再放一遍开场一眼 */
 function stopAuto(){clearInterval(autoTimer);autoTimer=null;$("bAuto").textContent="自动走一遍";}
 $("bAuto").onclick=()=>{
   if(autoTimer) return stopAuto();
@@ -1208,6 +1222,7 @@ const G3=(function(){
   const HEARTC="#2fc4f2", HEARTC2="#a070f0", heartOutM=new T.MeshBasicMaterial({color:"#1d3a5c",side:T.BackSide});   /* 颜色加深,加深色描边:浅色背景上也看得清 */ const glowY=new T.MeshBasicMaterial({color:"#fff1a8"});
   /* 天空之心的专属颜色:青蓝到粉紫慢慢流动,只有它和它发出来的东西用 */
   const heartM=new T.MeshBasicMaterial({color:HEARTC}), heartHaloM=new T.SpriteMaterial({map:puffT,color:HEARTC,transparent:true,opacity:.3,depthWrite:false}), heartCoreM=new T.SpriteMaterial({map:puffT,color:"#ffffff",transparent:true,opacity:.45,depthWrite:false,depthTest:false}), heartDimM=new T.SpriteMaterial({map:puffT,color:HEARTC,transparent:true,opacity:.2,depthWrite:false}), HC1=new T.Color(HEARTC), HC2=new T.Color(HEARTC2);
+  const FRDIM=new T.MeshBasicMaterial({color:"#8b949c",transparent:true,opacity:.55});
   GEO.gem=flat(new T.OctahedronGeometry(1,0)); GEO.tor=(()=>{ const g=new T.TorusGeometry(1,.055,6,36); g.rotateX(Math.PI/2); return g; })();
   /* 天空之心的晶石:不要黑描边和粗环。切面晶石,上亮下深,每个切面明暗不同;棱上一道细亮边;两道细金环;中心一点会呼吸的光 */
   const HGEO=(()=>{ const g0=GEO.gem.index?GEO.gem.toNonIndexed():GEO.gem.clone(), ps=g0.attributes.position, n=ps.count, col=new Float32Array(n*3), cT=new T.Color("#86e2ff"), cM=new T.Color("#259fee"), cB=new T.Color("#5a3fd0"), c=new T.Color(); let y0=1e9, y1=-1e9; for(let i=0;i<n;i++){ y0=Math.min(y0,ps.getY(i)); y1=Math.max(y1,ps.getY(i)); }
@@ -1258,10 +1273,14 @@ const G3=(function(){
     const gem=new T.Mesh(HGEO,heartGemM); gem.scale.set(R*1.05,R*1.75,R*1.05); gem.position.set(0,gy,0); top.add(gem); gem.add(new T.LineSegments(heartEdgeG,heartEdgeM));
     const hw=grp(top,0,gy,0), rA=grp(hw,0,0,0), rB=grp(hw,0,0,0), rAi=new T.Mesh(heartRingG,heartRingM), rBi=new T.Mesh(heartRingG,heartRingM); rA.rotation.set(.42,0,.3); rB.rotation.set(-.5,0,-.36); rAi.scale.setScalar(R*1.75); rBi.scale.setScalar(R*2.15); rA.add(rAi); rB.add(rBi);
     [0,1,2].forEach(k=>{ const o=new T.Mesh(HGEO,heartGemM); o.scale.set(R*.2,R*.42,R*.2); o.position.set(Math.cos(k*2.094)*R*2.15,0,Math.sin(k*2.094)*R*2.15); rBi.parent.add(o); });   /* 外圈细环上三片小晶片 */
+    /* 拼碎片看得见:心外面一圈 18 个碎晶位,拼回一块亮一片(最新那片更大、会闪),没拼回的是暗灰小石片;光晕随拼回的块数变大 */
+    const FRN=(typeof areas!=="undefined"&&typeof bossDone==="function")?areas.filter(a=>a.lv>=1&&a.lv<MAXLV&&bossDone(a.lv)).length:0, FRT=Math.max(1,MAXLV-1), frg=grp(top,0,gy,0), frs=[];
+    for(let i=0;i<FRT;i++){ const on=i<FRN, a=i/FRT*6.2832, rr=R*2.9, o=new T.Mesh(HGEO,on?heartGemM:FRDIM); const sc=on?(i===FRN-1?R*.34:R*.24):R*.13; o.scale.set(sc,sc*(on?2:1.3),sc); o.position.set(Math.cos(a)*rr,Math.sin(a*3)*R*.35,Math.sin(a)*rr); frg.add(o); if(on) frs.push(o); }
+    const FRK=FRN/FRT;
     const core=new T.Sprite(heartCoreM); core.scale.set(R*1.25,R*1.25,1); core.position.set(0,gy,0); core.renderOrder=5; top.add(core); const hl=new T.Sprite(heartHaloM); hl.scale.set(R*3,R*3,1); hl.position.set(0,gy,0); top.add(hl);   // 天空之心
     const sps=[0,1,2,3,4].map(i=>{ const o=new T.Sprite(heartSparkM.clone()); o.scale.set(R*.3,R*.3,1); top.add(o); return o; });   /* 几粒小光点慢慢往上飘 */
     anims.push(t=>{ const hk=(Math.sin(t*1.57)+1)/2; heartM.color.copy(HC1).lerp(HC2,hk); heartHaloM.color.copy(heartM.color); crestOn.color.copy(HC1).lerp(HC2,hk*.6); gem.rotation.y=t*.6; rA.rotation.y=t*.5; rB.rotation.y=-t*.36; const py=TR>0?gy+Math.sin(t*1.6)*1.2:gy; gem.position.y=py; core.position.y=py; hw.position.y=py; hl.position.y=py;
-      heartCoreM.opacity=.3+.28*(Math.sin(t*2.1)+1)/2; core.scale.setScalar(R*(1.1+.25*Math.sin(t*2.1))); hl.scale.setScalar(R*(2.7+Math.sin(t*2.2)*.2));
+      heartCoreM.opacity=.3+.28*(Math.sin(t*2.1)+1)/2; core.scale.setScalar(R*(1.1+.25*Math.sin(t*2.1))); hl.scale.setScalar(R*(2.7+FRK*2.2+Math.sin(t*2.2)*.2)); frg.rotation.y=-t*.22; frg.position.y=py; if(frs.length){ const o=frs[frs.length-1], b=1+.35*Math.abs(Math.sin(t*3.2)); o.scale.set(R*.34*b,R*.68*b,R*.34*b); }
       sps.forEach((o,i)=>{ const u=((t*.22+i*.2)%1), a=i*1.9+t*.3; o.position.set(Math.cos(a)*R*1.45,py-R*1.2+u*R*3.6,Math.sin(a)*R*1.45); o.material.opacity=.8*Math.sin(u*Math.PI); }); });
     if(TR>=4){ (TR===5?[.3,-.25]:[.25]).forEach((tilt,i)=>{ const rr=(TR===5?38:30)-i*6, h=grp(top,0,gy-R*2.5-i*5,0), sp=grp(h,0,0,0); h.rotation.x=tilt; h.rotation.z=i?.5:0; mesh(GEO.tor,ST3,rr,rr,rr,0,0,0,sp);      // 飞起的石环,慢慢转
         [0,1,2].forEach(k=>mesh(GEO.box,GOLD,3.4,3.4,3.4,Math.cos(k*2.094)*rr,0,Math.sin(k*2.094)*rr,sp,false)); anims.push(t=>{ sp.rotation.y=t*(i?-.5:.4); }); }); }
@@ -1322,7 +1341,7 @@ const G3=(function(){
     auraM:new T.SpriteMaterial({map:puffT,color:"#7a2cc9",transparent:true,depthWrite:false,opacity:.36}) });
   const DK=[dk("#5a1a12","#a8321c","#ffb04a","#b3261e","#ff7a1f","#ff5a1a",0),      // 火龙
             dk("#143a5c","#1f6fa8","#9fe0ff","#1c5d8f","#6fe0ff","#39b8ff",1),      // 水龙
-            dk("#2a1840","#5b2f8f","#ffe14a","#3a2360","#fff06a","#c79bff",3),      // 电龙
+            dk("#8a6a10","#e0b422","#fff3a8","#c99a14","#fff06a","#ffe14a",3),      // 电龙:黄色
             dk("#1c0a10","#4a1016","#a23a22","#5a0e1a","#ff7a1f","#ff5a1a",4)];     // 巨龙本体
   const fireM=new T.SpriteMaterial({map:puffT,color:"#ff7a1f",blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.95});
   const SKY=[["#ff9a5a",2.0,"#f0b08c"],["#a9c8e8",1.5,"#8fa9bf"],["#b9a2ff",1.35,"#8272ad"],["#9a7486",1.05,"#4a3a48"]];
@@ -1526,6 +1545,7 @@ const G3=(function(){
     if(!docking()){ const g0=GD(); lab(`<span class="nm">${S.hq>=1?"出生岛(已并上营地)":"坠落的小碎片"}</span>`,g0.x0+12,(S.hq>=1?2:GY)+8,g0.y0+g0.h-12,true); }
     areas.forEach(a=>{ if(a.lv===0){ a.open=true; a.next=false; return; } a.open=S.hq>=a.lv; a.next=a.st==="next";
       if(a.st==="far"&&a.lv!==MAXLV) return;
+      if(!(S.hq>=9&&a.st==="mine"&&a.lv<S.hq-1&&a.lv!==MAXLV))   /* 岛多了名字挤成一片(2026-12-09 补看 12 级全图):9 级起,早就拼回的岛不再挂名字,只留最近拼回的、正在打的、下一座 */
       lab(`<span class="nm${a.open?"":" dk"}">${lvName(a.lv)} ${(a.cf.element?`【${a.cf.element}】`:"")+a.cf.name}</span>`,a.x0+10,8,a.y0+20,true);
       if(a.st==="next"){ for(let i=0;i<6;i++) cloud(dyn,a.x0+a.w*(i%2?.86:.14),22,a.y0+a.h*(.14+.36*Math.floor(i/2)),190,90,i%2);
         lab(`<span class="pl">${S.hq===0?"🔒 建起营地后开放":`🔒 大本 ${a.lv} 级开放`}</span>`,a.cx,70,a.cy-20); } });
@@ -1653,6 +1673,14 @@ const G3=(function(){
           rp.forEach((o,i)=>{ const w=(k-.26-i*.07)/.24; if(w>0&&w<1){ o.material.opacity=.65*(1-w); o.scale.setScalar(90+w*560); } else o.material.opacity=0; }); }); }
       lab(`<span class="lv">大本 ${S.hq} 级</span>`+(raidsWon()?`<br><span class="st">🐾${"★".repeat(raidsWon())}</span>`:""),CX+34,10,CY+56);
       if(canUp) lab(`<span class="up bob">▲ 可升级</span>`,CX,ch+16,CY+4);
+      /* 水龙来袭要看得出营地被淹:一层水从地面涨起来漫过墙根和矮房子,水面有一圈圈雨点涟漪,四条岛边挂着往下淌的水帘 */
+      if(raid&&raidNow&&RI===1){ const fx0=CAMP.x0+CAMP.w/2, fz0=CAMP.y0+CAMP.h/2, fw=CAMP.w+22, fh=CAMP.h+22, t0=RAIDT[S.hq]||now;
+        const wm=new T.MeshBasicMaterial({color:"#2f8fd6",transparent:true,opacity:.62,depthWrite:false}), wt=new T.Mesh(GEO.box,wm); wt.renderOrder=3; dyn.add(wt);
+        const fm=new T.MeshBasicMaterial({color:"#bfe6ff",transparent:true,opacity:.5,depthWrite:false}), falls=[[0,1,fw,5],[0,-1,fw,5],[1,0,5,fh],[-1,0,5,fh]].map(q=>{ const o=new T.Mesh(GEO.box,fm); o.scale.set(q[2],230,q[3]); o.position.set(fx0+q[0]*fw/2,-108,fz0+q[1]*fh/2); o.renderOrder=3; dyn.add(o); return o; });
+        const rips=[]; for(let i=0;i<16;i++){ const o=new T.Mesh(GEO.ring,new T.MeshBasicMaterial({color:"#eaf7ff",transparent:true,opacity:0,depthWrite:false})); o.userData={x:fx0+(fx(i*7+3)-.5)*fw*.9,z:fz0+(fx(i*13+5)-.5)*fh*.9,p:fx(i*3+1)}; o.renderOrder=4; dyn.add(o); rips.push(o); }
+        const put=t=>{ const k=STILL?1:Math.min(1,(performance.now()-t0)/3500), h=3+15*k*k*(3-2*k)+Math.sin(t*1.8)*.8; wt.scale.set(fw,h,fh); wt.position.set(fx0,4+h/2,fz0); wm.opacity=.42+.22*k; fm.opacity=.2+.34*k+.06*Math.sin(t*7);
+          rips.forEach(o=>{ const w=(t*.9+o.userData.p)%1; o.position.set(o.userData.x,4+h+.3,o.userData.z); o.scale.setScalar(4+w*26); o.material.opacity=.75*(1-w)*k; }); };
+        put(0); if(!STILL) anims.push(put); }
       if(raid&&raidNow){ const ds=[1.5,2.6,3.8,5.4][RI], off=70+ds*34; mDragon(dyn,CX-off,150+ds*(RI===3?40:52),CY-off,ds,null,RI); const dgm=dyn.children[dyn.children.length-1], DX=CX-off, DY=150+ds*(RI===3?40:52), DZ=CY-off;
         // 降落:龙从天上斜着飞下来,影子先到;巨龙先伸下两只爪子抓住天空之心往上拽,拽不动才整只落下
         if(!STILL&&LEL<LDD+900){ const t0=RAIDT[S.hq], LD=LDD, sh=new T.Mesh(GEO.disc,blobM); dyn.add(sh);
@@ -1695,8 +1723,8 @@ const G3=(function(){
         if(fly){ const e=Math.min(1,(performance.now()-fly.t0)/3000), px=PAD?PAD.x:fly.x0h, pz=PAD?PAD.z:fly.z0h;
           if(e<.22){ const r=e/.22; HERO.x=fly.x0h+(px-fly.x0h)*r; HERO.z=fly.z0h+(pz-fly.z0h)*r; fy=Math.abs(Math.sin(t*11))*4+(PAD?7*r:0); hg.rotation.y=Math.atan2(px-fly.x0h,pz-fly.z0h); }
           else { const q=(e-.22)/.78, k=q*q*(3-2*q), y0=hy(pz)+(PAD?7:0); air=Math.min(1,q*6); head=Math.atan2(CX+40-px,CY+70-pz); hg.rotation.y=head; HERO.x=px+(CX+40-px)*k; HERO.z=pz+(CY+70-pz)*k; fy=(y0+(0-y0)*k)-hy(HERO.z)+Math.sin(q*Math.PI)*190+30*Math.min(1,q*5)*(1-k); } }
-        else { const dx=sp.x-HERO.x, dz=sp.z-HERO.z, d=Math.hypot(dx,dz), st=Math.min(d,dt*95); if(d>.5){ HERO.x+=dx/d*st; HERO.z+=dz/d*st; hg.rotation.y=Math.atan2(dx,dz); fy=Math.abs(Math.sin(t*11))*4; } else hg.rotation.y+=(.6-hg.rotation.y)*.1; }
-        if(intro){ const e=(performance.now()-T0)/1000; if(e<.9){ fy=(1-e/.9)*(1-e/.9)*900; lie=1; } else if(e<1.9){ lie=1; } else lie=Math.max(0,1-(e-1.9)/.5); const w=(e-.9)/.7; dust.material.opacity=w>0&&w<1?.8*(1-w):0; if(w>0) dust.scale.setScalar(14+w*90); dust.position.set(HERO.x,hy(HERO.z)+5,HERO.z); }
+        else { const dx=sp.x-HERO.x, dz=sp.z-HERO.z, d=Math.hypot(dx,dz), st=Math.min(d,dt*95); if(d>.5){ HERO.x+=dx/d*st; HERO.z+=dz/d*st; hg.rotation.y=Math.atan2(dx,dz); fy=Math.abs(Math.sin(t*11))*4; } else if(LOW&&LOW.in0&&performance.now()-LOW.t0<LOW.ms*.82){ const ph=Math.PI/4+yawCur*Math.PI/2; hg.rotation.y=Math.atan2(-Math.cos(ph),-Math.sin(ph)); }   /* 开场一眼:主角背对镜头、和玩家一起看天(样张定的是背影, 认) */ else { let d=.6-hg.rotation.y; d-=Math.round(d/6.2832)*6.2832; hg.rotation.y+=d*.1; } }
+        if(intro){ const e=(performance.now()-T0)/1000; if(e<.9){ fy=(1-e/.9)*(1-e/.9)*900; lie=1; } else if(e<1.3){ lie=1; } else lie=Math.max(0,1-(e-1.3)/.5); const w=(e-.9)/.7; dust.material.opacity=w>0&&w<1?.8*(1-w):0; if(w>0) dust.scale.setScalar(14+w*90); dust.position.set(HERO.x,hy(HERO.z)+5,HERO.z); }
         const by=hy(HERO.z)+4.4+fy; hg.position.set(HERO.x,by+lie*3,HERO.z); hg.rotation.z=lie*1.45; ring.position.set(HERO.x,hy(HERO.z)+4.8,HERO.z); ring.visible=!fly; const rs=21*(1+.08*Math.sin(t*4)); ring.scale.set(rs,1,rs); hl.position.set(HERO.x,by+22,HERO.z);
         tag.x=HERO.x; tag.z=HERO.z; tag.y=by+(fly?100:84); if(sbl){ sbl.x=HERO.x; sbl.z=HERO.z; sbl.y=by+(fly?150:128); }
         fl.forEach((c,i)=>{ const ox=-26-i*17, oz=20+i*10;
@@ -1714,17 +1742,17 @@ const G3=(function(){
         const dc=Math.hypot(RIDER.x-CX,RIDER.z-CY-4), over=Math.max(0,Math.min(1,(100*cs0-dc)/(14*cs0))), y=Math.max(46+Math.sin(t*2.2)*4+Math.min(120,dd*.3),over*(HQH[hqTier(S.hq)]*cs0+60)); /* 停着时比房子高;路过大本上空时升到大本顶上,不从楼里穿过去 */ dk.position.set(RIDER.x,y,RIDER.z); dk.rotation.y=ry; dk.userData.wings.forEach(w=>{ w.rotation.z=w.userData.d*(.15+.55*Math.sin(t*9)); });
         hr.position.set(RIDER.x,y+42,RIDER.z); hr.rotation.y=ry; if(sh&&sh.position) { sh.position.x=RIDER.x; sh.position.z=RIDER.z; } tg2.x=RIDER.x; tg2.z=RIDER.z; tg2.y=y+104; }); }
     /* 龙当面抓走一只帕萌:出生岛最里面多站一只喊救命的帕萌;救下第二只时巨龙俯冲下来把它抓走,往天空之心那边飞,之后在上面那座岛救回它 */
-    { const q2=NB("L0p2"); if(q2&&S.hq===0){ const sx=q2.x+46, sz=q2.y-4, gy0=hy(sz,sx)+4, act=SWOOP&&now-SWOOP<3200&&!STILL;
+    { const q2=NB("L0p2"); if(q2&&S.hq===0){ const sx=q2.x+46, sz=q2.y-4, gy0=hy(sz,sx)+4, act=SWOOP&&now-SWOOP<4400&&!STILL;
         if(!S.seenDragon||act){ const vc=card(dyn,"pal",sx,gy0,sz,36,false); hops.pop(); if(vc.userData.halo) vc.userData.halo.visible=false; blob(dyn,sx,gy0+.4,sz,9);
           if(!act){ lab(`<span class="sos bob">救命!</span>`,sx,gy0+46,sz); }
-          else { const t0=SWOOP, dg=mDragon(dyn,sx+300,gy0+380,sz+300,.5,null,3), P0=[sx+300,gy0+380,sz+300], P1=[sx,gy0+52,sz], P2=[sx-240,gy0+820,sz-860];
-            anims.push(()=>{ const e=Math.min(1,(performance.now()-t0)/3000), g1=e<.4, u=g1?e/.4:(e-.4)/.6, k=g1?u*u*(3-2*u):u*u, A=g1?P0:P1, B=g1?P1:P2, x=A[0]+(B[0]-A[0])*k, y=A[1]+(B[1]-A[1])*k, z=A[2]+(B[2]-A[2])*k;
-              dg.position.set(x,y,z); dg.rotation.y=Math.atan2(B[0]-A[0],B[2]-A[2]); if(!g1){ vc.position.set(x,y-34,z); } dg.visible=vc.visible=e<1; }); } } } }
+          else { const t0=SWOOP, dg=mDragon(dyn,sx+300,gy0+380,sz+300,.9,null,3), P0=[sx+300,gy0+380,sz+300], P1=[sx,gy0+72,sz], P2=[sx-240,gy0+820,sz-860];
+            anims.push(t=>{ const e=Math.min(1,(performance.now()-t0)/4200), g1=e<.36, hv=!g1&&e<.52, u=g1?e/.36:(hv?0:(e-.52)/.48), k=g1?u*u*(3-2*u):u*u, A=g1?P0:P1, B=g1?P1:P2, x=A[0]+(B[0]-A[0])*k, y=A[1]+(B[1]-A[1])*k+(hv?Math.sin(t*9)*5:0), z=A[2]+(B[2]-A[2])*k;   /* 龙抓帕萌看得清(2026-12-09 补看:原来龙太小、三秒就没了):龙放大、飞到帕萌头顶停半秒抓起来,再往上飞走 */
+              dg.position.set(x,y,z); dg.rotation.y=Math.atan2(B[0]-A[0],B[2]-A[2]); if(!g1){ vc.position.set(x,y-(hv?72-14*Math.min(1,(e-.36)/.12):58),z); } dg.visible=vc.visible=e<1; }); } } } }
     // 龙影掠过出生岛
-    if(SWOOP&&now-SWOOP<3200&&!STILL){ const g=new T.Group(), m=new T.MeshBasicMaterial({color:"#0d1420",transparent:true,opacity:.5,depthWrite:false,depthTest:false}), t0=SWOOP, gcx=GROUND.x0+GROUND.w/2, gcz=GROUND.y0+GROUND.h/2;
+    if(SWOOP&&now-SWOOP<4400&&!STILL){ const g=new T.Group(), m=new T.MeshBasicMaterial({color:"#0d1420",transparent:true,opacity:.5,depthWrite:false,depthTest:false}), t0=SWOOP, gcx=GROUND.x0+GROUND.w/2, gcz=GROUND.y0+GROUND.h/2;
       [[0,0,34,150],[0,-88,20,40],[0,96,12,70],[-74,-8,96,46],[74,-8,96,46],[-128,14,60,28],[128,14,60,28]].forEach(q=>{ const d=new T.Mesh(GEO.disc,m); d.position.set(q[0],0,q[1]); d.scale.set(q[2],1,q[3]); d.renderOrder=5; g.add(d); });
       g.rotation.y=Math.PI*.75; dyn.add(g);
-      anims.push(t=>{ const u=Math.min(1,(performance.now()-t0)/2600), fl=1+.12*Math.sin(t*9); g.position.set(gcx-520+1040*u,GY+TER+12,gcz+520-1040*u); g.scale.set(fl,1,1); g.visible=u<1; }); }
+      anims.push(t=>{ const u=Math.min(1,(performance.now()-t0)/3600), fl=1+.12*Math.sin(t*9); g.position.set(gcx-520+1040*u,GY+TER+12,gcz+520-1040*u); g.scale.set(fl,1,1); g.visible=u<1; }); }
     scene.updateMatrixWorld(true);
   }
 
@@ -1738,7 +1766,7 @@ const G3=(function(){
     cam.position.set(vx+D*Math.cos(E)*Math.cos(ph),ty+D*Math.sin(E),vz+D*Math.cos(E)*Math.sin(ph)); cam.lookAt(vx,ty,vz);
     /* 开场一眼(并进另一个对话做的样张,"并"):进页面先在主角背后平视,天占半屏、远处看得见天空之心和别的岛,两三秒后升回平时的斜俯视;点一下跳过。朝向和平时一样,不转镜头 */
     let IKV=0; if(LOW&&LOW.in0&&HERO&&!STILL){ const e=(performance.now()-LOW.t0)/LOW.ms, s=Math.max(0,Math.min(1,(e-.6)/.4)); IKV=1-s*s*(3-2*s);
-      if(IKV>0){ const hx=HERO.x, hz=HERO.z, h0=hy(hz,hx), cx=Math.cos(ph), sz=Math.sin(ph), p1=new T.Vector3(hx+cx*340,h0+135,hz+sz*340), t1=new T.Vector3(hx-cx*700,h0+70,hz-sz*700), t0=new T.Vector3(vx,ty,vz); cam.position.lerp(p1,IKV); t0.lerp(t1,IKV); cam.lookAt(t0); } }
+      if(IKV>0){ const hx=HERO.x, hz=HERO.z, h0=hy(hz,hx), cx=Math.cos(ph), sz=Math.sin(ph), p1=new T.Vector3(hx+cx*440,h0+150,hz+sz*440), t1=new T.Vector3(hx-cx*700,h0+70,hz-sz*700), t0=new T.Vector3(vx,ty,vz); cam.position.lerp(p1,IKV); t0.lerp(t1,IKV); cam.lookAt(t0); } }
     cam.setViewOffset(W,H,0,-.14*H*(1-FK)*(1-IKV),W,H); cam.updateMatrixWorld();
     const hs=Math.max(760,view.w*pullC*2.7), sc=sun.shadow.camera; sc.left=-hs; sc.right=hs; sc.top=hs; sc.bottom=-hs; sc.updateProjectionMatrix();
     sun.target.position.set(view.x,ty,view.y); sun.position.set(view.x-900,ty+1250,view.y+820); }
