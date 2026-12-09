@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 04:27</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 04:31</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -1637,6 +1637,11 @@ const G3=(function(){
     mesh(GEO.ball,"#8f8a55",5,3.2,5,-w*.2,1.4,h*.32,g,false); mesh(GEO.ball,"#7d7a4c",3.6,2.4,3.6,w*.33,1.2,-h*.02,g,false);
     if(big){ const t=mesh(GEO.cyl,"#5e5142",1.7,17,1.7,-w*.36,8.5,-h*.3,g); t.rotation.z=.16; const b1=mesh(GEO.cyl,"#5e5142",.9,8,.9,-w*.36+3.6,15,-h*.3,g); b1.rotation.z=-.9; const b2=mesh(GEO.cyl,"#5e5142",.8,6,.8,-w*.36-3.4,12.5,-h*.3,g); b2.rotation.z=1;
       [mPillar,mArch,mRuin][dk%3](g,w*.3,0,-h*.3,.72); box(g,-w*.05,-h*.4,w*.3,2.4,5,"#8b867c",0); const f=box(g,w*.02,h*.02,2,2,9,"#6b4a2a",0); f.rotation.x=.5; } }
+  /* 营地少而分主次:每座岛只留标志建筑和三分之一的小屋,其余地块换成田或水面,不围墙 */
+  const PLOT=n=>(n.lv>=1&&n.lv<MAXLV&&n.type!=="boss"&&n.k%3!==0)?n.k%2:-1;
+  function mPlot(g,w,h,e,kind){ const B=c=>new T.MeshBasicMaterial({color:c});
+    if(kind===0){ const C=[["#8fd3b0","#6fbf98"],["#ecd27a","#d9b95a"],["#e9e08a","#cfc56a"],["#e0a07a","#c9825a"]][e]; for(let i=0;i<4;i++){ box(g,0,-h*.3+i*h*.2,w*.72,h*.12,1.8,C[i%2],0,false); } [-.3,-.1,.1,.3].forEach((u,i)=>mesh(GEO.ball,C[1],2.4,2,2.4,w*u,3,-h*.3+(i%4)*h*.2,g,false)); }
+    else { mesh(GEO.disc,"#ece5d2",w*.42,1,h*.38,0,.5,0,g,false); mesh(GEO.disc,B(["#6ec3e8","#8fd6c8","#a9dcff","#ff9a4a"][e]),w*.36,1,h*.32,0,.9,0,g,false); mesh(GEO.ball,"#96bd72",3,2.2,3,w*.3,2,h*.26,g,false); mesh(GEO.ball,"#8fae6a",2.4,1.8,2.4,-w*.32,2,-h*.2,g,false); } }
   function mTidy(g,w,h,dk,big){ box(g,0,2,w*.6,h*.56,.8,"#ece5d2",0,false); box(g,0,h*.39,w*.16,h*.2,.8,"#ece5d2",0,false);
     { const c1=box(g,w*.3-2,2+h*.28-2,5,5,.86,dk%2?"#b9c98f":"#a9c98c",0,false); c1.rotation.y=.6; if(dk%3===0){ const c2=box(g,-w*.08+1,h*.49,3.6,3.6,.86,"#a9c98c",0,false); c2.rotation.y=.4; } }      /* 旧石板缺角:角上露出草 */
     box(g,0,-h/2+4,w-12,3,3.2,"#cfc6b0",0); box(g,-w/2+4,0,3,h-12,3.2,"#cfc6b0",0); box(g,w/2-4,-h*.14,3,h*.62,3.2,"#cfc6b0",0);
@@ -1934,7 +1939,7 @@ const G3=(function(){
         if(!done||growing){ const wg=grp(dyn,n.x,y0+4,n.y,1); mWaste(wg,w,h,dk,big);
           if(growing){ const ov=mesh(GEO.box,new T.MeshToonMaterial({color:"#a39a7c",transparent:true,opacity:1}),w,1,h,n.x,y0+4.6,n.y,dyn,false);
             anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS); wg.scale.setScalar(Math.max(.001,1-v*2.2)); wg.position.y=y0+4-v*9; ov.material.opacity=Math.max(0,1-v*1.6); ov.visible=v<.62; }); } }
-        if(done){ const tg=grp(dyn,n.x,y0+4+lift,n.y,1); mTidy(tg,w,h,dk,big);
+        if(done){ const tg=grp(dyn,n.x,y0+4+lift,n.y,1); if(PLOT(n)>=0) mPlot(tg,w,h,elOf(n.lv),PLOT(n)); else mTidy(tg,w,h,dk,big);
           if(growing){ tg.scale.set(1,.001,1); anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS); tg.scale.set(1,Math.max(.001,back((v-.3)/.6)),1); }); } } }
     }); });
     // 龙巢上空的巨龙、飞来的巨龙
@@ -1971,7 +1976,7 @@ const G3=(function(){
       const lw=n.type!=="pal", boss=n.type==="boss", isTask=task.n&&task.n.id===n.id, hot=can&&!locked&&!done, y0=hy(n.y,n.x)+6+(lw&&done?7:0);
       if(lw&&!done&&!can&&!locked&&!boss&&!(n.lv===0&&n.y>GROUND.y0-30)) return;
       if(lw){
-        if(done){ if(n.id!=="L0m5"){ const bs=boss?1.15:.95, bk=(n.lv*3+n.k)%6, bd=dmg[n.id]?mWreck(dyn,n.x,y0,n.y+2,dmg[n.id],bk,bs):(boss&&n.lv>=1&&n.lv<MAXLV?((n.lv>=S.hq-1&&areas[n.lv].st==="mine"&&!(raidPending()&&bossDone(S.hq))?lab(`<span class="nm">${["喷泉晶塔","风车磨坊","雷塔","熔炉"][elOf(n.lv)]}</span>`,n.x,96,n.y+2):0),mMark(dyn,n.x,y0,n.y+2,elOf(n.lv),bs)):(n.lv>=1&&n.lv<MAXLV?mHouse(dyn,n.x,y0,n.y+2,elOf(n.lv),bs*(.92+(n.k%3)*.09)):mBld(dyn,n.x,y0,n.y+2,bk,bs))), gt=(THA="#c9a85a",GROW[n.id]), bAt=n.lv>=1&&!STILL&&PIECE[n.lv]?PIECE[n.lv]+2600+n.k*240:0, bOn=n.lv===0||(a.st==="mine"&&now>=bAt);   /* 先把浮岛拉过来,再在岛上一栋栋建房子 */
+        if(done){ if(n.id!=="L0m5"){ const bs=boss?1.15:.95, bk=(n.lv*3+n.k)%6, bd=dmg[n.id]?mWreck(dyn,n.x,y0,n.y+2,dmg[n.id],bk,bs):(boss&&n.lv>=1&&n.lv<MAXLV?((n.lv>=S.hq-1&&areas[n.lv].st==="mine"&&!(raidPending()&&bossDone(S.hq))?lab(`<span class="nm">${["喷泉晶塔","风车磨坊","雷塔","熔炉"][elOf(n.lv)]}</span>`,n.x,96,n.y+2):0),mMark(dyn,n.x,y0,n.y+2,elOf(n.lv),bs)):(n.lv>=1&&n.lv<MAXLV?(PLOT(n)>=0?grp(dyn,n.x,y0,n.y+2,1):mHouse(dyn,n.x,y0,n.y+2,elOf(n.lv),bs*1.12)):mBld(dyn,n.x,y0,n.y+2,bk,bs))), gt=(THA="#c9a85a",GROW[n.id]), bAt=n.lv>=1&&!STILL&&PIECE[n.lv]?PIECE[n.lv]+2600+n.k*240:0, bOn=n.lv===0||(a.st==="mine"&&now>=bAt);   /* 先把浮岛拉过来,再在岛上一栋栋建房子 */
             if(!bOn){ bd.visible=false; if(a.st==="mine"&&bAt<BNEXT){ BNEXT=bAt; clearTimeout(BLDT); BLDT=setTimeout(()=>{ dirty=true; },Math.max(30,bAt-now+20)); } } else if(bAt&&now-bAt<900){ bd.scale.setScalar(.001); anims.push(()=>{ const v=Math.min(1,(performance.now()-bAt)/900); bd.scale.setScalar(Math.max(.001,bs*back(v))); }); }
             if(n.lv===0&&n.y>GROUND.y0-30){ bd.visible=false; mesh(GEO.disc,new T.MeshBasicMaterial({color:"#fff3c4"}),16,1,16,n.x,hy(n.y,n.x)+4.75,n.y,dyn,false); }   /* 出生岛上打完的那一处:石台变亮,不立房子 */
             if(gt&&now-gt<GROWMS){ if(n.lv===0){ bd.scale.setScalar(.001); anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS); bd.scale.setScalar(Math.max(.001,bs*back((v-.42)/.58))); }); }
