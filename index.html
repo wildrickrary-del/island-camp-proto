@@ -262,7 +262,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 20:43</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 20:46</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -519,6 +519,7 @@ function focusBox(lv){ place(); const t=nextTask(), z=ZW/ZOOM;
   if(STAYHQ&&!LIBSEE){ const [hx,hy]=rot(CX,CY); return [hx-z/2,hy-VW/2,z,VW]; }
   if(LIBSEE){ const k=S.hq+"|"+Object.keys(S.done).length; if(LIBSEE.k==null) LIBSEE.k=k; if(LIBSEE.k!==k||Date.now()-LIBSEE.t>=5600) LIBSEE=null; }   /* 玩家已经点了下一步就不再等 */
   if(LIBSEE&&areas[LIBSEE.lv]){ const a=areas[LIBSEE.lv], [ax,ay]=rot(a.cx,a.cy), w=z*1.25; return [ax-w/2,ay-VW/2,w,VW]; }   // 一块地约占屏宽三分之一;大本出了画面由屏幕边的大本标记指着
+  if(t.n&&t.n.lv===MAXLV&&areas[MAXLV]){ const a=areas[MAXLV], [ax,ay]=rot(a.cx,a.cy), w=z*1.75; return [ax-w/2,ay-VW/2,w,VW]; }   /* 打上龙巢:镜头拉远,整只巨龙和龙巢都在画面里 */
   const [tx,ty]=t.n?(S.hq===0&&t.n.lv===0&&t.n.y>GROUND.y0-30?rot(GROUND.x0+GROUND.w/2,GROUND.y0+GROUND.h/2):rot(t.n.x,t.n.y)):rot(CX,CY); return [tx-z/2,ty-VW/2,z,VW]; }   // 开局那块小碎片整块摆在画面正中
 function safeBox(b){ // 任务目标不能被上面的目标牌、下面的任务条挡住,也不能在屏幕外
   if(LIBSEE&&Date.now()-LIBSEE.t<5600&&LIBSEE.k===S.hq+"|"+Object.keys(S.done).length) return b;
