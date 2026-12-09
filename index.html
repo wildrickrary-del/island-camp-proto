@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 04:07</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 04:11</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -412,7 +412,7 @@ const CLUE=["它掉下一片龙鳞,鳞上刻着和天空之心一样的纹章。
 /* 龙来袭倒计时 */
 const CD_MS=60000, DICON={fire:"🔥",water:"🌊",elec:"⚡",all:"🐲"};
 function drawCd(){ const e=document.getElementById("drgCd"); if(!e||!S) return;
-  e.classList.remove("on","hot");
+  e.classList.remove("on","hot"); e.style.display=raidPending()?"":"none";   /* 画面少字(2026-12-10):龙没在倒计时就不挂这一条 */
   if(raidPending()){ if(!S.cdEnd) S.cdEnd=Date.now()+CD_MS; const d=drgAt(S.hq), rem=Math.max(0,S.cdEnd-Date.now()), s=Math.ceil(rem/1000);
     e.classList.add("on"); if(s<=15) e.classList.add("hot");
     e.textContent=rem>0?`${DICON[d.cls]} ${d.name} · ${d.title} 来袭 ${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:`${DICON[d.cls]} ${d.name}到了!${bossDone(S.hq)?"点大本迎战":"拼回这块碎片就降落"}`;
@@ -852,6 +852,7 @@ function scene(){
   $("raidLine").style.display=raid?"block":"none"; if(raid) $("raidLine").textContent=`🐲 ${drgAt(S.hq).name}来袭 · ${drgAt(S.hq).el}属性,带${drgAt(S.hq).need}帕萌 · 备战:帕萌捉齐 ${cnt(S.hq,"pal")}/${areas[S.hq].cf.pals}`;
   $("pips").innerHTML=Array.from({length:gp.total},(_,i)=>`<span class="${i<gp.got?"on":""}"></span>`).join("");
   $("taskText").textContent=S.waiting?((S.charge||0)>=100?`蓄光满了:升大本到 ${S.hq+1} 级`:"天空之心蓄光中:从云港去大世界办事,蓄得更快"):task.text; $("taskGo").disabled=task.kind==="end"; $("taskGo").textContent=S.waiting?"去做":({pal:"解救帕萌",raid:"迎战",end:"去做"}[task.kind]||(task.kind==="hq"?(S.hq===0?"建营地":"升大本"):(task.n&&task.n.type==="boss"?"打头目":(S.hq===0?"击退守卫":"清邪恶帕萌")))); chargeShow();
+  { const sh=S.hq>=1&&!S.waiting&&task.kind!=="end"&&task.text.length<=16; if(sh) $("taskGo").textContent=task.text; $("taskText").style.display=sh?"none":""; }   /* 建营地以后任务只留一个按钮,字写在按钮上 */
   side();
 }
 
@@ -2402,6 +2403,17 @@ var pieceCard=function(){ return false; };
 .alb td button{font-size:11px;padding:3px 8px}
 .alb .sum{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:6px 0}
 .alb .sum span{background:#f3f6fa;border-radius:8px;padding:4px 8px;font-size:12px}
+/* 画面尽量干净(2026-12-10"精简 UI,画面尽可能干净,少文字"):任务条去底板只留一个黄按钮,底栏收成两角的小按钮,顶上只留战力和资源 */
+#stage #hud #hMid .sub{display:none}
+#stage #task{background:none;border:0;box-shadow:none;backdrop-filter:none;flex-direction:column;gap:6px;align-items:center;justify-content:flex-end;padding:0;bottom:14px;left:86px;right:86px;pointer-events:none}
+#stage #task>div{pointer-events:none}
+#stage #task .x{font-size:13px;font-weight:600;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.5)}
+#stage #task button{pointer-events:auto;background:linear-gradient(#ffd65a,#f29a1f);color:#3a2a00;border:0;padding:9px 22px;font-size:14px;font-weight:700;border-radius:22px;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap}
+#stage.intro #task{left:8px;right:8px}
+#stage #nav{background:none;border:0;height:40px;bottom:14px;padding:0 8px;justify-content:space-between;pointer-events:none}
+#stage #nav span{display:none}
+#stage #nav button{pointer-events:auto;width:auto;padding:0 12px;border-radius:20px;background:rgba(14,22,34,.55);border:1px solid rgba(255,255,255,.4)!important;font-size:12px;color:#fff}
+#team{bottom:100px}
 `;
   const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
   const $i=id=>document.getElementById(id);
