@@ -230,7 +230,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 19:20</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 19:24</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -1511,7 +1511,7 @@ const G3=(function(){
             dk("#1c0a10","#4a1016","#a23a22","#5a0e1a","#ff7a1f","#ff5a1a",4)];     // 巨龙本体
   const fireM=new T.SpriteMaterial({map:puffT,color:"#ff7a1f",blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.95});
   const SKY=[["#ff9a5a",2.0,"#f0b08c"],["#a9c8e8",1.5,"#8fa9bf"],["#b9a2ff",1.35,"#8272ad"],["#9a7486",1.05,"#4a3a48"]];
-  let pullT=1, pullC=/[?&]still=1/.test(location.search)?1:.95   /* 开场不再从很远处慢慢推近:一进来就是整岛一屏(2026-12-09 走查:点第一下后镜头才变近,看不懂) */;
+  let pullT=1, pullC=/[?&]still=1/.test(location.search)?1:.8   /* 开场不再从很远处慢慢推近:一进来就是整岛一屏(2026-12-09 走查:点第一下后镜头才变近,看不懂) */;
   /* 被龙毁掉的房子:1 掀了屋顶,2 压塌,3 着火。打退龙以后照常画,等于自动修好 */
   function mWreck(p,x,y,z,type,k,s){ const g=grp(p,x,y,z,s);
     if(type===1){ box(g,0,0,30,30,15,WALL); box(g,0,0,26,26,1,"#6b5a45",15,false); const r=roof(g,26,10,34,34,0,16,RF); r.rotation.z=1.1; r.position.y=9; mRock(g,-14,2,18,4,"#c9c0a4"); }
@@ -1705,7 +1705,7 @@ const G3=(function(){
     });
     // 片区名、下一片的锁
     { const x=CAMP.x0+12, z=CAMP.y0+22; if(S.hq<1) lab(`<span class="nm">天空之心(还没建营地)</span>`,x,8,z,true); }
-    if(!docking()){ const g0=GD(); lab(`<span class="nm">${S.hq>=1?"出生岛(已并上营地)":"坠落的小碎片"}</span>`,g0.x0+12,(S.hq>=1?2:GY)+8,g0.y0+g0.h-12,true); }
+    if(!docking()&&S.hq>=1){ const g0=GD(); lab(`<span class="nm">${S.hq>=1?"出生岛(已并上营地)":"坠落的小碎片"}</span>`,g0.x0+12,(S.hq>=1?2:GY)+8,g0.y0+g0.h-12,true); }
     areas.forEach(a=>{ if(a.lv===0){ a.open=true; a.next=false; return; } a.open=S.hq>=a.lv; a.next=a.st==="next";
       if(a.st==="far"&&a.lv!==MAXLV) return;
       if(!(raidPending()&&bossDone(S.hq))&&!(S.hq>=4&&a.st==="mine"&&a.lv<S.hq-1&&a.lv!==MAXLV))   /* 龙来袭时岛名全收起来,画面只留龙和营地 */   /* 岛多了名字挤成一片(2026-12-09 补看 12 级全图):9 级起,早就拼回的岛不再挂名字,只留最近拼回的、正在打的、下一座 */
