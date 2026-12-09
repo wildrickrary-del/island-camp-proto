@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 05:24</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 06:40</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -550,7 +550,7 @@ function focusBox(lv){ place(); const t=nextTask(), z=ZW/ZOOM;
   if(LIBSEE){ const k=S.hq+"|"+Object.keys(S.done).length; if(LIBSEE.k==null) LIBSEE.k=k; if(LIBSEE.k!==k||Date.now()-LIBSEE.t>=5600) LIBSEE=null; }   /* 玩家已经点了下一步就不再等 */
   if(LIBSEE&&areas[LIBSEE.lv]){ const a=areas[LIBSEE.lv], [ax,ay]=rot(a.cx,a.cy), w=z*1.25; return [ax-w/2,ay-VW/2,w,VW]; }   // 一块地约占屏宽三分之一;大本出了画面由屏幕边的大本标记指着
   if(t.n&&t.n.lv===MAXLV&&areas[MAXLV]){ const a=areas[MAXLV], [ax,ay]=rot(a.cx,a.cy), w=z*1.75; return [ax-w/2,ay-VW/2,w,VW]; }   /* 打上龙巢:镜头拉远,整只巨龙和龙巢都在画面里 */
-  if(t.kind==="raid"){ const [hx,hy]=rot(CX,CY), w=z*1.7; return [hx-w/2,hy-VW/2,w,VW]; }   /* 龙来袭:镜头拉远,整只龙和营地都在画面里 */
+  if(t.kind==="raid"){ const [hx,hy]=rot(CX,CY), w=z*1.9; return [hx-w/2,hy-VW/2,w,VW]; }   /* 龙来袭:镜头拉远,整只龙和营地都在画面里 */
   const [tx,ty]=t.n?(S.hq===0&&t.n.lv===0&&t.n.y>GROUND.y0-30?rot(GROUND.x0+GROUND.w/2,GROUND.y0+GROUND.h/2):rot(t.n.x,t.n.y)):rot(CX,CY); return [tx-z/2,ty-VW/2,z,VW]; }   // 开局那块小碎片整块摆在画面正中
 function safeBox(b){ // 任务目标不能被上面的目标牌、下面的任务条挡住,也不能在屏幕外
   if(LIBSEE&&Date.now()-LIBSEE.t<5600&&LIBSEE.k===S.hq+"|"+Object.keys(S.done).length) return b;
@@ -1278,16 +1278,20 @@ function PETS3D(T,h){
     eyes(g,10,6.6,1.9,.75,o); corrupt(g,o,9.4,3,4.6,5); return g; }
 
   /* ---------- 火、水、电三只属性龙 + 巨龙:同一副骨架,只换颜色和三处部件;身下一圈云,悬着 ---------- */
-  const DK={ fire:{B:"#e8603a",L:"#ffe2a8",W:"#b02a2a",A:"#ffb03a",neck:3,tail:5,legs:1,wing:1.0},
-             water:{B:"#3fa7d9",L:"#f2fbff",W:"#8fe0ff",A:"#c8f4ff",neck:5,tail:8,legs:0,wing:0},
-             elec:{B:"#3c3f52",L:"#8a8ea6",W:"#565a72",A:"#ffe04a",neck:3,tail:6,legs:1,wing:.55},
+  const DK={ fire:{B:"#7a2418",L:"#3f1410",W:"#3d0f0f",A:"#ffb03a",neck:3,tail:5,legs:1,wing:1.0},
+             water:{B:"#1d5f8c",L:"#123a55",W:"#2f8fbf",A:"#9fe8ff",neck:5,tail:8,legs:0,wing:0},
+             elec:{B:"#23252f",L:"#3a3d4e",W:"#3f4257",A:"#ffe04a",neck:3,tail:6,legs:1,wing:.55},
              king:{B:"#2a2236",L:"#4a3c5c",W:"#6a1f2a",A:"#ff7a3a",neck:4,tail:7,legs:1,wing:1.3} };
   function dragon(p,x,y,z,s,kind){ const D=DK[kind]||DK.fire, g=grp(p,x,y,z,s), b=grp(g,0,6,0); g.userData.float=b; const slim=kind==="elec"?.8:1;
-    [[-6,0,0,7],[6,0,-2,7],[0,0,6,6],[0,0,-9,6],[-3,-1,-4,5]].forEach(q=>S(g,"#f6fbff",q[3],q[3]*.35,q[3],q[0],1.5+q[1],q[2],false));    // 身下的云
+    [[-6,0,0,7],[6,0,-2,7],[0,0,6,6],[0,0,-9,6],[-3,-1,-4,5]].forEach(q=>S(g,"#3d3646",q[3],q[3]*.3,q[3],q[0],1.5+q[1],q[2],false));    // 身下的黑烟(原来是白云,显得可爱;"龙要压迫感而不是可爱")
     S(b,D.B,6.5*slim,5.4,10,0,10,0); S(b,D.L,4.6*slim,4,7.6,0,8.6,2,false);
     let px=0,py=15,pz=6; for(let i=1;i<=D.neck;i++){ const t=i/D.neck; py=13+t*(kind==="water"?10:6); pz=7+t*(kind==="water"?6:5)+(kind==="water"?Math.sin(t*3.1)*2:0); S(b,D.B,3.4-t*.8,3.4-t*.8,3.4-t*.8,0,py,pz); }
     const hy=py+2, hz=pz+2; S(b,D.B,5,4.6,5.6,0,hy,hz); S(b,D.B,3.2,2.6,4.4,0,hy-1,hz+4.4); S(b,D.L,2.8,1.1,3.8,0,hy-2.4,hz+4.2,false); [-1,1].forEach(d=>S(b,"#1a1420",.35,.35,.35,d*1.2,hy-.2,hz+8.6,false));
-    eyes(b,hy+1,hz+3.6,2.4,.95,{evil:true,boss:kind==="king"});
+    /* 压迫感:圆眼睛换成发光的细斜眼加下压的眉骨,长吻、獠牙、后掠的大角、背上一排黑刺 */
+    [-1,1].forEach(d=>{ const e=Bx(b,glowM(kind==="water"?"#bff4ff":"#ffd23a"),1.5,.45,.5,d*1.9,hy+1.3,hz+4.4,false); e.rotation.z=-d*.45; e.rotation.y=d*.35; const br=Bx(b,D.B,2.3,.8,1.3,d*1.9,hy+2.05,hz+4.2,false); br.rotation.z=-d*.5; });
+    S(b,D.B,2.6,2,3.6,0,hy-1.2,hz+6.8); [-1,1].forEach(d=>[0,1,2].forEach(i=>K(b,"#f3ead8",.3,1.1,d*1.15,hy-2.7,hz+3.6+i*1.6,Math.PI,0,false)));
+    [-1,1].forEach(d=>K(b,"#1c1622",1,6,d*2.1,hy+3.6,hz-1.8,-.95,-d*.28,false));
+    if(kind==="fire"||kind==="water") for(let i=0;i<6;i++) K(b,"#1c1622",.8,2.6-(i%2)*.6,0,16.3-i*.45,6-i*3.4,-.4,0,false);
     for(let i=1;i<=D.tail;i++){ const t=i/D.tail; S(b,D.B,3.6-t*2.6,3.4-t*2.4,3.6-t*2.6,kind==="water"?Math.sin(t*4)*3:0,10-t*4+t*t*7,-8-t*(kind==="water"?22:16)); }
     const tz=-8-(kind==="water"?22:16), ty=14;
     if(D.legs) [-1,1].forEach(d=>[5,-5].forEach(zz=>{ mesh(GEO.cyl,D.B,1.6*slim,4,1.6*slim,d*4,5.4,zz,b); S(b,D.L,1.8,1.1,2.4,d*4,3.4,zz+.6,false); }));
@@ -1808,7 +1812,7 @@ const G3=(function(){
     mTree(GST,gx+128,TOP-2,gz+118,1.7,false,1); mTree(GST,gx+112,TOP-2,gz-26,1.4,false,2);
     /* 远处只留两样:暗淡的天空之心那块岛(下一站),和更远的龙巢(紫色光晕) */
     { FARG=new T.Group(); GST.add(FARG); const nx=gx-260, nz=gz-H*1.2, nY=GY+110; mIslet(FARG,nx,nY,nz,1.7,true); const ph=new T.Sprite(new T.SpriteMaterial({map:puffT,color:"#a45cf0",transparent:true,opacity:.6,depthWrite:false})); ph.position.set(nx,nY+40,nz); ph.scale.set(280,220,1); FARG.add(ph); NESTGLOW=ph;
-      const dg=mDragon(FARG,nx-10,nY+46,nz+20,.42,-1.1,3); dg.traverse(o=>{ if(o.isMesh){ o.castShadow=false; } }); } }
+      const dg=mDragon(FARG,nx-10,nY+56,nz+20,.75,-1.1,3); dg.traverse(o=>{ if(o.isMesh){ o.castShadow=false; } }); } }
 
   /* 随进度重画的部分 */
   const dyn=new T.Group(); scene.add(dyn);
@@ -1837,11 +1841,13 @@ const G3=(function(){
       const rim=d.dark?"#7c6878":(far?"#c9dbe6":"#e6dfcc"), side=d.dark?"#54445a":(far?"#a9bfd0":"#8a6c50");
       const org=d.lv>=1&&!d.dark&&d.st!=="mine"&&d.st!=="camp";
       if(d.dark){ /* 龙巢做大(2026-12-10"龙巢地图很大"):原来只是一块比别的岛宽一半的平台;现在平台坐在一整座黑石山上,两层山基、一圈高低不一的尖峰、岩浆裂缝,朝营地的一面留开口 */
-        const b1=new T.Mesh(orgGeo(780,560,90,77,.16),[mat("#4a3b50"),mat("#352a3c")]); b1.position.set(d.x,-20,d.z); b1.receiveShadow=true; lg.add(b1);
+        const awx=d.x-CX, awz=d.z-CY, awl=Math.hypot(awx,awz)||1, MX=d.x+awx/awl*130, MZ=d.z+awz/awl*130;   /* 更高更大更远:山体放大一半、整体往背着营地的方向推,后面加三根通天的主峰 */
+        const b1=new T.Mesh(orgGeo(1180,860,150,77,.16),[mat("#4a3b50"),mat("#352a3c")]); b1.position.set(MX,-24,MZ);
+        [[0,1150,150],[-.5,880,120],[.55,960,130]].forEach((q,i)=>{ const an=Math.atan2(awz,awx)+q[0], px=MX+Math.cos(an)*400, pz=MZ+Math.sin(an)*300; const pk=mesh(GEO.cone,i?"#3b3040":"#2f2536",q[2],q[1],q[2]*.9,px,-20+q[1]/2,pz,lg,false); pk.rotation.y=i; mesh(GEO.cone,"#4a3b50",q[2]*.6,q[1]*.5,q[2]*.6,px+70,-20+q[1]*.25,pz+40,lg,false); }); b1.receiveShadow=true; lg.add(b1);
         const b2=new T.Mesh(orgGeo(600,430,24,78,.13),[mat("#5d4a62"),mat("#43364a")]); b2.position.set(d.x,-6,d.z); b2.receiveShadow=true; lg.add(b2);
         const toCamp=Math.atan2(CY-d.z,CX-d.x), lava=new T.MeshBasicMaterial({color:"#ff7a3c"});
         for(let i=0;i<13;i++){ const an=i/13*6.283+.2; let df=Math.abs(an-toCamp)%6.283; if(df>3.1416) df=6.283-df; if(df<.95) continue;
-          const rr=.82+fx(i*3.7)*.2, px=d.x+Math.cos(an)*330*rr, pz=d.z+Math.sin(an)*235*rr, hh=170+fx(i*5.1)*300*(df/3.1416), rad=70+fx(i*2.3)*70;
+          const rr=.82+fx(i*3.7)*.2, px=d.x+Math.cos(an)*360*rr, pz=d.z+Math.sin(an)*260*rr, hh=240+fx(i*5.1)*460*(df/3.1416), rad=85+fx(i*2.3)*85;
           const pk=mesh(GEO.cone,i%3?"#3b3040":"#4a3b50",rad,hh,rad*.9,px,-20+hh/2,pz,lg,false); pk.rotation.y=fx(i)*3;
           if(i%2) mesh(GEO.cone,"#54445a",rad*.5,hh*.55,rad*.5,px+(fx(i*7)-.5)*90,-20+hh*.275,pz+(fx(i*9)-.5)*70,lg,false); }
         for(let i=0;i<7;i++){ const an=toCamp+(fx(i*4.3)-.5)*4.2, r=.55+fx(i*6.1)*.3, o=mesh(GEO.box,lava,60+fx(i)*70,1.2,5,d.x+Math.cos(an)*300*r,-5.2,d.z+Math.sin(an)*215*r,lg,false); o.rotation.y=fx(i*8.8)*3; o.receiveShadow=false; }
@@ -1952,7 +1958,7 @@ const G3=(function(){
       lab(`<span class="hp">${hp}</span><br><span class="big">云顶龙巢</span>`,nb.x,300,nb.y);
       const g=cycleOf(S.hq); if(g&&!S.raid[g.to]){ const tot=g.to-g.from+1, got=bossesDone(g.from,g.to);
         if(got>0&&got<tot){ const u=got/tot, x=d.cx+(CX-d.cx)*u, z=top-40+(CY-120-(top-40))*u;
-          { const ri=Math.max(0,RAIDS.indexOf(g.to)); mDragon(dyn,x,440+ri*40,z,[1,1.5,2,3][ri],null,ri); } lab(`<span class="rd">${DRG[Math.max(0,RAIDS.indexOf(g.to))].name}还有 ${tot-got} 片到</span>`,x,360,z);   /* 飞来的龙抬高,不压在要去的岛上 */ } } } }
+          { const ri=Math.max(0,RAIDS.indexOf(g.to)); mDragon(dyn,x,470+ri*50,z,[1.6,2.3,3,4.2][ri],null,ri); } lab(`<span class="rd">${DRG[Math.max(0,RAIDS.indexOf(g.to))].name}还有 ${tot-got} 片到</span>`,x,360,z);   /* 飞来的龙抬高,不压在要去的岛上 */ } } } }
     // 码头
     if(!docking()){ const g0=GD(), GY=S.hq>=1?-4:-200, dx=g0.x0+(S.hq>=1?-22:56), dz=g0.y0+g0.h+(S.hq>=1?-40:30), dockOn=S.hq>=CFG.dock_from_lv;
       box(dyn,dx,dz,50,34,5,dockOn?"#e6dfcc":"#b9c3c4",GY-2); box(dyn,dx,dz+22,24,14,3,"#cfc6b0",GY-1); [-18,18].forEach(u=>{ box(dyn,dx+u,dz+12,6,6,20,"#e6dfcc",GY-4); crest(dyn,dx+u,GY+9,dz+15.2,.36); }); box(dyn,dx-18,dz+12,4,4,4,"#ffcf5a",GY+16,false); roof(dyn,dx-18,dz+12,7,7,GY+20,3,"#cfc6b0");
@@ -1991,7 +1997,7 @@ const G3=(function(){
           pickBox(n.x,y0,n.y,44,40,44,{id:n.id,main:true}); } else pickBox(n.x,y0,n.y,30,8,30,{id:n.id,main:true}); }
         else { const dg=boss&&n.lv===MAXLV, up=n.id==="L0m5"?14:0, hgt=dg?210:(boss?72:50);
           blob(dyn,n.x,y0+.6+up,n.y,dg?40:(boss?26:17));
-          if(dg) mDragon(dyn,n.x,y0+84,n.y,1.9); else { const ev=mEvil(dyn,n.x,y0+up,n.y,boss?2.3:1.5,boss,!hot); if(ev&&ev.position&&!STILL&&n.lv===0&&n.y>GROUND.y0-30){ const pp=n.k*1.7; anims.push(t=>{ ev.position.x=n.x+Math.sin(t*1.5+pp)*6; }); } }   /* 怪贴着笼子来回晃 */
+          if(dg) mDragon(dyn,n.x,y0+118,n.y,3.3); else { const ev=mEvil(dyn,n.x,y0+up,n.y,boss?2.3:1.5,boss,!hot); if(ev&&ev.position&&!STILL&&n.lv===0&&n.y>GROUND.y0-30){ const pp=n.k*1.7; anims.push(t=>{ ev.position.x=n.x+Math.sin(t*1.5+pp)*6; }); } }   /* 怪贴着笼子来回晃 */
           pickBox(n.x,y0+up,n.y,dg?150:(boss?52:38),hot?hgt+26:hgt,dg?150:(boss?40:34),{id:n.id,main:true,hot});
           if(hot) lab(`<span class="bd bob${isTask?" tk":""}">⚔</span>`,n.x,y0+up+hgt+16,n.y);
           const gl=goalIcon(n.lv); if(boss&&gl) lab(`<span class="gi">${gl}</span>`,n.x+20,y0+up+hgt-6,n.y-16);
@@ -2046,7 +2052,7 @@ const G3=(function(){
         const put=t=>{ const k=STILL?1:Math.min(1,(performance.now()-t0)/3500), h=3+15*k*k*(3-2*k)+Math.sin(t*1.8)*.8; wt.scale.set(fw,h,fh); wt.position.set(fx0,4+h/2,fz0); wm.opacity=.42+.22*k; fm.opacity=.2+.34*k+.06*Math.sin(t*7);
           rips.forEach(o=>{ const w=(t*.9+o.userData.p)%1; o.position.set(o.userData.x,4+h+.3,o.userData.z); o.scale.setScalar(4+w*26); o.material.opacity=.75*(1-w)*k; }); };
         put(0); if(!STILL) anims.push(put); }
-      if(raid&&raidNow){ const ds=[1.5,2.6,3.8,5.4][RI], off=70+ds*34; mDragon(dyn,CX-off,150+ds*(RI===3?40:52),CY-off,ds,null,RI); const dgm=dyn.children[dyn.children.length-1], DX=CX-off, DY=150+ds*(RI===3?40:52), DZ=CY-off;
+      if(raid&&raidNow){ const ds=[3.2,4.4,5.8,7.6][RI], off=70+ds*34; mDragon(dyn,CX-off,150+ds*(RI===3?40:52),CY-off,ds,null,RI); const dgm=dyn.children[dyn.children.length-1], DX=CX-off, DY=150+ds*(RI===3?40:52), DZ=CY-off;
         // 降落:龙从天上斜着飞下来,影子先到;巨龙先伸下两只爪子抓住天空之心往上拽,拽不动才整只落下
         if(!STILL&&LEL<LDD+900){ const t0=RAIDT[S.hq], LD=LDD, sh=new T.Mesh(GEO.disc,blobM); dyn.add(sh);
           const dr=new T.Mesh(GEO.ring,new T.MeshBasicMaterial({color:"#fff1cf",transparent:true,opacity:0,depthWrite:false})); dr.position.set(CX,9,CY+4); dyn.add(dr);
@@ -2493,12 +2499,12 @@ var pieceCard=function(){ return false; };
     mine().forEach(a=>{ if(c.seen[a.lv]==null){ c.seen[a.lv]=1; c.store[a.lv]=cap(a.lv)*.5; }       /* 刚拼回就有一半可收,当场点得到 */
       c.store[a.lv]=Math.min(cap(a.lv),(c.store[a.lv]||0)+rate(a.lv)/3600*SPEED*dt); });
     /* 帕萌心愿:某座岛的帕萌想要别的岛产的资源,送到 = 战力 +10。同时只有一个,送完隔一会儿出下一个 */
-    { const ms=mine(); if(!c.wish&&ms.length>=2&&now-(c.wishT||0)>12000){ const k=c.wishN||0, a=ms[(k*3+1)%ms.length], es=[0,1,2,3].filter(e=>e!==el(a.lv)&&gotEl(e)>0), e=es.length?es[k%es.length]:el(a.lv); c.wish={lv:a.lv,e:e,need:80+40*Math.floor(S.hq/3)}; } if(!c.wishT) c.wishT=now; } }
-  let wb=null; function wishDo(){ const c=C(), w=c.wish; if(!w) return; if(c.res[w.e]<w.need){ if(typeof toast==="function") toast(`还差 ${RI[w.e]} ${Math.ceil(w.need-c.res[w.e])}:去收${EN[w.e]}岛的气泡`); return; }
+    { const ms=mine(); if(!c.wish&&ms.length>=2&&now-(c.wishT||0)>12000){ const k=c.wishN||0, a=ms[(k*3+1)%ms.length], es=[0,1,2,3].filter(e=>e!==el(a.lv)&&gotEl(e)>0), e=es.length?es[k%es.length]:el(a.lv); c.wish=(k%3===2)?{lv:0,e:e,need:0,gift:120+40*Math.floor(S.hq/3)}:{lv:a.lv,e:e,need:80+40*Math.floor(S.hq/3)};   /* 每第三个换成访客:云游商人停在大本旁,点一下送一份资源(设想) */ } if(!c.wishT) c.wishT=now; } }
+  let wb=null; function wishDo(){ const c=C(), w=c.wish; if(!w) return; if(w.gift){ c.res[w.e]+=w.gift; fly(w.e,wb); c.wishN=(c.wishN||0)+1; c.wish=null; c.wishT=performance.now(); if(typeof pop==="function") pop("🧳 商人送来 "+RI[w.e]+" +"+w.gift); return; } if(c.res[w.e]<w.need){ if(typeof toast==="function") toast(`还差 ${RI[w.e]} ${Math.ceil(w.need-c.res[w.e])}:去收${EN[w.e]}岛的气泡`); return; }
     c.res[w.e]-=w.need; S.wpow=(S.wpow||0)+10; c.wishN=(c.wishN||0)+1; c.wish=null; c.wishT=performance.now(); if(typeof pop==="function") pop("❤ 心愿达成 · 战力 +10"); if(typeof draw==="function") draw(); }
-  function wishPlace(hid,use3){ const c=C(), w=c.wish, a=w&&areas[w.lv], q=w&&!hid&&use3?G3.project(a.cx,70,a.cy):null, on=q&&q.front&&q.u>=.08&&q.u<=.92&&q.v>=.16&&q.v<=.8;
+  function wishPlace(hid,use3){ const c=C(), w=c.wish, a=w&&areas[w.lv], q=w&&!hid&&use3?(w.gift?G3.project(CAMPX+60,60,CAMPY+70):G3.project(a.cx,70,a.cy)):null, on=q&&q.front&&q.u>=.08&&q.u<=.92&&q.v>=.16&&q.v<=.8;
     if(!on){ if(wb){ wb.remove(); wb=null; } return; } if(!wb){ wb=document.createElement("div"); wb.className="cb wish"; wb.onclick=ev=>{ ev.stopPropagation(); wishDo(); }; cbs.appendChild(wb); }
-    const ok=c.res[w.e]>=w.need; wb.style.setProperty("--c","#ff8fb1"); wb.style.left=(q.u*100)+"%"; wb.style.top=(q.v*100)+"%"; wb.classList.toggle("full",ok); const h=`💭 ${RI[w.e]} ${w.need}${ok?"<small>送给它</small>":""}`; if(wb._h!==h){ wb._h=h; wb.innerHTML=h; } }
+    const ok=c.res[w.e]>=w.need; wb.style.setProperty("--c","#ff8fb1"); wb.style.left=(q.u*100)+"%"; wb.style.top=(q.v*100)+"%"; wb.classList.toggle("full",ok); const h=w.gift?`🧳 ${RI[w.e]}<small>访客</small>`:`💭 ${RI[w.e]} ${w.need}${ok?"<small>送给它</small>":""}`; if(wb._h!==h){ wb._h=h; wb.innerHTML=h; } }
   const hidden=()=>STILLQ||S.hq<1||quiet()||$i("mask").classList.contains("on")||$i("lock").classList.contains("on")||(($i("world")||{}).className||"").includes("on")||(raidPending()&&bossDone(S.hq));
   const ready=()=>mine().filter(a=>(C().store[a.lv]||0)>=cap(a.lv)*.15);
   const bub={};
