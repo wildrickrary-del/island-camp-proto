@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 04:11</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 04:15</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -1331,6 +1331,14 @@ const G3=(function(){
     const s=new T.Shape(), a=w/2, b=h/2; s.moveTo(-a+r,-b); s.lineTo(a-r,-b); s.quadraticCurveTo(a,-b,a,-b+r); s.lineTo(a,b-r); s.quadraticCurveTo(a,b,a-r,b); s.lineTo(-a+r,b); s.quadraticCurveTo(-a,b,-a,b-r); s.lineTo(-a,-b+r); s.quadraticCurveTo(-a,-b,-a+r,-b);
     const g=new T.ExtrudeGeometry(s,{depth:dep,bevelEnabled:false,curveSegments:5}); g.rotateX(Math.PI/2); return SLAB[k]=g; }
 
+  /* 不规整的岛(2026-12-10"地形太规整、重复度高"):还漂在外面的岛每座一个轮廓(圆的、方的、带凸角的),拼回营地后才收成能对缝的方块;
+     拼回后朝外的那几边再长出高低不一的小石台,营地外沿不再是一条直线 */
+  function orgGeo(w,h,dep,seed,amp){ const key=["o",w,h,dep,seed,amp].join(); if(SLAB[key]) return SLAB[key]; amp=amp==null?.1:amp;
+    const s=new T.Shape(), a=w/2, b=h/2, N=44, p1=fx(seed*3.1)*6.283, p2=fx(seed*7.7)*6.283, p3=fx(seed*1.9)*6.283, e=2/(2.6+fx(seed*5.3)*3.4);
+    for(let i=0;i<=N;i++){ const t=i/N*6.283, c=Math.cos(t), sn=Math.sin(t), k=1+amp*(.5+.25*Math.sin(2*t+p1)+.15*Math.sin(3*t+p2)+.1*Math.sin(5*t+p3)),
+      x=a*Math.sign(c)*Math.pow(Math.abs(c),e)*k, y=b*Math.sign(sn)*Math.pow(Math.abs(sn),e)*k; if(i) s.lineTo(x,y); else s.moveTo(x,y); }
+    const g=new T.ExtrudeGeometry(s,{depth:dep,bevelEnabled:false}); g.rotateX(Math.PI/2); return SLAB[key]=g; }
+
   /* 贴图:云团、瀑布水纹、远处的大地、立牌 */
   function canvasTex(w,h,paint){ const c=document.createElement("canvas"); c.width=w; c.height=h; paint(c.getContext("2d"),w,h); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; return t; }
   const puffT=canvasTex(128,128,(g,w)=>{ const r=g.createRadialGradient(w/2,w*.46,0,w/2,w/2,w/2); r.addColorStop(0,"rgba(255,255,255,1)"); r.addColorStop(.55,"rgba(246,250,253,.95)"); r.addColorStop(1,"rgba(228,238,247,0)"); g.fillStyle=r; g.fillRect(0,0,w,w); });
@@ -1804,7 +1812,13 @@ const G3=(function(){
             const ax=d.x+ox, az=d.z+oz, L=Math.hypot(ax-CX,az-CY); beam.position.set((ax+CX)/2,26,(az+CY)/2); beam.scale.set(5,3,L); beam.rotation.y=Math.atan2(ax-CX,az-CY); bm.opacity=e<0?0:(v<1?.55+.25*Math.sin(e/50):0); }); } }
       if(d.st==="open"&&!d.dark){ [0,1,2].forEach(i=>{ const q=new T.Sprite(sosM); q.scale.set(120,70,1); lg.add(q); anims.push(t=>{ const a=t*.35+i*2.09; q.position.set(d.x+Math.cos(a)*d.w*.28,30+i*8+Math.sin(t+i)*4,d.z+Math.sin(a)*d.h*.28); }); }); }
       const rim=d.dark?"#7c6878":(far?"#c9dbe6":"#e6dfcc"), side=d.dark?"#54445a":(far?"#a9bfd0":"#8a6c50");
-      const sl=new T.Mesh(slabGeo(W,H,30,46),[mat(rim),mat(side)]); sl.position.set(d.x,0,d.z); sl.receiveShadow=true; sl.castShadow=true; lg.add(sl);
+      const org=d.lv>=1&&!d.dark&&d.st!=="mine"&&d.st!=="camp";
+      const sl=new T.Mesh(org?orgGeo(W+6,H+6,40+fx(d.lv*2.3)*26,d.lv,.12):slabGeo(W,H,30,46),[mat(rim),mat(side)]); sl.position.set(d.x,0,d.z);
+      if(d.st==="mine"&&d.lv>=1&&!d.dark){ [[1,0],[-1,0],[0,1],[0,-1]].forEach((q,qi)=>{ if(has(d,q[0],q[1])) return; const n=1+Math.floor(fx(d.lv*5+qi)*2.2);
+        for(let m=0;m<n;m++){ const sd=d.lv*13+qi*5+m, lw=46+fx(sd)*52, lh=36+fx(sd*1.7)*40, along=(fx(sd*2.9)-.5)*(q[0]?H:W)*.62, out=(q[0]?W:H)/2+(q[0]?lw:lh)*.18, drop=3+fx(sd*4.1)*14;
+          const lx=d.x+(q[0]?q[0]*out:along), lz=d.z+(q[1]?q[1]*out:along), lo=new T.Mesh(orgGeo(Math.round(lw),Math.round(lh),30+Math.round(fx(sd*.7)*30),sd%9,.16),[mat(fx(sd*6.1)>.5?"#b9c79a":rim),mat(side)]);
+          lo.position.set(lx,-drop,lz); lo.rotation.y=(fx(sd*3.3)-.5)*.9; lo.receiveShadow=true; lo.castShadow=true; lg.add(lo);
+          if(fx(sd*8.3)>.45) mRock(lg,lx+(fx(sd)-.5)*10,-drop+4,lz+(fx(sd*2)-.5)*8,5+fx(sd*9.1)*6,side); } }); } sl.receiveShadow=true; sl.castShadow=true; lg.add(sl);
       if(d.lv>=1&&!far&&bossDone(d.lv)){ const sx=d.x-d.w/2-5, sz=d.z+d.h/2+5, pt=PIECE[d.lv], fresh=pt&&now-pt<3400&&!STILL;        // 拼回的碎片边上立一块壁画石,点它翻壁画册
         box(lg,sx,sz,11,4,3,"#d6cdb2",2); const st=box(lg,sx,sz,8,2.6,15,"#ece4cb",5); mesh(GEO.box,"#b3a88c",5,1,2.9,sx,13,sz,lg,false); mesh(GEO.box,"#b3a88c",3,1,2.9,sx,16,sz,lg,false);
         pickBox(sx,2,sz,16,22,12,{id:"mural"+d.lv,fn:()=>muralBook(d.lv)});
@@ -1819,7 +1833,7 @@ const G3=(function(){
             sm.opacity=e<1300?0:Math.max(0,1-(e-1300)/1900)*(.75+.25*Math.sin(e/60)); st.scale.y=Math.max(.001,15*Math.min(1,Math.max(0,(e-1500)/700))); st.position.y=5+st.scale.y/2;
             if(e>=1300&&PIECESH!==pt){ PIECESH=pt; try{ const ph=$("dcard").parentNode; ph.classList.remove("shake"); void ph.offsetWidth; ph.classList.add("shake"); setTimeout(()=>ph.classList.remove("shake"),650); }catch(er){} } }); } }
       const top=d.st==="camp"?(S.hq>=1&&!(FOUND&&now-FOUND.t0<5700)?"#e6dfcc":(S.hq===0&&bossDone(0)?"#9cc193":"#93b98a")   /* 建营地前:和出生岛同一套草绿、暖灰石 */):(d.dark?(d.st==="mine"?"#a9c98c":"#8b7488"):(d.lv>=1&&!far&&(d.st==="mine"||d.st==="open")?(d.st==="mine"?"#e6dfcc":ELTOP[1][elOf(d.lv)]):(d.st==="mine"?"#a9c98c":(d.st==="open"?"#a9a2b4":(far?"#d3e3ec":"#cfcabd")))));
-      const tp=new T.Mesh(slabGeo(d.w-4,d.h-4,22,2),[mat(top),mat(top)]); tp.position.set(d.x,2,d.z); tp.receiveShadow=true; lg.add(tp); if(!far&&!d.dark&&d.lv>=1){ try{ terrain(lg,d); }catch(er){ console.error("terrain",d.lv,er); } }
+      const tp=new T.Mesh(org?orgGeo(W-24,H-24,2,d.lv,.12):slabGeo(d.w-4,d.h-4,22,2),[mat(top),mat(top)]); tp.position.set(d.x,2,d.z); tp.receiveShadow=true; lg.add(tp); if(!far&&!d.dark&&d.lv>=1){ try{ terrain(lg,d); }catch(er){ console.error("terrain",d.lv,er); } }
       const rc=d.dark?"#3b3040":(far?"#93a9bd":(d.lv>=1&&d.st!=="camp"?ELROCK[elOf(d.lv)]:(d.st==="camp"&&S.hq===0?"#8f8a78":"#6a5545"))), Hh=far?130:300+(d.lv*37%130);   /* 还去不了的远岛石底削短:原来 300 多长,岛在屏幕外时只剩一根倒挂的灰石头压在顶上(2026-12-09 走查) */
       const sp=mesh(SPK[d.lv%5],rc,W*.5,Hh,H*.5,d.x,-30-Hh/2,d.z,lg,false); sp.receiveShadow=false;
       [[-.24,.2,.3,.62],[.26,-.18,.26,.5]].forEach((q,i)=>{ const o=mesh(SPK[(d.lv+i+2)%5],rc,W*q[2],Hh*q[3],H*q[2],d.x+W*q[0],-36-Hh*q[3]/2,d.z+H*q[1],lg,false); o.receiveShadow=false; });
