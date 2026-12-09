@@ -228,7 +228,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 16:52</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 16:56</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -687,7 +687,7 @@ function scene(){
   // 码头
   const gd0=GD(), dx=gd0.x0+56, dy=gd0.y0+gd0.h+30; const dockOn=S.hq>=CFG.dock_from_lv;
   const dock=el("g",{class:"node",transform:bb(dx,dy)}); el("rect",{x:dx-30,y:dy-16,width:60,height:32,rx:8,fill:dockOn?"#b98548":"#8fa3b0",stroke:"#fff","stroke-width":2,class:S.waiting?"pulse":""},dock);
-  el("text",{x:dx,y:dy+5,"text-anchor":"middle","font-size":14,fill:"#fff"},dock,"🎈 云港"); dock.onclick=()=>toast(dockOn?"云港:乘飞艇去大世界(原型不展开)。等大本倒计时的时候,任务会带你来这里。":`云港在大本 ${CFG.dock_from_lv} 级开放`);
+  el("text",{x:dx,y:dy+5,"text-anchor":"middle","font-size":14,fill:"#fff"},dock,"🎈 云港"); dock.onclick=()=>dockOn?openWorld():toast(`云港在大本 ${CFG.dock_from_lv} 级开放`);
   if(S.hq===0) { const rg=el("g",{transform:bb(CX,CY),"pointer-events":"none"}); if(BB) ruin(rg,CX,CY+8,1.25); else el("text",{x:CX,y:CY+16,"text-anchor":"middle","font-size":44},rg,"🪨"); } // 大本一开始就在,是座破屋,邪恶帕萌头目趴在上面
   // 点
   const task=nextTask();
@@ -951,7 +951,7 @@ function upgradeHQ(){
   if(S.hq+1>=CFG.wait_from_lv && !quiet()){
     S.waiting=true; draw();
     dialog(`<h3>天空之心正在蓄光…</h3><p>拼回的碎片越多,天空之心要照到下一块碎片,蓄光就越久(时长沿用现在的大本升级时间)。光蓄满之前不让你空着:</p>
-      <div class="opt first"><span>🎈 从云港下到云海下面的大世界:找失散的帕萌族群,带回主力帕萌的经验和升星材料</span><button onclick="toast('大世界:原型不展开')">出发</button></div>
+      <div class="opt first"><span>🎈 从云港下到云海下面的大世界:找失散的帕萌族群,带回主力帕萌的经验和升星材料</span><button onclick="openWorld()">出发</button></div>
       <div class="row"><button onclick="closeDlg();finishUp()">跳过等待(原型)</button></div>`);
     return;
   }
@@ -999,7 +999,7 @@ $("taskGo").onclick=()=>{ LIBSEE=null; STAYHQ=false; if(typeof G3!=="undefined"&
   const off=Math.abs(tx-(cur[0]+w/2))>w*.42||Math.abs(ty-(cur[1]+VW/2))>w*.9;
   if((dragged||off)&&t.kind!=="end"){ dragged=false; setVB(safeBox(focusBox(S.hq))); return; } doTask(); };
 $("hqMark").onclick=()=>{ const [hx,hy]=rot(CX,CY), z=ZW/ZOOM; dragged=true; setVB([hx-z/2,hy-VW/2,z,VW]); };
-$("nPal").onclick=()=>toast("帕萌界面:原型不展开"); $("nWorld").onclick=()=>toast(S.hq>=CFG.dock_from_lv?"大世界:原型不展开":`大世界在大本 ${CFG.dock_from_lv} 级开放`);
+$("nPal").onclick=()=>toast("帕萌界面:原型不展开"); $("nWorld").onclick=()=>{ if(S.hq>=CFG.dock_from_lv) openWorld(); else toast(`大世界在大本 ${CFG.dock_from_lv} 级开放`); };
 $("hHq").parentNode.style.cursor="pointer"; $("hHq").parentNode.onclick=()=>upgradeHQ();
 $("lock").onclick=()=>toast(S.hq===1?"营地正在建起来,稍等一下":"大本升级中,稍等一下");
 $("bReset").onclick=()=>{unlockUI();closeFight();raidEnd();stopAuto();S=fresh();follow=true;closeDlg();draw();camera(true); if(M3D&&G3.intro) G3.intro();};   /* 重来时再放一遍开场一眼 */
@@ -1615,7 +1615,7 @@ const G3=(function(){
     if(!docking()){ const g0=GD(), GY=S.hq>=1?-4:-200, dx=g0.x0+(S.hq>=1?-22:56), dz=g0.y0+g0.h+(S.hq>=1?-40:30), dockOn=S.hq>=CFG.dock_from_lv;
       box(dyn,dx,dz,50,34,5,dockOn?"#e6dfcc":"#b9c3c4",GY-2); box(dyn,dx,dz+22,24,14,3,"#cfc6b0",GY-1); [-18,18].forEach(u=>{ box(dyn,dx+u,dz+12,6,6,20,"#e6dfcc",GY-4); crest(dyn,dx+u,GY+9,dz+15.2,.36); }); box(dyn,dx-18,dz+12,4,4,4,"#ffcf5a",GY+16,false); roof(dyn,dx-18,dz+12,7,7,GY+20,3,"#cfc6b0");
       lab(`<span class="pl${S.waiting?" bob":""}">云港</span>`,dx,GY+26,dz);
-      pickBox(dx,GY-2,dz,56,24,40,{id:"dock",fn:()=>toast(dockOn?"云港:乘飞艇去大世界(原型不展开)。等大本倒计时的时候,任务会带你来这里。":`云港在大本 ${CFG.dock_from_lv} 级开放`)}); }
+      pickBox(dx,GY-2,dz,56,24,40,{id:"dock",fn:()=>dockOn&&typeof openWorld==="function"?openWorld():toast(`云港在大本 ${CFG.dock_from_lv} 级开放`)}); }
     if(S.hq===0){ mOldDais(dyn,CX,6,CY+4,1.95); HQLV=0;
       /* 没建营地时这座岛不空着:断柱、塌了的石屋、碎石、枯草,避开怪、帕萌、主角站位和正中的旧石台 */
       { const OBS=[[CX,CY+4,118]]; areas[0].nodes.forEach(n=>{ if(n.oy>GROUND.y0-30) return; OBS.push([n.x,n.y,54]); OBS.push([n.x-30,n.y+34,34]); }); OBS.push([CX+40,CY+70,44]);
@@ -1826,6 +1826,125 @@ const G3=(function(){
       else { yawAdd=0; BT=null; if(WASBORN&&!STILL&&S.hq===0){ WASBORN=false; FLY={t0:performance.now(),x0:view.x,y0:view.y}; dirty=true; } WASBORN=false; if(FLY){ view.w=w*WIDE; return; } }      /* 来袭三波进行时镜头对准天空之心 */ if(view.x!==x||view.y!==y||view.w!==w*WIDE) stale=true; view.x=x; view.y=y; view.w=w*WIDE; }, project(x,y,z){ syncCam(); return project(x,y,z); },
     dock(){ if(STILL) return; if(HOLD){ HOLD=false; DOCKFROM={x:CX,y:CY+4,p:pullC}; } DOCKT=performance.now(); low(5600,11); dirty=true; }, click, check, resize, turn(){ if(born()) return; yaw++; }, yaw:()=>yaw, yawCur:()=>yawCur,
     spin(){ yawCur=yaw-4; stale=true; }, found(cb){ if(STILL||(typeof quiet!=="undefined"&&quiet())){ if(cb) cb(); return; } FOUND={t0:performance.now(),cb:cb}; dirty=true; }, swoop(){ SWOOP=performance.now(); dirty=true; }, raidAct(step){ RACT={step:step,t0:performance.now()}; dirty=true; }, setOn(b){ on=b; cv.style.display=b?"block":"none"; labBox.style.display=b?"block":"none"; if(b){ resize(); dirty=true; } } };
+})();
+
+/* 大世界:手机画面里的一整层。
+   一张能拖的云海地图:正中是自己的营地,四周是别的听语者的营地和各种没人住的浮岛(资源岛、邪恶帕萌巢、古国遗迹、联盟天空堡),最北是云顶龙巢。
+   点一座岛出说明卡;卡上的按钮只说明会发生什么,不真的打。名字、数量、等级全是设想。 */
+var openWorld=function(){};
+(function(){
+  const stage=document.getElementById("stage"); if(!stage) return;
+  const css=`
+#world{position:absolute;inset:0;z-index:36;display:none;background:linear-gradient(#5aa9e6,#9fd0f2 55%,#dff0fb);overflow:hidden;touch-action:none;user-select:none}
+#world.on{display:block}
+#wSvg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#wTop{position:absolute;left:8px;right:8px;top:8px;display:flex;align-items:center;gap:8px;z-index:2;color:#fff;font-size:13px}
+#wTop b{flex:1;text-align:center;background:rgba(14,22,34,.62);border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:5px 8px;font-weight:700}
+#wBack,#wHome{background:rgba(14,22,34,.72);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:14px;padding:5px 10px;font-size:12px}
+#wLegend{position:absolute;left:8px;top:44px;z-index:2;display:flex;flex-wrap:wrap;gap:4px;max-width:96%;pointer-events:none}
+#wLegend span{background:rgba(14,22,34,.55);color:#fff;border-radius:10px;padding:2px 7px;font-size:10.5px}
+#wLegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
+#wCard{position:absolute;left:8px;right:8px;bottom:10px;z-index:3;display:none;background:rgba(14,22,34,.9);border:1px solid rgba(255,255,255,.42);border-radius:12px;padding:10px 12px;color:#fff;font-size:12.5px;line-height:1.55}
+#wCard.on{display:block}
+#wCard h4{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}
+#wCard h4 em{font-style:normal;font-size:11px;font-weight:500;background:rgba(255,255,255,.16);border-radius:8px;padding:1px 7px}
+#wCard p{margin:2px 0;color:rgba(255,255,255,.86)}
+#wCard .wa{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#wCard .wa button{flex:1;min-width:76px;font-size:12.5px;padding:6px 8px;border-radius:9px;background:linear-gradient(#ffd65a,#f29a1f);color:#3a2a00;font-weight:700}
+#wCard .wa button.g{background:rgba(255,255,255,.16);color:#fff;font-weight:500}
+#wCard .wn{margin-top:6px;color:#ffe08a;font-size:12px;min-height:0}
+#wHint{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#fff;font-size:11.5px;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;z-index:2}
+.wl{font-size:13px;font-weight:700;fill:#fff;paint-order:stroke;stroke:rgba(10,20,34,.78);stroke-width:3.4px;text-anchor:middle;pointer-events:none}
+.ws{font-size:11px;fill:#eaf4ff;paint-order:stroke;stroke:rgba(10,20,34,.7);stroke-width:3px;text-anchor:middle;pointer-events:none}
+.wi{cursor:pointer}
+.wsel{fill:none;stroke:#ffe45c;stroke-width:4;stroke-dasharray:9 7;animation:wspin 6s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes wspin{to{stroke-dashoffset:-160}}
+.wbob{animation:wbob 4s ease-in-out infinite}
+@keyframes wbob{50%{transform:translateY(-5px)}}`;
+  const se=document.createElement("style"); se.textContent=css; document.head.appendChild(se);
+  const W=document.createElement("div"); W.id="world";
+  W.innerHTML=`<svg id="wSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="wTop"><button id="wBack">‹ 回营地</button><b>大世界 · 碎空云海(设想)</b><button id="wHome">◎ 我的营地</button></div>
+    <div id="wLegend"><span><i style="background:#7fe3d2"></i>我和盟友</span><span><i style="background:#ff8f7a"></i>别的联盟</span><span><i style="background:#5fb7e8"></i>水</span><span><i style="background:#c9a877"></i>土</span><span><i style="background:#ffd84a"></i>电</span><span><i style="background:#ff8a3c"></i>火</span><span><i style="background:#8a5fc0"></i>邪恶帕萌巢</span><span><i style="background:#d9d4c4"></i>古国遗迹</span></div>
+    <div id="wHint">拖动看整片云海 · 点一座浮岛看它是什么</div><div id="wCard"></div>`;
+  const lock=document.getElementById("lock"); stage.insertBefore(W,lock||null);
+  const svg=W.querySelector("#wSvg"), card=W.querySelector("#wCard"), NS="http://www.w3.org/2000/svg";
+  const MW=2000, MH=2600, ME={x:1000,y:1650};
+  const E=(t,a,p,txt)=>{ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; (p||svg).appendChild(e); return e; };
+  let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; };
+  const ELN=["水","土","电","火"], ELC=["#5fb7e8","#c9a877","#ffd84a","#ff8a3c"], ELTOP=["#8fd3e0","#dcbf86","#e9df7a","#d98a6a"], ELROCK=["#3f6688","#7a5a3a","#6f6836","#4a2c30"];
+  const RES=[["清泉岛","泉水"],["沃壤岛","石料和木头"],["雷晶岛","雷晶"],["熔火岛","熔铁"]];
+  const NAMES=["云雀","北风","晨星","白桦","青苔","远帆","石南","渡鸦","麦浪","松果","灯芯","夜莺","霜叶","溪石","蒲公英","榛子","山岚","海盐"];
+  const items=[];
+  const far=(x,y,d)=>items.every(o=>Math.hypot(o.x-x,o.y-y)>d+o.r);
+  const put=(o)=>{ items.push(o); return o; };
+  put({k:"me",x:ME.x,y:ME.y,r:86});
+  put({k:"nest",x:1000,y:300,r:150});
+  put({k:"fort",x:760,y:1330,r:78,side:0,name:"晨光联盟 · 天空堡"});
+  put({k:"fort",x:1420,y:880,r:78,side:1,name:"赤潮联盟 · 天空堡"});
+  put({k:"drake",x:1120,y:1040,r:50});
+  const scatter=(n,d,mk)=>{ let c=0, g=0; while(c<n&&g++<4000){ const x=110+rnd()*(MW-220), y=470+rnd()*(MH-590); if(!far(x,y,d)) continue; put(mk(x,y,c)); c++; } };
+  scatter(16,74,(x,y,i)=>{ const ally=Math.hypot(x-800,y-1450)<520, foe=!ally&&Math.hypot(x-1420,y-880)<430; return {k:"camp",x,y,r:50,side:ally?0:(foe?1:2),name:NAMES[i%NAMES.length]+"营地",hq:4+Math.floor(rnd()*13),pc:0}; });
+  scatter(26,58,(x,y)=>{ const el=Math.floor(rnd()*4); return {k:"res",x,y,r:34+rnd()*14,el,lv:1+Math.floor(rnd()*6)}; });
+  scatter(14,60,(x,y)=>({k:"den",x,y,r:38+rnd()*10,lv:Math.max(1,Math.round((MH-y)/MH*24+rnd()*4))}));
+  scatter(6,64,(x,y)=>({k:"ruin",x,y,r:42}));
+  items.forEach(o=>{ if(o.k==="camp") o.pc=Math.min(18,Math.max(1,o.hq-1)); });
+  /* 画 */
+  const defs=E("defs",{}); defs.innerHTML=`<radialGradient id="wPuff"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="wDark"><stop offset="0" stop-color="#1c1024" stop-opacity=".85"/><stop offset="1" stop-color="#1c1024" stop-opacity="0"/></radialGradient><radialGradient id="wGlow"><stop offset="0" stop-color="#8ff0ff" stop-opacity=".8"/><stop offset="1" stop-color="#8ff0ff" stop-opacity="0"/></radialGradient>`;
+  const gBack=E("g",{}), gIsl=E("g",{}), gSel=E("g",{});
+  E("ellipse",{cx:800,cy:1450,rx:540,ry:470,fill:"rgba(127,227,210,.16)",stroke:"#7fe3d2","stroke-width":3,"stroke-dasharray":"14 10"},gBack);
+  E("ellipse",{cx:1420,cy:880,rx:440,ry:380,fill:"rgba(255,143,122,.16)",stroke:"#ff8f7a","stroke-width":3,"stroke-dasharray":"14 10"},gBack);
+  E("ellipse",{cx:1000,cy:300,rx:620,ry:330,fill:"url(#wDark)"},gBack);
+  E("text",{x:800,y:1905,class:"ws"},gBack,"晨光联盟的领地(天空之心的光连成一片)");
+  E("text",{x:1420,y:1248,class:"ws"},gBack,"赤潮联盟的领地");
+  for(let i=0;i<46;i++){ const x=rnd()*MW, y=rnd()*MH, r=90+rnd()*150; E("ellipse",{cx:x,cy:y,rx:r,ry:r*.36,fill:"url(#wPuff)",opacity:.5+rnd()*.35},gBack); }
+  function island(g,o,top,rock,rim){ const r=o.r, x=o.x, y=o.y;
+    E("ellipse",{cx:x,cy:y+r*1.25,rx:r*.8,ry:r*.2,fill:"rgba(20,50,90,.18)"},g);
+    E("path",{d:`M${x-r} ${y} L${x-r*.5} ${y+r*.62} L${x-r*.18} ${y+r*.5} L${x+r*.06} ${y+r*1.05} L${x+r*.36} ${y+r*.52} L${x+r*.62} ${y+r*.7} L${x+r} ${y} Z`,fill:rock},g);
+    E("ellipse",{cx:x,cy:y,rx:r,ry:r*.5,fill:rim||"#f1e2b0"},g); E("ellipse",{cx:x,cy:y-r*.05,rx:r*.9,ry:r*.42,fill:top},g); }
+  const hut=(g,x,y,s,c)=>{ E("rect",{x:x-5*s,y:y-6*s,width:10*s,height:7*s,fill:"#e9e0c8"},g); E("path",{d:`M${x-7*s} ${y-6*s} L${x} ${y-13*s} L${x+7*s} ${y-6*s} Z`,fill:c||"#c9a24a"},g); };
+  const SIDEC=["#7fe3d2","#ff8f7a","#e8eef4"];
+  items.forEach((o,idx)=>{ const g=E("g",{class:"wi"},gIsl), b=E("g",{class:"wbob",style:"animation-delay:-"+(idx%7*.6).toFixed(1)+"s"},g); o.g=g;
+    if(o.k==="me"){ E("circle",{cx:o.x,cy:o.y-10,r:150,fill:"url(#wGlow)"},b); island(b,o,"#ecd9a0","#6a5545","#ffe08a"); [[-40,-4],[38,-8],[-8,16],[20,10]].forEach(q=>hut(b,o.x+q[0],o.y+q[1],1.1)); E("path",{d:`M${o.x} ${o.y-66} l12 20 l-12 26 l-12 -26 Z`,fill:"#2fc4f2",stroke:"#fff","stroke-width":2},b); E("text",{x:o.x,y:o.y+o.r*1.5,class:"wl",style:"fill:#ffe45c"},g,"我的营地"); }
+    else if(o.k==="nest"){ island(b,o,"#5a4860","#2a2030","#3b3040"); E("text",{x:o.x,y:o.y+14,"font-size":92,"text-anchor":"middle"},b,"🐲"); E("text",{x:o.x,y:o.y+o.r*1.35,class:"wl",style:"font-size:17px"},g,"云顶龙巢"); E("text",{x:o.x,y:o.y+o.r*1.35+18,class:"ws"},g,"黑雾笼着,全区一起打上去"); }
+    else if(o.k==="fort"){ E("circle",{cx:o.x,cy:o.y-6,r:120,fill:"url(#wGlow)",opacity:.7},b); island(b,o,"#e6dfcc","#5d5346",SIDEC[o.side]); E("rect",{x:o.x-16,y:o.y-40,width:32,height:40,fill:"#d9d4c4",stroke:"#8d8676"},b); E("path",{d:`M${o.x-22} ${o.y-40} L${o.x} ${o.y-64} L${o.x+22} ${o.y-40} Z`,fill:SIDEC[o.side]},b); [-34,34].forEach(dx=>E("rect",{x:o.x+dx-7,y:o.y-24,width:14,height:24,fill:"#cfc9b8",stroke:"#8d8676"},b)); E("text",{x:o.x,y:o.y+o.r*1.45,class:"wl",style:"fill:"+SIDEC[o.side]},g,o.name); }
+    else if(o.k==="camp"){ island(b,o,"#ecd9a0","#6a5545",SIDEC[o.side]); hut(b,o.x-14,o.y+4,1); hut(b,o.x+14,o.y+2,.9); E("path",{d:`M${o.x} ${o.y-36} l7 12 l-7 15 l-7 -15 Z`,fill:"#2fc4f2",stroke:"#fff","stroke-width":1.5},b); E("text",{x:o.x,y:o.y+o.r*1.5,class:"wl",style:"font-size:12px;fill:"+SIDEC[o.side]},g,o.name); E("text",{x:o.x,y:o.y+o.r*1.5+14,class:"ws"},g,"大本 "+o.hq+" 级"); }
+    else if(o.k==="res"){ island(b,o,ELTOP[o.el],ELROCK[o.el],ELC[o.el]); E("path",{d:`M${o.x} ${o.y-o.r*.62} l${o.r*.2} ${o.r*.3} l-${o.r*.2} ${o.r*.36} l-${o.r*.2} -${o.r*.36} Z`,fill:ELC[o.el],stroke:"#fff","stroke-width":1.5},b); E("text",{x:o.x,y:o.y+o.r*1.5,class:"wl",style:"font-size:12px"},g,RES[o.el][0]+" "+o.lv+" 级"); }
+    else if(o.k==="den"){ island(b,o,"#8f84a6","#3d3350","#6b5a8c"); E("ellipse",{cx:o.x,cy:o.y-o.r*.3,rx:o.r*.75,ry:o.r*.4,fill:"rgba(90,40,140,.45)"},b); E("text",{x:o.x,y:o.y+2,"font-size":o.r*.8,"text-anchor":"middle"},b,"👾"); E("text",{x:o.x,y:o.y+o.r*1.5,class:"wl",style:"font-size:12px;fill:#e2ccff"},g,"邪恶帕萌巢 "+o.lv+" 级"); }
+    else if(o.k==="ruin"){ island(b,o,"#cfd0c6","#7d7a70","#e9e4d2"); [-14,0,14].forEach((dx,i)=>E("rect",{x:o.x+dx-3.5,y:o.y-26+i*3,width:7,height:24-i*3,fill:"#f1ede0",stroke:"#9a968a"},b)); E("rect",{x:o.x-21,y:o.y-30,width:28,height:5,fill:"#f1ede0",stroke:"#9a968a"},b); E("text",{x:o.x,y:o.y+o.r*1.5,class:"wl",style:"font-size:12px"},g,"古国遗迹"); }
+    else if(o.k==="drake"){ island(b,o,"#e0a084","#4a2c30","#ff8a3c"); E("text",{x:o.x,y:o.y+2,"font-size":44,"text-anchor":"middle"},b,"🔥"); E("text",{x:o.x,y:o.y+o.r*1.5,class:"wl",style:"font-size:12px;fill:#ffc29a"},g,"游荡的火龙(世界首领)"); }
+    g.addEventListener("click",ev=>{ if(moved) return; ev.stopPropagation(); show(o); });
+  });
+  const sel=E("ellipse",{class:"wsel",cx:-999,cy:-999,rx:10,ry:5},gSel);
+  /* 说明卡 */
+  const frag=()=>{ try{ return areas.filter(a=>a.lv>=1&&a.lv<MAXLV&&bossDone(a.lv)).length; }catch(e){ return 0; } };
+  function show(o){ sel.setAttribute("cx",o.x); sel.setAttribute("cy",o.y); sel.setAttribute("rx",o.r*1.18); sel.setAttribute("ry",o.r*.64);
+    const dist=Math.round(Math.hypot(o.x-ME.x,o.y-ME.y)/10), fly=Math.max(1,Math.round(dist/12)); let h="", acts=[];
+    if(o.k==="me"){ h=`<h4>我的营地 <em>大本 ${S.hq} 级</em></h4><p>你守着的这颗天空之心,已经拼回 ${frag()} 块碎片。营地本身搬不走;在大世界里它是一座会发光的大浮岛,光照到的地方黑雾进不来。</p>`; acts=[["回营地","home"]]; }
+    else if(o.k==="res"){ h=`<h4>${RES[o.el][0]} <em>${ELN[o.el]}属性 · ${o.lv} 级</em></h4><p>没人住的浮岛碎片,产${RES[o.el][1]}。派一队帕萌飞过来采,${ELN[o.el]}属性的帕萌采得更快;采的时候别的听语者可以来抢。</p><p>离你 ${dist} 里,小队飞过去约 ${fly} 分钟。</p>`; acts=[["派帕萌去采","派出一队帕萌:飞过去、采满、驮着"+RES[o.el][1]+"飞回营地(原型只演示到这句)"],["侦查","g:看一眼岛上有没有别人的采集队"]]; }
+    else if(o.k==="den"){ h=`<h4>邪恶帕萌巢 <em>${o.lv} 级</em></h4><p>一群被巨龙变成邪恶帕萌的族群占着这座岛。打赢它们,它们会清醒过来:给帕萌经验和进化材料,偶尔有一只愿意跟你回营地。</p><p>建议出战战力 ${o.lv*260}(你现在 ${power()});离你 ${dist} 里。</p>`; acts=[["出战讨伐","出战队骑着小飞龙飞过去打一场(原型只演示到这句)"],["叫盟友一起","g:发起集结,盟友的队伍并进来一起打"]]; }
+    else if(o.k==="ruin"){ h=`<h4>古国遗迹 <em>探索点</em></h4><p>古国没碎之前留下的石殿。派伙伴帕萌进去探索,能带回一块壁画残片,补上壁画册里缺的那几幅,也就多知道一点巨龙是怎么变成这样的。</p><p>离你 ${dist} 里。</p>`; acts=[["派伙伴去探索","伙伴帕萌飞进石殿,一段时间后带回壁画残片(原型只演示到这句)"]]; }
+    else if(o.k==="camp"){ const ally=o.side===0; h=`<h4>${o.name} <em>${["盟友","赤潮联盟","没入盟"][o.side]} · 大本 ${o.hq} 级</em></h4><p>另一位听语者的营地,已经拼回 ${o.pc} 块碎片,战力约 ${o.hq*210+300}。${ally?"你们的天空之心互相照着,他被龙袭击时你能派帕萌去帮忙守。":"他的天空之心也在往外拼碎片,你们会抢同一片云海上的资源岛。"}</p>`; acts=ally?[["派帕萌增援","一队帕萌飞去帮他守营地(原型只演示到这句)"],["送材料","g:互相送进化材料"]]:[["侦查","看清他营地里有多少帕萌(原型只演示到这句)"],["进攻","g:打赢能抢走他仓库里的一部分资源,抢不走他的碎片和帕萌"]]; }
+    else if(o.k==="fort"){ const ally=o.side===0; h=`<h4>${o.name} <em>${ally?"我的联盟":"别的联盟"}</em></h4><p>整个联盟一起拼起来的大浮岛。盟友每拼回碎片都给它添一份光,光连成的这一片就是联盟领地:领地里采集更快,黑雾和邪恶帕萌巢不会再长出来。</p>`; acts=ally?[["捐天空之光","把多出来的光捐给天空堡,领地往外扩一圈(原型只演示到这句)"]]:[["侦查","g:看它的光照到哪儿"]]; }
+    else if(o.k==="nest"){ h=`<h4>云顶龙巢 <em>全区目标</em></h4><p>巨龙的老巢,在整片云海的最北边,黑雾从这里往外漫。你在自己营地里打退的是它派来的属性龙;等全区的天空之心够亮,所有联盟要一起打上来,把它叫醒。</p>`; acts=[["看进度","全区已拼回的碎片越多,龙巢外的黑雾越薄(原型只演示到这句)"]]; }
+    else if(o.k==="drake"){ h=`<h4>游荡的火龙 <em>世界首领</em></h4><p>巨龙派出来巡天的属性龙,隔一段时间换一片云海停下。谁都能来打,按打掉的血分奖励;水属性的帕萌打它最疼。</p>`; acts=[["出战","出战队飞过去打一轮,按伤害排名发奖励(原型只演示到这句)"],["叫盟友一起","g:发起集结"]]; }
+    card.innerHTML=h+`<div class="wa">${acts.map((a,i)=>`<button data-i="${i}" class="${a[1].slice(0,2)==="g:"?"g":""}">${a[0]}</button>`).join("")}<button class="g" data-i="x">关掉</button></div><div class="wn"></div>`;
+    card.classList.add("on"); W.querySelector("#wHint").style.display="none";
+    card.querySelectorAll("button").forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const i=b.getAttribute("data-i"); if(i==="x"){ hide(); return; } const a=acts[+i][1]; if(a==="home"){ close(); return; } card.querySelector(".wn").textContent="→ "+a.replace(/^g:/,""); }); }
+  function hide(){ card.classList.remove("on"); sel.setAttribute("cx",-999); }
+  /* 拖动 */
+  let vx=0, vy=0, VWd=560, moved=false, drag=null;
+  const fit=()=>{ const r=W.getBoundingClientRect(), a=(r.height||760)/(r.width||386), h=VWd*a; vx=Math.max(0,Math.min(MW-VWd,vx)); vy=Math.max(0,Math.min(MH-h,vy)); svg.setAttribute("viewBox",`${vx.toFixed(1)} ${vy.toFixed(1)} ${VWd} ${h.toFixed(1)}`); return h; };
+  const center=(x,y)=>{ const r=W.getBoundingClientRect(), h=VWd*((r.height||760)/(r.width||386)); vx=x-VWd/2; vy=y-h/2; fit(); };
+  svg.addEventListener("pointerdown",e=>{ drag={x:e.clientX,y:e.clientY,vx,vy}; moved=false; try{ svg.setPointerCapture(e.pointerId); }catch(er){} });
+  svg.addEventListener("pointermove",e=>{ if(!drag) return; const r=W.getBoundingClientRect(), k=VWd/(r.width||386), dx=(e.clientX-drag.x)*k, dy=(e.clientY-drag.y)*k; if(Math.abs(dx)+Math.abs(dy)>6) moved=true; vx=drag.vx-dx; vy=drag.vy-dy; fit(); });
+  const up=()=>{ drag=null; setTimeout(()=>{ moved=false; },0); }; svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
+  svg.addEventListener("wheel",e=>{ e.preventDefault(); const r=W.getBoundingClientRect(), h0=VWd*((r.height||760)/(r.width||386)), cx=vx+VWd/2, cy=vy+h0/2; VWd=Math.max(360,Math.min(1500,VWd*(e.deltaY>0?1.15:.87))); center(cx,cy); },{passive:false});
+  svg.addEventListener("click",()=>{ if(!moved) hide(); });
+  function close(){ W.classList.remove("on"); hide(); }
+  W.querySelector("#wBack").onclick=close; W.querySelector("#wHome").onclick=()=>{ VWd=560; center(ME.x,ME.y-60); };
+  openWorld=function(){ W.classList.add("on"); VWd=560; center(ME.x,ME.y-60); W.querySelector("#wHint").style.display=""; };
+  window.__world={open:()=>openWorld(),close:close,items:items,show:show};
 })();
 
 let M3D=false;
