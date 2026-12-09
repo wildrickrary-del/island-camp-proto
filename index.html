@@ -228,7 +228,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:09</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:13</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -251,7 +251,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
     </div>
   </div>
   <div id="colOver">
-    <div class="ttl">② 地图俯视 <span>云 = 没解锁,灰 = 下一片,绿 = 在打,围栏 = 已拼回,白框 = 镜头</span></div>
+    <div class="ttl">② 地图俯视 <span>数字 = 大本几级开 · 虚线框 = 还没拼回 · 白亮框 = 下一块 · 金框 = 正在打 · ✓ = 已拼回 · 底色:蓝水 褐土 黄电 橙火</span></div>
     <div id="overs">
       <div><svg id="over0" preserveAspectRatio="xMidYMid meet"></svg>天空岛被巨龙打碎了:天空之心(大本)在正中,拼回的碎片连成一整块,一圈圈往外拼;最下面是你摔落的小碎片,最上面是龙巢</div>
     </div>
@@ -486,11 +486,28 @@ function safeBox(b){ // 任务目标不能被上面的目标牌、下面的任�
 function seeTask(){ if(dragged||QUIET) return; setVB(safeBox(focusBox(S.hq))); }
 function camera(instant){ dragged=false; setVB(safeBox(focusBox(S.hq)),instant); }
 
+/* 俯视图当拼图板看(地图专项 2026-12-09,7 条):每块正中大号级数;拼回的按属性上底色、只留一个对勾;没拼回的位置画虚线空框,下一块标亮;
+   正在打的那块金框,一条虚线指到它要拼上的位置;画面自动框住整块拼图板和正在打的岛;不再画斜的镜头框 */
+function ovPost(o){ const cur=nextTask().n, curLv=cur&&cur.lv>=1?cur.lv:-1, g=el("g",{"pointer-events":"none"}); let X0=CAMP.x0,Y0=CAMP.y0,X1=CAMP.x0+CAMP.w,Y1=CAMP.y0+CAMP.h+CH*.72;
+  const ext=(x,y,w,h)=>{ X0=Math.min(X0,x); Y0=Math.min(Y0,y); X1=Math.max(X1,x+w); Y1=Math.max(Y1,y+h); }, T=(x,y,fs,fill,t,sw)=>el("text",{x:x,y:y,"text-anchor":"middle","font-size":fs,"font-weight":900,fill:fill,stroke:"#1c2530","stroke-width":sw||fs*.14,"paint-order":"stroke","stroke-linejoin":"round"},g,t);
+  areas.forEach(a=>{ if(a.lv<1) return; const [i,j]=SLOT[a.lv], nest=a.lv===MAXLV, sx=nest?a.x0:CAMPX+i*G+Math.sign(i)*EX-a.w/2, sy=nest?a.y0:CAMPY+j*CH+Math.sign(j)*EY-a.h/2, mine=a.st==="mine", ei=elemIdx(a.lv), col=ei>=0?ELC[ei]:"#b98ad6",
+      fs=Math.min(a.w,a.h)*.4, nx=a.lv===S.hq+1&&!mine, isCur=a.lv===curLv&&!mine, cx=sx+a.w/2, cy=sy+a.h/2; ext(sx,sy,a.w,a.h);
+    if(mine){ el("rect",{x:sx+3,y:sy+3,width:a.w-6,height:a.h-6,rx:22,fill:col,"fill-opacity":.95,stroke:"#fff","stroke-width":7},g); if(a.lv>=9&&!nest) el("rect",{x:sx+3,y:sy+3,width:a.w-6,height:a.h-6,rx:22,fill:"#2a1f5c","fill-opacity":.22},g);
+      T(cx,cy+fs*.36,fs,"#fff",a.lv); T(sx+a.w-fs*.42,sy+fs*.62,fs*.5,"#3fd06c","✓"); }
+    else { el("rect",{x:sx+5,y:sy+5,width:a.w-10,height:a.h-10,rx:22,fill:isCur?"rgba(255,210,74,.2)":(nx?"rgba(255,255,255,.26)":"rgba(255,255,255,.07)"),stroke:isCur?"#ffd24a":(nx?"#fff":"rgba(255,255,255,.6)"),"stroke-width":isCur||nx?10:5,"stroke-dasharray":"26 16"},g);
+      if(!nest) el("circle",{cx:sx+a.w-30,cy:sy+a.h-30,r:17,fill:col,stroke:"#fff","stroke-width":3,opacity:isCur||nx?1:.7},g);
+      T(cx,cy+fs*.36,fs,isCur?"#ffe9a8":(nx?"#fff":"rgba(255,255,255,.6)"),nest?"🐲":a.lv); }
+    if(isCur||nx||nest||(mine&&a.lv===S.hq)) T(cx,sy+a.h-22,Math.min(34,a.w*.15),"#fff",(isCur?"正在打 · ":(nx?"下一块 · ":""))+a.cf.name,6);
+    if(isCur&&!nest){ ext(a.x0,a.y0,a.w,a.h); const r=el("rect",{x:a.x0-6,y:a.y0-6,width:a.w+12,height:a.h+12,rx:26,fill:"none",stroke:"#ffd24a","stroke-width":12},g); el("animate",{attributeName:"opacity",values:"1;.35;1",dur:"1.2s",repeatCount:"indefinite"},r);
+      if(Math.hypot(a.cx-cx,a.cy-cy)>40){ el("line",{x1:a.cx,y1:a.cy,x2:cx,y2:cy,stroke:"#ffd24a","stroke-width":8,"stroke-dasharray":"18 14","stroke-linecap":"round"},g); el("circle",{cx:cx,cy:cy-fs*.9,r:13,fill:"#ffd24a",stroke:"#fff","stroke-width":3},g); } } });
+  { const up=curLv<0&&S.hq>=1, r=el("rect",{x:CAMP.x0-4,y:CAMP.y0-4,width:CAMP.w+8,height:CAMP.h+8,rx:26,fill:"none",stroke:up?"#ffd24a":"#fff","stroke-width":up?12:6},g); if(up) el("animate",{attributeName:"opacity",values:"1;.35;1",dur:"1.2s",repeatCount:"indefinite"},r);
+    T(CAMPX,CAMP.y0+CAMP.h-26,36,"#fff",S.hq>=1?"天空之心 · 大本 "+S.hq+" 级":"天空之心",7); }
+  if(S.hq===0){ const a=areas[0]; ext(GROUND.x0,GROUND.y0,GROUND.w,GROUND.h); }
+  const m=46; o.setAttribute("viewBox",[X0-m,Y0-m,X1-X0+2*m,Y1-Y0+2*m].join(" ")); }
 function draw(){
   weather();
   if(M3D){ place(); G3.mark(); } else { svg=gsvg; BB=true; scene(); }
-  OV.forEach((o,i)=>{ svg=o; BB=false; scene();
-    el("rect",{class:"cam",x:0,y:0,width:VW,height:10,fill:"rgba(255,255,255,.10)",stroke:"#fff","stroke-width":6,"stroke-dasharray":"16 9",rx:18,"pointer-events":"none"}); });
+  OV.forEach((o,i)=>{ svg=o; BB=false; scene(); ovPost(o); });
   svg=gsvg; applyVB();
 }
 /* ---------- 美术:等轴测立体件(全部自己画的矢量图,不用表情符号) ---------- */
