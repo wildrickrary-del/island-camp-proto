@@ -141,10 +141,10 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 #wx.fire{opacity:1;background:linear-gradient(rgba(190,40,10,.62),rgba(255,120,30,.22) 55%,rgba(60,10,0,.30))}
 #wx.water{opacity:1;background:linear-gradient(rgba(12,30,62,.82),rgba(36,74,118,.46) 50%,rgba(24,96,160,.5))}
 #wx.elec{opacity:1;background:linear-gradient(rgba(38,34,20,.74),rgba(120,100,30,.34) 55%,rgba(30,26,10,.44))}
-#wx.all{opacity:1;background:linear-gradient(rgba(8,4,12,.6),rgba(60,14,24,.4) 55%,rgba(8,4,12,.5))}
+#wx.all{opacity:1;background:linear-gradient(rgba(20,6,14,.5),rgba(70,16,26,.16) 45%,rgba(20,6,14,.2))}
 #wx i,#wx u{position:absolute;inset:-60% -30%;display:none}
-#wx.fire i,#wx.all i{display:block;background-image:radial-gradient(circle,rgba(255,170,60,.95) 0 2px,rgba(255,120,30,0) 4px);background-size:74px 96px;animation:wxfall 1.5s linear infinite;transform:rotate(14deg)}
-#wx.water i,#wx.all u{display:block;background-image:repeating-linear-gradient(100deg,rgba(190,225,255,0) 0 15px,rgba(190,225,255,.5) 15px 16px);animation:wxrain .42s linear infinite}
+#wx.fire i,#wx.all i{display:block;background-image:radial-gradient(circle,rgba(255,170,60,.95) 0 2px,rgba(255,120,30,0) 4px);background-size:120px 150px;animation:wxfall 1.5s linear infinite;transform:rotate(14deg)}
+#wx.water i{display:block}
 /* 大雨:两层一截一截的斜雨丝,近的粗而快、远的细而密,不再是一排静止的细线 */
 #wx.water i{background-image:repeating-linear-gradient(100deg,rgba(225,240,255,0) 0 22px,rgba(225,240,255,.85) 22px 25px);-webkit-mask-image:repeating-linear-gradient(10deg,#000 0 34px,transparent 34px 70px);mask-image:repeating-linear-gradient(10deg,#000 0 34px,transparent 34px 70px);animation:wxrain .22s linear infinite}
 #wx.water u{display:block;background-image:repeating-linear-gradient(100deg,rgba(200,228,255,0) 0 8px,rgba(200,228,255,.55) 8px 9px);-webkit-mask-image:repeating-linear-gradient(10deg,#000 0 16px,transparent 16px 40px);mask-image:repeating-linear-gradient(10deg,#000 0 16px,transparent 16px 40px);animation:wxrain .34s linear infinite}
@@ -228,7 +228,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 16:42</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 16:47</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -1121,14 +1121,19 @@ const G3=(function(){
     mesh(GEO.sph,SK,3.7,3.6,3.6,0,17.2,0,g); mesh(GEO.sph,HA,4,3,4,0,18.9,-.5,g); mesh(GEO.cone,HA,1.7,3.4,1.7,.6,21.6,.4,g,false); mesh(GEO.box,HA,7.6,2.2,2,0,17.6,-3,g,false);
     [-1,1].forEach(d=>mesh(GEO.sph,"#2b2f3a",.55,.75,.4,d*1.4,17.4,3.4,g,false));
     return g; }
-  function mDrake(p,x,y,z,s){ const g=grp(p,x,y,z,s), B="#4fc3b0", B2="#3aa594", CR="#fff1cf", OR="#ffb24a";     // 伙伴帕萌:自己设计的小飞龙(青绿身子、奶白肚皮、橙色小翅膀)
+  function mDrake(p,x,y,z,s){ /* 骑的龙跟着伙伴进化变样:每打退一只龙进化一次,共 4 次——个头变大、翅膀变宽、角和背刺变长,第 2 次起胸口挂金环,第 3 次起身上带天空之心的光,第 4 次戴金冠;身子从青绿一路变到金色 */
+    const EV=Math.max(0,Math.min(4,typeof raidsWon==="function"?raidsWon():0)), g=grp(p,x,y,z,s*(1+EV*.16)), B=["#4fc3b0","#46b7c8","#4a9fe0","#6f8df0","#f0c64a"][EV], B2=["#3aa594","#3596a6","#3b82bd","#5871cc","#c99a2a"][EV], CR="#fff1cf", OR=["#ffb24a","#ffb24a","#ff9a3c","#ffd84a","#fff3a8"][EV];
+    if(EV>=1){ [0,1,2,3].slice(0,1+EV).forEach(i=>{ const f=mesh(GEO.cone,OR,1.3+EV*.2,3+EV*.9,1.3+EV*.2,0,10.4-i*.6,-.4-i*2.4,g,false); f.rotation.x=-.5; }); [-1,1].forEach(d=>{ const h=mesh(GEO.cone,CR,1,3+EV*1.3,1,d*2.4,15.4+EV*.5,2.6,g,false); h.rotation.z=-d*.45; h.rotation.x=-.5; }); }
+    if(EV>=2){ const r=mesh(GEO.tor,"#ffd84a",4.6,4.6,4.6,0,8.6,3.4,g,false); r.rotation.x=1.1; mesh(GEO.gem,HEARTC,1.2,1.7,1.2,0,6.6,6.6,g,false); mesh(GEO.sph,B,1,1,1,0,6.6,-13.4,g); { const t=mesh(GEO.cone,OR,2.2,4,2.2,0,8,-15,g,false); t.rotation.x=-.9; } }
+    if(EV>=3){ const a=new T.Sprite(heartHaloM); a.scale.set(34,34,1); a.position.set(0,7,0); g.add(a); }
+    if(EV>=4){ [-1,0,1].forEach(i=>{ const c=mesh(GEO.cone,"#ffd84a",.8,i?2.4:3.4,.8,i*1.5,15.2,5,g,false); }); }     // 伙伴帕萌:自己设计的小飞龙(青绿身子、奶白肚皮、橙色小翅膀)
     mesh(GEO.sph,B,5,4.6,6.4,0,5.2,0,g); mesh(GEO.sph,CR,4,3.6,5.2,0,4.4,.9,g,false);
     [[0,4.2,-6,2.5],[0,4.8,-9,1.8],[0,5.8,-11.4,1.2]].forEach(q=>mesh(GEO.sph,B,q[3],q[3],q[3],q[0],q[1],q[2],g)); { const t=mesh(GEO.cone,OR,1.5,2.6,1.5,0,7,-12.6,g,false); t.rotation.x=-.9; }
     [-1,1].forEach(d=>{ mesh(GEO.sph,B2,1.7,1.3,2.2,d*2.8,1.1,2.2,g,false); mesh(GEO.sph,B2,1.6,1.2,2,d*3,1,-2.6,g,false); });
     [0,1,2].forEach(i=>{ const f=mesh(GEO.cone,OR,1.1,2,1.1,0,9.6-i*.5,-1-i*2.6,g,false); f.rotation.x=-.5; });
     mesh(GEO.sph,B,4.3,4,4.2,0,10.6,4.6,g); mesh(GEO.sph,CR,2.7,2,2.6,0,9.4,8,g,false);
     [-1,1].forEach(d=>{ const h=mesh(GEO.cone,CR,.9,2.8,.9,d*2,14.4,3.4,g,false); h.rotation.z=-d*.3; h.rotation.x=-.3; mesh(GEO.sph,"#20242e",.8,1,.5,d*2,11.4,8.1,g,false); mesh(GEO.sph,"#ffffff",.3,.35,.2,d*2.2,11.8,8.6,g,false); mesh(GEO.sph,"#ff9d8a",.8,.5,.3,d*3.1,9.8,7.4,g,false); });
-    g.userData.wings=[-1,1].map(d=>{ const w=grp(g,d*3.4,8.4,-1.2); mesh(GEO.box,OR,7.5,.5,4.6,d*4,0,0,w); mesh(GEO.box,"#ffcf7a",4,.5,3.2,d*8.6,0,-1.2,w,false).rotation.y=d*.5; w.rotation.z=d*.5; w.userData.d=d; return w; });
+    g.userData.wings=[-1,1].map(d=>{ const w=grp(g,d*3.4,8.4,-1.2); w.scale.set(1+EV*.3,1,1+EV*.22); mesh(GEO.box,OR,7.5,.5,4.6,d*4,0,0,w); mesh(GEO.box,"#ffcf7a",4,.5,3.2,d*8.6,0,-1.2,w,false).rotation.y=d*.5; w.rotation.z=d*.5; w.userData.d=d; return w; });
     return g; }
   function mRock(p,x,y,z,s,c){ const o=mesh(GEO.rock,c||"#a7a294",s,s*.8,s*.9,x,y,z,p); o.rotation.set(fx(x)*3,fx(z)*3,fx(x+z)*3); return o; }
   function mPillar(p,x,y,z,s){ const g=grp(p,x,y,z,s); for(let i=0;i<5;i++) mesh(GEO.ball,i%2?"#7fa95e":"#96bd72",2.1,1.7,2.1,Math.cos(i*1.3)*4.4,3+i*4,Math.sin(i*1.3)*4.4,g,false); box(g,0,0,10,10,4,"#cfc6b0"); box(g,0,0,7,7,20,"#e6dfcc",4); const t=box(g,0,0,7,7,5,"#cfc6b0",24); t.rotation.z=.35; box(g,12,6,12,6,5,"#d9d1bb"); mesh(GEO.box,"#b3a88c",4,1.2,4,0,24.6,0,g,false); }
@@ -1545,14 +1550,14 @@ const G3=(function(){
     if(!docking()){ const g0=GD(); lab(`<span class="nm">${S.hq>=1?"出生岛(已并上营地)":"坠落的小碎片"}</span>`,g0.x0+12,(S.hq>=1?2:GY)+8,g0.y0+g0.h-12,true); }
     areas.forEach(a=>{ if(a.lv===0){ a.open=true; a.next=false; return; } a.open=S.hq>=a.lv; a.next=a.st==="next";
       if(a.st==="far"&&a.lv!==MAXLV) return;
-      if(!(S.hq>=9&&a.st==="mine"&&a.lv<S.hq-1&&a.lv!==MAXLV))   /* 岛多了名字挤成一片(2026-12-09 补看 12 级全图):9 级起,早就拼回的岛不再挂名字,只留最近拼回的、正在打的、下一座 */
+      if(!(raidPending()&&bossDone(S.hq))&&!(S.hq>=9&&a.st==="mine"&&a.lv<S.hq-1&&a.lv!==MAXLV))   /* 龙来袭时岛名全收起来,画面只留龙和营地 */   /* 岛多了名字挤成一片(2026-12-09 补看 12 级全图):9 级起,早就拼回的岛不再挂名字,只留最近拼回的、正在打的、下一座 */
       lab(`<span class="nm${a.open?"":" dk"}">${lvName(a.lv)} ${(a.cf.element?`【${a.cf.element}】`:"")+a.cf.name}</span>`,a.x0+10,8,a.y0+20,true);
       if(a.st==="next"){ for(let i=0;i<6;i++) cloud(dyn,a.x0+a.w*(i%2?.86:.14),22,a.y0+a.h*(.14+.36*Math.floor(i/2)),190,90,i%2);
         lab(`<span class="pl">${S.hq===0?"🔒 建起营地后开放":`🔒 大本 ${a.lv} 级开放`}</span>`,a.cx,70,a.cy-20); } });
     // 地块:没打的盖着雾;能打的是亮草地;打下来变成自己的地,上面起建筑
     const task=nextTask();
     const RN=raidPending()&&bossDone(S.hq), RI=RAIDS.indexOf(S.hq), dmg={};
-    pullT=RN?[1.25,1.6,2.1,3][RI]:(S.hq===0?(born()?bornCam().pull:1.2):1); if(STILL) pullC=pullT; else if(BUMP&&!(typeof quiet!=="undefined"&&quiet())) pullC=pullT+BUMP; BUMP=0;       // 碎片拼回:只轻轻拉远再推回
+    pullT=RN?[1.25,1.4,1.55,1.75][RI]:(S.hq===0?(born()?bornCam().pull:1.2):1); if(STILL) pullC=pullT; else if(BUMP&&!(typeof quiet!=="undefined"&&quiet())) pullC=pullT+BUMP; BUMP=0;       // 碎片拼回:只轻轻拉远再推回
     { const k=RN?SKY[RI]:null; sun.color.set(k?k[0]:"#fff0cc"); sun.intensity=k?k[1]:2.2; scene.fog.color.set(k?k[2]:"#cfe6f7"); }
     if(RN){ const L=[]; areas.forEach(a=>a.nodes.forEach(n=>{ if(n.type!=="pal"&&S.done[n.id]&&n.id!=="L0m5") L.push(n); }));
       L.sort((p,q)=>Math.hypot(p.x-CX,p.y-CY)-Math.hypot(q.x-CX,q.y-CY));
