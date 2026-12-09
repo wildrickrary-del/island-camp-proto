@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 06:47</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 07:34</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -1015,7 +1015,7 @@ function trainDlg(){ const cd=Math.max(0,Math.ceil(((S.trainT||0)+20000-Date.now
   dialog(`<h3>🐲 龙巢 · 帕萌练兵场</h3><p>龙巢离营地很远,拉不过来。带帕萌飞过去和守巢的小龙对练。</p>
     <div class="opt first"><span>练一场:战力 +10 · 已练 ${S.trainN||0} 场(设想)</span><button onclick="trainGo()" ${cd?"disabled":""}>${cd?cd+" 秒后再练":"去练兵"}</button></div>
     <div class="row"><button class="g" onclick="closeDlg()">回营地</button></div>`); }
-function trainGo(){ S.trainT=Date.now(); S.trainN=(S.trainN||0)+1; S.wpow=(S.wpow||0)+10; closeDlg(); dragged=true; seeNode(areas[MAXLV].nodes[0]); draw(); pop("练兵 · 战力 +10"); }
+function trainGo(){ S.trainT=Date.now(); S.trainN=(S.trainN||0)+1; S.wpow=(S.wpow||0)+10; closeDlg(); dragged=true; seeNode(areas[MAXLV].nodes[0]); draw(); pop("⚔ 对练中"); setTimeout(shakeScr,500); setTimeout(()=>pop("练兵 · 战力 +10"),1300); }   /* 没有专门的对练模型,先用镜头、震屏和两段飘字顶着 */
 window.trainGo=trainGo;
 function goHQ(){ if(nextTask().kind==="hq") upgradeHQ(); }
 function goPal(){const a=areas[S.hq];const p=a.nodes.find(x=>x.type==="pal"&&avail(x)); if(p) clickNode(p);}
@@ -2495,7 +2495,9 @@ var pieceCard=function(){ return false; };
   const C=()=>S.camp||(S.camp={res:[0,0,0,0],store:{},lvl:{},seen:{},t:performance.now()});
   const el=lv=>elemIdx(lv), isles=()=>areas.filter(a=>a.lv>=1&&a.lv<MAXLV), mine=()=>isles().filter(a=>bossDone(a.lv));
   const ofEl=e=>isles().filter(a=>el(a.lv)===e), gotEl=e=>ofEl(e).filter(a=>bossDone(a.lv)).length, setDone=e=>gotEl(e)===ofEl(e).length;
-  const workers=lv=>1+cnt(lv,"pal");                                     /* 清醒过来的头目也留在岛上干活 */
+  /* 帕萌分工:每 2 级大本多 1 只机动帕萌,派到哪座岛哪座岛产得快,随时能调 */
+  const asg=lv=>(C().asg||{})[lv]||0, poolAll=()=>Math.floor(S.hq/2), poolUsed=()=>Object.values(C().asg||{}).reduce((a,b)=>a+b,0);
+  const workers=lv=>1+cnt(lv,"pal")+asg(lv);                                     /* 清醒过来的头目也留在岛上干活 */
   const ilv=lv=>C().lvl[lv]||1;
   const rate=lv=>Math.round(PER*workers(lv)*(1+.25*(ilv(lv)-1))*(setDone(el(lv))?1+SETB:1));   /* 每小时 */
   const cap=lv=>rate(lv)*2;                                              /* 岛上最多攒 2 小时的量 */
@@ -2575,14 +2577,16 @@ var pieceCard=function(){ return false; };
       return dialog(`<h3>🐾 战队 · ${n}/4</h3><div class="alb"><p style="margin:2px 0 6px;font-size:12px">救下的帕萌先跟着你出战,每只出战战力 +20。建起营地以后,它们住到拼回的岛上干活、产资源;龙来的时候全员回来守营。</p>${ic.map((t,i)=>`<div class="r${i<n?" done":""}">${i<n?"✅ ":"🔒 "}${t}${i<n?" · 出战中":" · 还没救到"}</div>`).join("")}<p style="color:#6b7686;font-size:11px;margin:6px 0 0">名字和数字是设想。</p></div><div class="row"><button onclick="closeDlg()">关上</button></div>`); }
     const c=C(), ms=mine();
     const tot=[0,0,0,0]; ms.forEach(a=>{ tot[el(a.lv)]+=rate(a.lv); });
-    const rows=ms.map(a=>{ const e=el(a.lv), k=upCost(a.lv), ok=c.res[e]>=k; return `<tr><td><i class="e" style="background:${EC[e]};font-style:normal;border-radius:8px;padding:0 5px">${EN[e]}</i> ${a.cf.name.replace("碎片","")} <small style="color:#6b7686">${ilv(a.lv)}级</small></td><td>🐾${workers(a.lv)} ${RI[e]}+${rate(a.lv)}</td><td style="text-align:right"><button ${ok?"":"disabled"} onclick="__camp.up(${a.lv})">升级 ${fmt(k)}</button></td></tr>`; }).join("");
+    const rows=ms.map(a=>{ const e=el(a.lv), k=upCost(a.lv), ok=c.res[e]>=k; return `<tr><td><i class="e" style="background:${EC[e]};font-style:normal;border-radius:8px;padding:0 5px">${EN[e]}</i> ${a.cf.name.replace("碎片","")} <small style="color:#6b7686">${ilv(a.lv)}级</small></td><td><button class="g" style="padding:0 7px" ${asg(a.lv)>0?"":"disabled"} onclick="__camp.asg(${a.lv},-1)">−</button> 🐾${workers(a.lv)} <button class="g" style="padding:0 7px" ${poolUsed()<poolAll()?"":"disabled"} onclick="__camp.asg(${a.lv},1)">＋</button> ${RI[e]}+${rate(a.lv)}</td><td style="text-align:right"><button ${ok?"":"disabled"} style="padding:0 8px" onclick="__camp.up(${a.lv})">↑${fmt(k)}</button></td></tr>`; }).join("");
     dialog(`<h3>🐾 帕萌上工 · ${palsAll()} 只</h3><div class="alb"><p style="margin:2px 0 4px;font-size:12px">你只管打邪恶帕萌、救帕萌;救下的帕萌留在拼回的岛上干活,资源自己攒,回营地点气泡收。岛上帕萌越多、岛的等级越高,产得越快。</p>
       <div class="sum"><span>⚔ 出战:伙伴帕萌 <b>${typeof formNow==="function"?formNow():""}</b></span><span>🔨 救回 <b>${palsAll()}</b> 只,住在 ${ms.length} 座岛上</span></div>
+      <div class="sum"><span>🧺 机动帕萌 <b>${poolAll()-poolUsed()}</b>/${poolAll()} 只没派:点岛名后面的 ＋ 派过去,那座岛产得更快</span></div>
       <div class="sum">${RI.map((ic,i)=>`<span>${ic} ${RN[i]} <b>${fmt(c.res[i])}</b> · +${tot[i]}/时${setDone(i)?" 🎉":""}</span>`).join("")}</div>
-      ${ms.length?`<table><tr><th>岛</th><th>帕萌 · 每小时</th><th style="text-align:right">花本岛资源</th></tr>${rows}</table>`:`<p style="color:#6b7686;font-size:12px">还没有拼回的岛。拼回第一块碎片,岛上的帕萌就开始干活。</p>`}
+      ${ms.length?`<table><tr><th>岛</th><th>帕萌 · 每小时</th><th style="text-align:right">升级</th></tr>${rows}</table>`:`<p style="color:#6b7686;font-size:12px">还没有拼回的岛。拼回第一块碎片,岛上的帕萌就开始干活。</p>`}
       <p style="color:#6b7686;font-size:11px;margin:6px 0 0">产量、升级花费全是设想,不是游戏里的数。</p></div><div class="row"><button class="g" onclick="__camp.album()">碎片图鉴</button><button onclick="closeDlg()">关上</button></div>`); }
   $i("nPal").onclick=palPanel;
   window.__camp={ state:C, album:album, panel:palPanel, rate:rate, ready:ready, collect:collect,
+    asg(lv,d){ const c=C(); c.asg=c.asg||{}; if(d>0&&poolUsed()>=poolAll()) return; if(d<0&&!(c.asg[lv]>0)) return; c.asg[lv]=(c.asg[lv]||0)+d; palPanel(); },
     up(lv){ const c=C(), e=el(lv), k=upCost(lv); if(c.res[e]<k) return; c.res[e]-=k; c.lvl[lv]=ilv(lv)+1; if(typeof pop==="function") pop(areas[lv].cf.name+" "+ilv(lv)+" 级"); palPanel(); } };
 })();
 
