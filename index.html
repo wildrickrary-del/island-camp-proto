@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 03:47</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 04:07</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -292,8 +292,8 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
       <div id="hqMark" title="点一下回大本"></div>
       <div id="drgCd"></div>
       <div id="chg" onclick="upgradeHQ()"><i></i><span></span></div>
-      <div id="task"><div><div class="l">任务(一次一条)</div><div class="x" id="taskText"></div></div><button id="taskGo">去做</button></div>
-      <div id="nav"><button id="nPal">帕萌</button><span>世界频道 · 系统:欢迎来到天空岛<br>伙伴帕萌:再拼回一块碎片吧</span><button id="nWorld">大世界</button></div>
+      <div id="task"><div><div class="x" id="taskText"></div></div><button id="taskGo">去做</button></div>
+      <div id="nav"><button id="nPal">帕萌</button><span></span><button id="nWorld">大世界</button></div>
       <div id="pop"></div>
       <div id="raidFx"></div>
       <div id="toast"></div><div id="cap"></div>
@@ -494,12 +494,12 @@ function say(t,ms){ if(quiet()) return; if(M3D&&G3.say&&!/[?&]still=1/.test(loca
 function ISLN(a,ty){ const ns=a.nodes.filter(n=>ty==="pal"?n.type==="pal":(n.type!=="pal"&&n.type!=="boss")); return [ns.filter(n=>S.done[n.id]).length,ns.length]; }
 function nextTask(){
   const a=areas[S.hq];
-  const pal=a.nodes.find(n=>n.type==="pal"&&avail(n)); if(pal) return {kind:"pal",n:pal,text:S.hq===0?(T0P[pal.id]||"救下被困的帕萌"):`救下${a.cf.name}上被困的帕萌(${ISLN(a,"pal")[0]+1}/${ISLN(a,"pal")[1]}),带回营地`};
+  const pal=a.nodes.find(n=>n.type==="pal"&&avail(n)); if(pal) return {kind:"pal",n:pal,text:S.hq===0?(T0P[pal.id]||"救下被困的帕萌"):`救帕萌 ${ISLN(a,"pal")[0]+1}/${ISLN(a,"pal")[1]}`};
   const mon=(S.hq===3&&S.r3==="cut"&&a.nodes.find(n=>n.type==="boss"&&avail(n)))||a.nodes.find(n=>n.type!=="pal"&&avail(n));
-  if(mon) return {kind:"mon",n:mon,text:S.hq===0&&T0M[mon.id]?T0M[mon.id]:mon.type==="boss"?(S.hq===MAXLV?"打败龙巢里的巨龙":`打下${a.cf.name}的头目,把这座岛拉回营地盖房子`):(ISLN(a,"mon")[0]===0&&S.hq>=1?`骑小飞龙去${a.cf.name},清掉邪恶帕萌(1/${ISLN(a,"mon")[1]})`:`清掉${a.cf.name}上的邪恶帕萌(${ISLN(a,"mon")[0]+1}/${ISLN(a,"mon")[1]}),开 ${mon.tiles} 格地`)};
+  if(mon) return {kind:"mon",n:mon,text:S.hq===0&&T0M[mon.id]?T0M[mon.id]:mon.type==="boss"?(S.hq===MAXLV?"打败龙巢里的巨龙":`打下头目,把${a.cf.name.replace(/碎片$/,"")}拉回营地`):(ISLN(a,"mon")[0]===0&&S.hq>=1?`飞去${a.cf.name.replace(/碎片$/,"")},清邪恶帕萌 1/${ISLN(a,"mon")[1]}`:`清邪恶帕萌 ${ISLN(a,"mon")[0]+1}/${ISLN(a,"mon")[1]}`)};
   if(raidPending()) return {kind:"raid",text:`${drgAt(S.hq).name}来袭(${drgAt(S.hq).el}属性):回营地迎战`};
-  if(S.hq===0) return {kind:"hq",text:"在天空之心旁建起自己和帕萌的营地"};
-  if(S.hq<MAXLV) return {kind:"hq",text:`能量够了:升大本到 ${S.hq+1} 级,天空之心能照到更远的${areas[S.hq+1].cf.name}`};
+  if(S.hq===0) return {kind:"hq",text:"在天空之心旁建营地"};
+  if(S.hq<MAXLV) return {kind:"hq",text:`升大本到 ${S.hq+1} 级`};
   return {kind:"end",text:"巨龙醒了,天空岛拼全了。之后是赛季岛(设想)"};
 }
 function bossesDone(f,t){let c=0;for(let lv=f;lv<=t;lv++) if(bossDone(lv)) c++;return c;}
@@ -945,7 +945,7 @@ function clickNode(n,won){ if(STAYHQ){ STAYHQ=false; }
   }
   if(!avail(n)) return toast(n.type==="pal"?(n.lv===0?"先打掉守着它的怪,才能把它救下来":"先打掉旁边的怪,栖息点才露出来"):"要先打掉前一只怪");
   if(n.type==="pal"){
-    S.done[n.id]=1; toast(`${n.lv===0?(cnt(0,"pal")===1?"救下第一只帕萌——一只小飞龙,它成了你的伙伴帕萌":(cnt(0,"pal")===4?"救回了被龙抓走的帕萌":"救下一只帕萌并捕捉")):"救下一只帕萌,它住进营地干活"},战力 +20(现在 ${power()})`); draw(); seeTask();
+    S.done[n.id]=1; draw(); seeTask();
     pop("战力 +20");
     if(n.lv===0&&cnt(0,"pal")===1) say("你醒了?我会飞,等会儿带你上去。可我的同伴还被困在前面,先救它们!",5200);
     if(n.lv===0&&cnt(0,"pal")===3) say("上来,我驮你追上去!",3600);
@@ -976,7 +976,7 @@ function clickNode(n,won){ if(STAYHQ){ STAYHQ=false; }
     if(n.lv===MAXLV){ toast(`巨龙醒了!它变回金色的守护龙,天空之心全亮 · 天空岛碎片 ${got}/${tot},拼全了 · 可是云下的黑暗还在……`); if(!quiet()) setTimeout(()=>memPlay(4,endCard),1800); }
     else if(n.lv===0) toast(`打赢趴在天空之心上的头目,它清醒过来加入了你!可以在天空之心旁建营地了`);
     else { const ex=`${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"能量够了,大本可以升级"}`; if(!(typeof pieceCard==="function"&&pieceCard(n.lv,"头目清醒过来加入战队 · "+ex))) toast(`打赢头目,${a.cf.name}拼回营地 · 碎片 ${got}/${tot} · ${ex}`); }
-  } else toast(`打赢!守卫已净化,战力 +10${S.hq===0?" · 下一步:解救帕萌,它才入队":""}`);
+  } else { if(S.hq===0) toast("下一步:解救帕萌,它才入队"); }
   draw(); seeTask();
 }
 let FN=null, FT=null, FLASH=null, PRE=null;
@@ -1099,11 +1099,11 @@ setInterval(()=>{ if(!S||!S.waiting) return; if(S.charge<100) S.charge=Math.min(
 window.chargeFull=chargeFull; window.chargeDlg=chargeDlg;
 function finishUp(){
   S.waiting=false; S.charge=0; S.hq++; const c=areas[S.hq].cf;
-  const tmsg=(`${S.hq===1?"营地建成,大本 1 级":"大本 "+S.hq+" 级"},战力 +100 · 下一座:${c.name}(${c.monsters} 只怪、${c.pals} 只帕萌)`); const late=S.hq===1&&!quiet()&&M3D&&G3.found&&!/[?&]still=1/.test(location.search); if(!late) toast(tmsg);   /* 建营地的画面播完再出提示 */
+  const tmsg=(`${S.hq===1?"营地建成,大本 1 级":"大本 "+S.hq+" 级"},战力 +100 · 下一座:${c.name}(${c.monsters} 只怪、${c.pals} 只帕萌)`); const late=S.hq===1&&!quiet()&&M3D&&G3.found&&!/[?&]still=1/.test(location.search); if(!late&&S.hq>1&&!quiet()) capShow("<b>大本 "+S.hq+" 级</b> 下一座:"+c.name), setTimeout(()=>capShow(""),2600);   /* 建营地的画面播完再出提示 */
   draw(); camera(); pop("战力 +100");
   if(M3D&&!quiet()&&!/[?&]still=1/.test(location.search)) lockUI(late?16000:1800);
-  if(S.hq===1&&!quiet()){ DOCKWAIT=!/[?&]still=1/.test(location.search); } if(S.hq===1&&!quiet()){ const dl=()=>dialog(`<h3>💠 营地建成 · 大本 1 级</h3><p>天空之心亮了,你掉下去的那块小岛被它拉了上来。</p><p>别的浮岛还被邪恶帕萌占着:<b>骑小飞龙飞过去、清掉它们</b>,天空之心就把那座岛拉过来并进营地。</p><p>伙伴帕萌:"把碎片一块块拼回来,打上云顶龙巢,救回被抢走的同伴。"</p>
-    <div class="opt first"><span>下一步:骑小飞龙飞去${c.name},清掉邪恶帕萌,把它拉回来</span><button onclick="closeDlg()">出发</button></div>`); if(M3D&&G3.found&&DOCKWAIT) G3.found(()=>{ unlockUI(); toast(tmsg); dl(); }); else { foundFlat(); dl(); } }
+  if(S.hq===1&&!quiet()){ DOCKWAIT=!/[?&]still=1/.test(location.search); } if(S.hq===1&&!quiet()){ const dl=()=>dialog(`<h3>💠 营地建成 · 大本 1 级</h3><p>别的浮岛还被邪恶帕萌占着:飞过去清掉它们,天空之心就把岛拉回营地。</p>
+    <div class="opt first"><span>下一步:骑小飞龙飞去${c.name},清掉邪恶帕萌,把它拉回来</span><button onclick="closeDlg()">出发</button></div>`); if(M3D&&G3.found&&DOCKWAIT) G3.found(()=>{ unlockUI(); dl(); }); else { foundFlat(); dl(); } }
   if(raidPending()) S.cdEnd=Date.now()+CD_MS;
   if(S.hq===10&&!quiet()) dialog(`<h3>🌙 伙伴帕萌做了个梦</h3><p>夜里伙伴帕萌一直在发抖。新拼回的这块碎片上,壁画里第一次出现了一条龙的影子——金色的,守在天空之心旁边。</p><p>伙伴帕萌:"壁画上的龙……我好像见过它。"</p>
     <div class="opt first"><span>继续拼回碎片</span><button onclick="closeDlg()">知道了</button></div>`);
@@ -2446,7 +2446,7 @@ var pieceCard=function(){ return false; };
   $i("hRes").onclick=()=>palPanel();
   /* 开场三句话:你是谁、出了什么事、现在干什么;不挡点击,做完第一件事或 9 秒后收起 */
   { const st=document.createElement("style"); st.textContent="#story{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:84%;pointer-events:none;background:rgba(14,22,34,.78);border:1px solid rgba(255,217,120,.7);border-radius:14px;padding:10px 12px;color:#fff;font-size:13px;line-height:1.75;opacity:0;transition:opacity .5s;z-index:6}#story.on{opacity:1}#story b{color:#ffe08a}#story i{font-style:normal;display:inline-block;width:22px}"; document.head.appendChild(st);
-    const d=document.createElement("div"); d.id="story"; d.innerHTML="<div><i>🐉</i>巨龙打碎了天空岛,<b>你摔在一块小碎片上</b></div><div><i>🐾</i>岛上的帕萌被邪恶帕萌困住了</div><div><i>👉</i>点下面的<b>黄色按钮</b>:先击退守卫,再解救帕萌;这座岛上救 3 只</div>"; stage.appendChild(d); }
+    const d=document.createElement("div"); d.id="story"; d.innerHTML="<div><i>🐉</i>巨龙打碎了天空岛</div><div><i>🐾</i>帕萌被困住了</div><div><i>👉</i>点<b>黄色按钮</b>去救</div>"; stage.appendChild(d); }
   let storyT0=0; const storyTick=()=>{ const d=$i("story"); if(!d) return; const fresh0=S.hq===0&&!Object.keys(S.done).length&&!STILLQ&&!quiet(); if(!fresh0){ storyT0=0; d.classList.remove("on"); return; } if(!storyT0) storyT0=performance.now(); const e=performance.now()-storyT0; d.classList.toggle("on",e>3800&&e<13000);   /* 等主角摔下来、站起来以后再出说明 */ };
   setInterval(()=>{ if(typeof S==="undefined"||!S) return; tick(); storyTick(); if(typeof teamTick==="function") teamTick(); },250);
   (function loop(){ if(typeof S!=="undefined"&&S) place(); requestAnimationFrame(loop); })();
