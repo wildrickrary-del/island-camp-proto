@@ -223,7 +223,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 15:20</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 16:10</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -458,13 +458,17 @@ function setVB(t,instant){vbTarget=t; cancelAnimationFrame(vbAnim); if(instant){
   const dur=Math.max(350,Math.min(950,Math.hypot(t[0]+t[2]/2-from[0]-from[2]/2,t[1]-from[1])*1.1));
   (function step(now){const u=Math.min(1,(now-t0)/dur), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; vb=from.map((v,i)=>v+(t[i]-v)*e); applyVB(); if(u<1) vbAnim=requestAnimationFrame(step);})(t0);}
 const ZW=320; let ZOOM=1;   // 全程一个远近,镜头对着眼前要做的事,大本不必在画面里
+var STAYHQ=false, HQWAS=-1;   /* 建营地、升大本之后主视角留在大本上,不自己飘去下一座岛;点"去做"或点地块才过去 */
 let LIBSEE=null;   /* 刚打下头目:镜头先停在这座岛要并上来的位置,看它被拉过来、房子一栋栋建起来,再回去看下一步 */
 function focusBox(lv){ place(); const t=nextTask(), z=ZW/ZOOM;
+  if(S.hq!==HQWAS){ const up=HQWAS>=0&&S.hq>HQWAS; HQWAS=S.hq; STAYHQ=up&&S.hq>=1&&M3D&&!quiet()&&!/[?&]still=1/.test(location.search); }
+  if(STAYHQ&&!LIBSEE){ const [hx,hy]=rot(CX,CY); return [hx-z/2,hy-VW/2,z,VW]; }
   if(LIBSEE){ const k=S.hq+"|"+Object.keys(S.done).length; if(LIBSEE.k==null) LIBSEE.k=k; if(LIBSEE.k!==k||Date.now()-LIBSEE.t>=5600) LIBSEE=null; }   /* 玩家已经点了下一步就不再等 */
   if(LIBSEE&&areas[LIBSEE.lv]){ const a=areas[LIBSEE.lv], [ax,ay]=rot(a.cx,a.cy), w=z*1.25; return [ax-w/2,ay-VW/2,w,VW]; }   // 一块地约占屏宽三分之一;大本出了画面由屏幕边的大本标记指着
   const [tx,ty]=t.n?(S.hq===0&&t.n.lv===0&&t.n.y>GROUND.y0-30?rot(GROUND.x0+GROUND.w/2,GROUND.y0+GROUND.h/2):rot(t.n.x,t.n.y)):rot(CX,CY); return [tx-z/2,ty-VW/2,z,VW]; }   // 开局那块小碎片整块摆在画面正中
 function safeBox(b){ // 任务目标不能被上面的目标牌、下面的任务条挡住,也不能在屏幕外
   if(LIBSEE&&Date.now()-LIBSEE.t<5600&&LIBSEE.k===S.hq+"|"+Object.keys(S.done).length) return b;
+  if(STAYHQ) return b;
   place(); const t=nextTask(), [tx,ty]=t.n?rot(t.n.x,t.n.y):[CX,CY];
   const r=gsvg.getBoundingClientRect(), ar=(r.height||780)/(r.width||390), w=b[2]||VW, h=w*ar/TILT, x=b[0], y=b[1]+VW/2-h*0.60;
   let dx=0, dy=0;
@@ -817,7 +821,7 @@ function pop(t){ if(quiet()) return; const p=$("pop"); p.textContent=t; p.classL
 function closeDlg(){$("mask").classList.remove("on"); if(DOCKWAIT){ DOCKWAIT=false; if(M3D&&G3.dock) G3.dock(); } if(RD){raidEnd();draw();}}
 function flashNode(n){follow=true;camera();draw();}
 
-function clickNode(n,won){
+function clickNode(n,won){ if(STAYHQ){ STAYHQ=false; }
   if(S.done[n.id]) return toast(n.type==="pal"?"这里的帕萌已经抓到了":"这块地已经开了");
   const a=areas[n.lv];
   if(n.lv>S.hq){
@@ -978,13 +982,13 @@ function jump(i){ closeFight();
 }
 $("stages").innerHTML=STAGES.map((x,i)=>`<button class="${i===0?"on":""}" onclick="jump(${i})">${i+1} ${x[0]}</button>`).join("");
 window.jump=jump;
-$("taskGo").onclick=()=>{ LIBSEE=null; const t=nextTask(), cur=(vbTarget||vb), [tx,ty]=t.n?rot(t.n.x,t.n.y):rot(CX,CY), w=cur[2];
+$("taskGo").onclick=()=>{ LIBSEE=null; STAYHQ=false; if(typeof G3!=="undefined"&&G3.mark) G3.mark(); const t=nextTask(), cur=(vbTarget||vb), [tx,ty]=t.n?rot(t.n.x,t.n.y):rot(CX,CY), w=cur[2];
   const off=Math.abs(tx-(cur[0]+w/2))>w*.42||Math.abs(ty-(cur[1]+VW/2))>w*.9;
   if((dragged||off)&&t.kind!=="end"){ dragged=false; setVB(safeBox(focusBox(S.hq))); return; } doTask(); };
 $("hqMark").onclick=()=>{ const [hx,hy]=rot(CX,CY), z=ZW/ZOOM; dragged=true; setVB([hx-z/2,hy-VW/2,z,VW]); };
 $("nPal").onclick=()=>toast("帕萌界面:原型不展开"); $("nWorld").onclick=()=>toast(S.hq>=CFG.dock_from_lv?"大世界:原型不展开":`大世界在大本 ${CFG.dock_from_lv} 级开放`);
 $("hHq").parentNode.style.cursor="pointer"; $("hHq").parentNode.onclick=()=>upgradeHQ();
-$("bReset").onclick=()=>{closeFight();raidEnd();stopAuto();S=fresh();follow=true;closeDlg();draw();camera(true);};
+$("bReset").onclick=()=>{closeFight();raidEnd();stopAuto();S=fresh();follow=true;closeDlg();draw();camera(true); if(M3D&&G3.intro) G3.intro();};   /* 重来时再放一遍开场一眼 */
 function stopAuto(){clearInterval(autoTimer);autoTimer=null;$("bAuto").textContent="自动走一遍";}
 $("bAuto").onclick=()=>{
   if(autoTimer) return stopAuto();
@@ -1701,7 +1705,7 @@ const G3=(function(){
           c.position.set(HERO.x+ox,hy(HERO.z+oz)+4.4+Math.abs(Math.sin(t*7+i*1.3))*3+(fly?fy:0),HERO.z+oz); if(c.userData.halo){ c.userData.halo.position.set(c.position.x,c.position.y+14,c.position.z); } }); });
       if(fly&&fly.x0h==null){ fly.x0h=HERO.x; fly.z0h=HERO.z; } }
     // 主营地建成后:主角骑着小飞龙,飞到当前要打的那座岛上空
-    if(S.hq>=1&&!DKING&&!(typeof DOCKWAIT!=="undefined"&&DOCKWAIT)){ const tk=nextTask().n, cs0=1.95+S.hq*.025, IDLE={x:CX+8,z:CY+4+102*cs0}, so=tk&&tk.lv>=1?spotOff(tk):null, tg=tk&&tk.lv>=1&&!PULLING[tk.lv]&&!RN?{x:tk.x+so[0],z:tk.y+so[1]}:IDLE;   /* 没事时停在大本正门外的空地,不站进围墙里 */
+    if(S.hq>=1&&!DKING&&!(typeof DOCKWAIT!=="undefined"&&DOCKWAIT)){ const tk=nextTask().n, cs0=1.95+S.hq*.025, IDLE={x:CX+8,z:CY+4+102*cs0}, so=tk&&tk.lv>=1?spotOff(tk):null, tg=tk&&tk.lv>=1&&!PULLING[tk.lv]&&!RN&&!(typeof STAYHQ!=="undefined"&&STAYHQ)?{x:tk.x+so[0],z:tk.y+so[1]}:IDLE;   /* 没事时停在大本正门外的空地,不站进围墙里 */
       if(!RIDER||STILL) RIDER={x:STILL?tg.x:IDLE.x,z:STILL?tg.z:IDLE.z}; RTG=tg;
       const dk=mDrake(dyn,RIDER.x,40,RIDER.z,4.6), hr=mHero(dyn,RIDER.x,80,RIDER.z,2.2); blob(dyn,RIDER.x,3,RIDER.z,16); const sh=dyn.children[dyn.children.length-1];
       lab(`<span class="pl">你</span>`,RIDER.x,150,RIDER.z); const tg2=labs[labs.length-1]; let lt=0;
@@ -1732,7 +1736,10 @@ const G3=(function(){
     let vx=view.x, vz=view.y, wk=1; if(RFK>0&&RIDER&&RTG){ const mx=RIDER.x+(RTG.x-RIDER.x)*.32, mz=RIDER.z+(RTG.z-RIDER.z)*.32; vx+=(mx-vx)*RFK; vz+=(mz-vz)*RFK; wk=1+RFK*Math.max(0,Math.min(1.5,RFD*1.15/(view.w*pullC)-.55)); }   /* 飞行中:镜头中心在人和目标岛之间偏人一侧,远近按两者距离拉开,人和岛都在画面里 */
     const ph=Math.PI/4+yawCur*Math.PI/2, D=view.w*pullC*wk/(2*Math.tan(cam.fov*Math.PI/360)*cam.aspect), ty=hT(vz)+FOCH*FK+40*RFK;
     cam.position.set(vx+D*Math.cos(E)*Math.cos(ph),ty+D*Math.sin(E),vz+D*Math.cos(E)*Math.sin(ph)); cam.lookAt(vx,ty,vz);
-    cam.setViewOffset(W,H,0,-.14*H*(1-FK),W,H); cam.updateMatrixWorld();
+    /* 开场一眼(并进另一个对话做的样张,"并"):进页面先在主角背后平视,天占半屏、远处看得见天空之心和别的岛,两三秒后升回平时的斜俯视;点一下跳过。朝向和平时一样,不转镜头 */
+    let IKV=0; if(LOW&&LOW.in0&&HERO&&!STILL){ const e=(performance.now()-LOW.t0)/LOW.ms, s=Math.max(0,Math.min(1,(e-.6)/.4)); IKV=1-s*s*(3-2*s);
+      if(IKV>0){ const hx=HERO.x, hz=HERO.z, h0=hy(hz,hx), cx=Math.cos(ph), sz=Math.sin(ph), p1=new T.Vector3(hx+cx*340,h0+135,hz+sz*340), t1=new T.Vector3(hx-cx*700,h0+70,hz-sz*700), t0=new T.Vector3(vx,ty,vz); cam.position.lerp(p1,IKV); t0.lerp(t1,IKV); cam.lookAt(t0); } }
+    cam.setViewOffset(W,H,0,-.14*H*(1-FK)*(1-IKV),W,H); cam.updateMatrixWorld();
     const hs=Math.max(760,view.w*pullC*2.7), sc=sun.shadow.camera; sc.left=-hs; sc.right=hs; sc.top=hs; sc.bottom=-hs; sc.updateProjectionMatrix();
     sun.target.position.set(view.x,ty,view.y); sun.position.set(view.x-900,ty+1250,view.y+820); }
   const v3=new T.Vector3();
@@ -1779,7 +1786,7 @@ const G3=(function(){
     pulses.forEach(p=>{ const s=64*(1+.07*Math.sin(t/180)); p.scale.set(s,1,s); });
     syncCam(); R.render(scene,cam); placeLabs(); }
   requestAnimationFrame(loop);
-  return {ok:true, terr:G3TERR, mark(){ dirty=true; }, say(t,ms){ SAYB={t:t,t0:performance.now(),ms:ms||4600}; dirty=true; setTimeout(()=>{ dirty=true; },(ms||4600)+60); }, sinE:Math.sin(E0), low:low, wide:WIDE, setView(x,y,w){ if(typeof RD!=="undefined"&&RD){ x=CX; y=CY+4; } LASTV={x:x,y:y,w:w}; { const b=document.getElementById("bRot"); if(b) b.style.display=born()?"none":""; } if(born()){ const c=bornCam(); WASBORN=true; yawAdd=STILL?0:c.yaw; w=320; if(STILL||!BT){ BT={x:c.x,y:c.y}; x=c.x; y=c.y; } else { BT={x:c.x,y:c.y}; view.w=w*WIDE; return; } }   /* 出生岛:每一步一个设定好的机位,玩家拖不动 */
+  return {ok:true, intro(){ low(4400,5,true); }, terr:G3TERR, mark(){ dirty=true; }, say(t,ms){ SAYB={t:t,t0:performance.now(),ms:ms||4600}; dirty=true; setTimeout(()=>{ dirty=true; },(ms||4600)+60); }, sinE:Math.sin(E0), low:low, wide:WIDE, setView(x,y,w){ if(typeof RD!=="undefined"&&RD){ x=CX; y=CY+4; } LASTV={x:x,y:y,w:w}; { const b=document.getElementById("bRot"); if(b) b.style.display=born()?"none":""; } if(born()){ const c=bornCam(); WASBORN=true; yawAdd=STILL?0:c.yaw; w=320; if(STILL||!BT){ BT={x:c.x,y:c.y}; x=c.x; y=c.y; } else { BT={x:c.x,y:c.y}; view.w=w*WIDE; return; } }   /* 出生岛:每一步一个设定好的机位,玩家拖不动 */
       else { yawAdd=0; BT=null; if(WASBORN&&!STILL&&S.hq===0){ WASBORN=false; FLY={t0:performance.now(),x0:view.x,y0:view.y}; dirty=true; } WASBORN=false; if(FLY){ view.w=w*WIDE; return; } }      /* 来袭三波进行时镜头对准天空之心 */ if(view.x!==x||view.y!==y||view.w!==w*WIDE) stale=true; view.x=x; view.y=y; view.w=w*WIDE; }, project(x,y,z){ syncCam(); return project(x,y,z); },
     dock(){ if(STILL) return; if(HOLD){ HOLD=false; DOCKFROM={x:CX,y:CY+4,p:pullC}; } DOCKT=performance.now(); low(5600,11); dirty=true; }, click, check, resize, turn(){ if(born()) return; yaw++; }, yaw:()=>yaw, yawCur:()=>yawCur,
     spin(){ yawCur=yaw-4; stale=true; }, found(cb){ if(STILL||(typeof quiet!=="undefined"&&quiet())){ if(cb) cb(); return; } FOUND={t0:performance.now(),cb:cb}; dirty=true; }, swoop(){ SWOOP=performance.now(); dirty=true; }, raidAct(step){ RACT={step:step,t0:performance.now()}; dirty=true; }, setOn(b){ on=b; cv.style.display=b?"block":"none"; labBox.style.display=b?"block":"none"; if(b){ resize(); dirty=true; } } };
