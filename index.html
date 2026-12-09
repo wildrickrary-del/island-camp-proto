@@ -230,7 +230,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:43</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:57</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -1176,6 +1176,13 @@ const G3=(function(){
     else { mesh(GEO.box,"#5a4a44",26,18,24,0,9,0,g); mesh(GEO.box,"#463a36",28,3,26,0,19.5,0,g); mesh(GEO.cyl,"#3d3330",7,24,7,6,31,-4,g); mesh(GEO.box,B("#ff8a3c"),11,9,1,0,6.5,12.2,g,false); mesh(GEO.box,B("#ffd27a"),6,5,1,0,5,12.5,g,false);
       const f=new T.Sprite(fireM); f.position.set(6,48,-4); f.scale.set(20,26,1); g.add(f); anims.push(()=>{ const t=(performance.now()-t0)/1000; f.scale.set(20+Math.sin(t*7)*3,26+Math.sin(t*5)*4,1); }); }
     return o; }
+  /* 普通房子按属性一种外形:一座岛上的房子长一个样,看外形就知道是哪一系。水=蓝圆顶屋,土=草顶谷仓,电=黄顶细塔,火=红顶矮石屋带烟囱 */
+  function mHouse(p,x,y,z,e,s){ const o=grp(p,x,y,z,s), g=grp(o,0,0,0,1.25), B=c=>new T.MeshBasicMaterial({color:c});
+    if(e===0){ mesh(GEO.cyl,STN,15,13,15,0,6.5,0,g); mesh(GEO.sph,"#4f9fd0",15.6,10,15.6,0,13,0,g); mesh(GEO.ball,"#e9f4fb",2,2,2,0,23.6,0,g,false); box(g,0,14.6,6,1.4,8,DOOR); }
+    else if(e===1){ box(g,0,0,24,26,14,STN); roof(g,0,0,29,31,14,15,"#c79a3c"); box(g,0,13.2,7,1.4,9,DOOR); }
+    else if(e===2){ mesh(GEO.cyl,"#dcd8cc",9,30,9,0,15,0,g); mesh(GEO.cone,"#e6b820",13,11,13,0,35.5,0,g); mesh(GEO.gem,B("#fff27a"),2.6,4,2.6,0,44,0,g,false); box(g,0,8.6,5,1.4,8,DOOR); }
+    else { box(g,0,0,28,24,11,"#d2c4b6"); box(g,0,0,31,27,3,"#d2603c",11); mesh(GEO.cyl,"#5a4a44",5,15,5,8,18,-5,g); box(g,0,12.2,7,1.4,7,DOOR); }
+    return o; }
   function mBld(p,x,y,z,k,s){ const o=grp(p,x,y,z,s), g=grp(o,0,0,0); g.scale.y=1.28;
     if(k===0){ mesh(GEO.cyl,STN,15,16,15,0,8,0,g); mesh(GEO.cyl,WOOD,16.4,2,16.4,0,17,0,g); mesh(GEO.cone,THA,21,20,21,0,28,0,g); mesh(GEO.ball,WOOD,2,2,2,0,38.4,0,g,false);
       box(g,0,14.8,8,1.6,11,DOOR); box(g,-9.6,11.6,4.6,1.6,5.6,DOOR); }                      // 帕萌窝:圆石墙、木梁、干草尖顶,一大一小两个门洞
@@ -1313,18 +1320,19 @@ const G3=(function(){
       if(TR<5){ box(top,0,0,29,29,3,ST2,th+ph); mesh(GEO.sph,ST3,13.5,10,13.5,0,th+ph+3,0,top); mesh(GEO.cone,GOLD,1.6,6,1.6,0,th+ph+15.5,0,top,false); gy=th+ph+21.5+R*1.75; }
       else { [[0,1],[0,-1],[1,0],[-1,0]].forEach(d=>{ box(top,d[0]*12.5,d[1]*12.5,d[0]?4:29,d[0]?29:4,3,ST2,th+ph); const o=mesh(GEO.pyr,ST3,9,20,9,d[0]*17,th+ph+11,d[1]*17,top); o.rotation.z=-d[0]*.55; o.rotation.x=d[1]*.55; }); gy=th+ph+27+R*1.75; } }
     const gem=new T.Mesh(HGEO,heartGemM); gem.scale.set(R*1.05,R*1.75,R*1.05); gem.position.set(0,gy,0); top.add(gem); gem.add(new T.LineSegments(heartEdgeG,heartEdgeM));
-    const hw=grp(top,0,gy,0), rA=grp(hw,0,0,0), rB=grp(hw,0,0,0), rAi=new T.Mesh(heartRingG,heartRingM), rBi=new T.Mesh(heartRingG,heartRingM); rA.rotation.set(.42,0,.3); rB.rotation.set(-.5,0,-.36); rAi.scale.setScalar(R*1.75); rBi.scale.setScalar(R*2.15); rA.add(rAi); rB.add(rBi);
+    const hw=grp(top,0,gy,0), rA=grp(hw,0,0,0), rB=grp(hw,0,0,0), rAi=new T.Mesh(heartRingG,heartRingM), rBi=new T.Mesh(heartRingG,heartRingM); rA.rotation.set(.42,0,.3); rB.rotation.set(-.5,0,-.36); rAi.scale.setScalar(R*1.75); rBi.scale.setScalar(R*2.15); rA.add(rAi); rB.add(rBi); rB.visible=false;
     [0,1,2].forEach(k=>{ const o=new T.Mesh(HGEO,heartGemM); o.scale.set(R*.2,R*.42,R*.2); o.position.set(Math.cos(k*2.094)*R*2.15,0,Math.sin(k*2.094)*R*2.15); rBi.parent.add(o); });   /* 外圈细环上三片小晶片 */
     /* 拼碎片看得见:心外面一圈 18 个碎晶位,拼回一块亮一片(最新那片更大、会闪),没拼回的是暗灰小石片;光晕随拼回的块数变大 */
     const FRN=(typeof areas!=="undefined"&&typeof bossDone==="function")?areas.filter(a=>a.lv>=1&&a.lv<MAXLV&&bossDone(a.lv)).length:0, FRT=Math.max(1,MAXLV-1), frg=grp(top,0,gy,0), frs=[];
-    for(let i=0;i<FRT;i++){ const on=i<FRN, a=i/FRT*6.2832, rr=R*2.9, o=new T.Mesh(HGEO,on?heartGemM:FRDIM); const sc=on?(i===FRN-1?R*.34:R*.24):R*.13; o.scale.set(sc,sc*(on?2:1.3),sc); o.position.set(Math.cos(a)*rr,Math.sin(a*3)*R*.35,Math.sin(a)*rr); frg.add(o); if(on) frs.push(o); }
+    const FSH=Math.min(6,Math.ceil(FRN/3));   /* 太杂:碎晶每拼回 3 块才多一片,最多 6 片,没拼回的不画 */
+    for(let i=0;i<FSH;i++){ const on=true, a=i/Math.max(1,FSH)*6.2832, rr=R*2.3, o=new T.Mesh(HGEO,on?heartGemM:FRDIM); const sc=on?(i===FSH-1?R*.34:R*.24):R*.13; o.scale.set(sc,sc*2,sc); o.position.set(Math.cos(a)*rr,0,Math.sin(a)*rr); frg.add(o); if(on) frs.push(o); }
     const FRK=FRN/FRT;
     const core=new T.Sprite(heartCoreM); core.scale.set(R*1.25,R*1.25,1); core.position.set(0,gy,0); core.renderOrder=5; top.add(core); const hl=new T.Sprite(heartHaloM); hl.scale.set(R*3,R*3,1); hl.position.set(0,gy,0); top.add(hl);   // 天空之心
-    const sps=[0,1,2,3,4].map(i=>{ const o=new T.Sprite(heartSparkM.clone()); o.scale.set(R*.3,R*.3,1); top.add(o); return o; });   /* 几粒小光点慢慢往上飘 */
+    const sps=[0,1,2].map(i=>{ const o=new T.Sprite(heartSparkM.clone()); o.scale.set(R*.3,R*.3,1); top.add(o); return o; });   /* 几粒小光点慢慢往上飘 */
     anims.push(t=>{ const hk=(Math.sin(t*1.57)+1)/2; heartM.color.copy(HC1).lerp(HC2,hk); heartHaloM.color.copy(heartM.color); crestOn.color.copy(HC1).lerp(HC2,hk*.6); gem.rotation.y=t*.6; rA.rotation.y=t*.5; rB.rotation.y=-t*.36; const py=TR>0?gy+Math.sin(t*1.6)*1.2:gy; gem.position.y=py; core.position.y=py; hw.position.y=py; hl.position.y=py;
       heartCoreM.opacity=.3+.28*(Math.sin(t*2.1)+1)/2; core.scale.setScalar(R*(1.1+.25*Math.sin(t*2.1))); hl.scale.setScalar(R*(2.7+FRK*2.2+Math.sin(t*2.2)*.2)); frg.rotation.y=-t*.22; frg.position.y=py; if(frs.length){ const o=frs[frs.length-1], b=1+.35*Math.abs(Math.sin(t*3.2)); o.scale.set(R*.34*b,R*.68*b,R*.34*b); }
       sps.forEach((o,i)=>{ const u=((t*.22+i*.2)%1), a=i*1.9+t*.3; o.position.set(Math.cos(a)*R*1.45,py-R*1.2+u*R*3.6,Math.sin(a)*R*1.45); o.material.opacity=.8*Math.sin(u*Math.PI); }); });
-    if(TR>=4){ (TR===5?[.3,-.25]:[.25]).forEach((tilt,i)=>{ const rr=(TR===5?38:30)-i*6, h=grp(top,0,gy-R*2.5-i*5,0), sp=grp(h,0,0,0); h.rotation.x=tilt; h.rotation.z=i?.5:0; mesh(GEO.tor,ST3,rr,rr,rr,0,0,0,sp);      // 飞起的石环,慢慢转
+    if(TR>=4){ [.25].forEach((tilt,i)=>{ const rr=(TR===5?38:30)-i*6, h=grp(top,0,gy-R*2.5-i*5,0), sp=grp(h,0,0,0); h.rotation.x=tilt; h.rotation.z=i?.5:0; mesh(GEO.tor,ST3,rr,rr,rr,0,0,0,sp);      // 飞起的石环,慢慢转
         [0,1,2].forEach(k=>mesh(GEO.box,GOLD,3.4,3.4,3.4,Math.cos(k*2.094)*rr,0,Math.sin(k*2.094)*rr,sp,false)); anims.push(t=>{ sp.rotation.y=t*(i?-.5:.4); }); }); }
     if(TR===5){ [2,4.5].forEach(r=>{ const b=mesh(GEO.cyl,beamM,r,900,r,0,gy+R*2.6+450,0,top,false); b.receiveShadow=false; }); }                                          // 18 级:一道光柱通到天上
     /* 大本围墙里的树去掉:它压进围墙和角柱 */
@@ -1600,11 +1608,11 @@ const G3=(function(){
         mEvil(lg,d.x,6,d.z,2.5,true,true); { const q=new T.Sprite(sosF); q.scale.set(d.w*.95,d.h*.5,1); q.position.set(d.x,64,d.z); lg.add(q); } if(a.lv<=S.hq+1) lab(`<span class="lk">🔒 大本 ${a.lv} 级</span>`,d.x,6+FH,d.z+34);   /* 远处的锁牌只留下一块(地图专项 2026-12-09) */ }
     });
     // 片区名、下一片的锁
-    { const x=CAMP.x0+12, z=CAMP.y0+22; lab(`<span class="nm">${S.hq>=1?"天空之心 · 主营地":"天空之心(还没建营地)"}</span>`,x,8,z,true); }
+    { const x=CAMP.x0+12, z=CAMP.y0+22; if(S.hq<1) lab(`<span class="nm">天空之心(还没建营地)</span>`,x,8,z,true); }
     if(!docking()){ const g0=GD(); lab(`<span class="nm">${S.hq>=1?"出生岛(已并上营地)":"坠落的小碎片"}</span>`,g0.x0+12,(S.hq>=1?2:GY)+8,g0.y0+g0.h-12,true); }
     areas.forEach(a=>{ if(a.lv===0){ a.open=true; a.next=false; return; } a.open=S.hq>=a.lv; a.next=a.st==="next";
       if(a.st==="far"&&a.lv!==MAXLV) return;
-      if(!(raidPending()&&bossDone(S.hq))&&!(S.hq>=9&&a.st==="mine"&&a.lv<S.hq-1&&a.lv!==MAXLV))   /* 龙来袭时岛名全收起来,画面只留龙和营地 */   /* 岛多了名字挤成一片(2026-12-09 补看 12 级全图):9 级起,早就拼回的岛不再挂名字,只留最近拼回的、正在打的、下一座 */
+      if(!(raidPending()&&bossDone(S.hq))&&!(S.hq>=4&&a.st==="mine"&&a.lv<S.hq-1&&a.lv!==MAXLV))   /* 龙来袭时岛名全收起来,画面只留龙和营地 */   /* 岛多了名字挤成一片(2026-12-09 补看 12 级全图):9 级起,早就拼回的岛不再挂名字,只留最近拼回的、正在打的、下一座 */
       lab(`<span class="nm${a.open?"":" dk"}">${lvName(a.lv)} ${(a.cf.element?`【${a.cf.element}】`:"")+a.cf.name}</span>`,a.x0+10,8,a.y0+20,true);
       if(a.st==="next"){ for(let i=0;i<6;i++) cloud(dyn,a.x0+a.w*(i%2?.86:.14),22,a.y0+a.h*(.14+.36*Math.floor(i/2)),190,90,i%2);
         lab(`<span class="pl">${S.hq===0?"🔒 建起营地后开放":`🔒 大本 ${a.lv} 级开放`}</span>`,a.cx,70,a.cy-20); } });
@@ -1688,14 +1696,14 @@ const G3=(function(){
       const lw=n.type!=="pal", boss=n.type==="boss", isTask=task.n&&task.n.id===n.id, hot=can&&!locked&&!done, y0=hy(n.y,n.x)+6+(lw&&done?7:0);
       if(lw&&!done&&!can&&!locked&&!boss) return;
       if(lw){
-        if(done){ if(n.id!=="L0m5"){ const bs=boss?1.15:.95, bk=(n.lv*3+n.k)%6, bd=dmg[n.id]?mWreck(dyn,n.x,y0,n.y+2,dmg[n.id],bk,bs):(boss&&n.lv>=1&&n.lv<MAXLV?((n.lv>=S.hq-2&&areas[n.lv].st==="mine"&&!(raidPending()&&bossDone(S.hq))?lab(`<span class="nm">${["喷泉晶塔","风车磨坊","雷塔","熔炉"][elOf(n.lv)]}</span>`,n.x,96,n.y+2):0),mMark(dyn,n.x,y0,n.y+2,elOf(n.lv),bs)):(THA=n.lv>=1&&n.lv<MAXLV?ELROOF[elOf(n.lv)]:"#c9a85a",mBld(dyn,n.x,y0,n.y+2,bk,bs))), gt=(THA="#c9a85a",GROW[n.id]), bAt=n.lv>=1&&!STILL&&PIECE[n.lv]?PIECE[n.lv]+2600+n.k*240:0, bOn=n.lv===0||(a.st==="mine"&&now>=bAt);   /* 先把浮岛拉过来,再在岛上一栋栋建房子 */
+        if(done){ if(n.id!=="L0m5"){ const bs=boss?1.15:.95, bk=(n.lv*3+n.k)%6, bd=dmg[n.id]?mWreck(dyn,n.x,y0,n.y+2,dmg[n.id],bk,bs):(boss&&n.lv>=1&&n.lv<MAXLV?((n.lv>=S.hq-1&&areas[n.lv].st==="mine"&&!(raidPending()&&bossDone(S.hq))?lab(`<span class="nm">${["喷泉晶塔","风车磨坊","雷塔","熔炉"][elOf(n.lv)]}</span>`,n.x,96,n.y+2):0),mMark(dyn,n.x,y0,n.y+2,elOf(n.lv),bs)):(n.lv>=1&&n.lv<MAXLV?mHouse(dyn,n.x,y0,n.y+2,elOf(n.lv),bs*(.92+(n.k%3)*.09)):mBld(dyn,n.x,y0,n.y+2,bk,bs))), gt=(THA="#c9a85a",GROW[n.id]), bAt=n.lv>=1&&!STILL&&PIECE[n.lv]?PIECE[n.lv]+2600+n.k*240:0, bOn=n.lv===0||(a.st==="mine"&&now>=bAt);   /* 先把浮岛拉过来,再在岛上一栋栋建房子 */
             if(!bOn){ bd.visible=false; if(a.st==="mine"&&bAt<BNEXT){ BNEXT=bAt; clearTimeout(BLDT); BLDT=setTimeout(()=>{ dirty=true; },Math.max(30,bAt-now+20)); } } else if(bAt&&now-bAt<900){ bd.scale.setScalar(.001); anims.push(()=>{ const v=Math.min(1,(performance.now()-bAt)/900); bd.scale.setScalar(Math.max(.001,bs*back(v))); }); }
             if(gt&&now-gt<GROWMS){ if(n.lv===0){ bd.scale.setScalar(.001); anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS); bd.scale.setScalar(Math.max(.001,bs*back((v-.42)/.58))); }); }
             const pc=card(dyn,"pal",n.x,y0,n.y,boss?56:40,false); pc.material=pc.material.clone(); hops.splice(hops.indexOf(pc),1); if(pc.userData.halo) pc.userData.halo.visible=false; const dx=CX-n.x, dz=CY-n.y, dl=Math.hypot(dx,dz)||1;
             const sm=[0,1,2].map(i=>{ const f=new T.Sprite(new T.SpriteMaterial({map:puffT,color:"#1a0f24",transparent:true,depthWrite:false,opacity:.8})); f.position.set(n.x+(i-1)*10,y0+26+i*6,n.y); dyn.add(f); return f; });
             anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS), r=Math.max(0,(v-.25)/.75); pc.position.set(n.x+dx/dl*70*r,y0+Math.abs(Math.sin(r*Math.PI*4))*14,n.y+dz/dl*70*r); pc.material.opacity=v>.85?Math.max(0,(1-v)/.15):1; pc.visible=v<1;
               sm.forEach((f,i)=>{ const u=Math.min(1,v*2.4); f.scale.setScalar(30+u*70); f.position.y=y0+26+i*6+u*40; f.material.opacity=.8*(1-u); f.visible=u<1; }); }); }
-          if(!RN&&bOn&&(n.lv*7+n.k)%3===0&&!(GROW[n.id]&&now-GROW[n.id]<GROWMS)){ const wk=card(dyn,"pal",n.x,y0-2,n.y+n.ch/2-9,24,false), ph=fx(n.x+n.y)*6, rg=n.cw/2-12; lab(`<span class="gat">${["🪵","🪨","🌾"][(n.lv+((n.k/3)|0))%3]}</span>`,n.x,y0+30,n.y+n.ch/2-9); const gl=labs[labs.length-1];   /* 救下的帕萌在营地里采集:头上冒出采到的东西 */ anims.push(t=>{ wk.position.x=n.x+Math.sin(t*.45+ph)*rg; if(wk.userData.halo) wk.userData.halo.position.x=wk.position.x; const u=(t*.3+ph)%1; gl.x=wk.position.x; gl.y=y0+26+u*22; gl.e.style.opacity=u<.8?Math.min(1,Math.sin(u/.8*Math.PI)*1.6):0; }); }
+          if(!RN&&bOn&&(n.lv===0?n.k%3===0:boss)&&!(GROW[n.id]&&now-GROW[n.id]<GROWMS)){ const wk=card(dyn,"pal",n.x,y0-2,n.y+n.ch/2-9,24,false), ph=fx(n.x+n.y)*6, rg=n.cw/2-12;   /* 救下的帕萌在营地里干活;太杂:每座岛只在标志建筑旁留一只,头上不再冒图标 */ anims.push(t=>{ const u=Math.sin(t*.45+ph); wk.position.x=n.x+u*rg; wk.position.y=y0-2+(Math.abs(u)>.93?Math.abs(Math.sin(t*7))*3:0); if(wk.userData.halo) wk.userData.halo.position.x=wk.position.x; }); }
           pickBox(n.x,y0,n.y,44,40,44,{id:n.id,main:true}); } else pickBox(n.x,y0,n.y,30,8,30,{id:n.id,main:true}); }
         else { const dg=boss&&n.lv===MAXLV, up=n.id==="L0m5"?14:0, hgt=dg?210:(boss?72:50);
           blob(dyn,n.x,y0+.6+up,n.y,dg?40:(boss?26:17));
@@ -2124,12 +2132,12 @@ var pieceCard=function(){ return false; };
   const ready=()=>mine().filter(a=>(C().store[a.lv]||0)>=cap(a.lv)*.15);
   const bub={};
   function place(){ const hid=hidden(), rd=hid?[]:ready(), use3=typeof M3D!=="undefined"&&M3D&&typeof G3!=="undefined"&&G3.project; const live={};
-    /* 同屏最多 3 个气泡(攒得最多的),其余走"全部收取",不盖住房子(地图专项 2026-12-09) */ if(use3) rd.map(a=>({a:a,q:G3.project(a.cx,34,a.cy)})).filter(o=>o.q.front&&o.q.u>=.06&&o.q.u<=.94&&o.q.v>=.2&&o.q.v<=.78).sort((x,y)=>(C().store[y.a.lv]||0)-(C().store[x.a.lv]||0)||x.a.lv-y.a.lv).slice(0,3).forEach(o=>{ const a=o.a, q=o.q; live[a.lv]=1;
+    /* 同屏最多 3 个气泡(攒得最多的),其余走"全部收取",不盖住房子(地图专项 2026-12-09) */ if(use3) rd.map(a=>({a:a,q:G3.project(a.cx,34,a.cy)})).filter(o=>o.q.front&&o.q.u>=.06&&o.q.u<=.94&&o.q.v>=.2&&o.q.v<=.78).sort((x,y)=>(C().store[y.a.lv]||0)-(C().store[x.a.lv]||0)||x.a.lv-y.a.lv).slice(0,2).forEach(o=>{ const a=o.a, q=o.q; live[a.lv]=1;
       let b=bub[a.lv]; if(!b){ b=bub[a.lv]=document.createElement("div"); b.className="cb"; b.onclick=ev=>{ ev.stopPropagation(); collect(a.lv,b); }; cbs.appendChild(b); }
       const e=el(a.lv), amt=Math.floor(C().store[a.lv]), full=amt>=cap(a.lv)-1; b.style.setProperty("--c",EC[e]); b.style.left=(q.u*100)+"%"; b.style.top=(q.v*100)+"%"; b.classList.toggle("full",full);
-      const h=`${RI[e]} ${fmt(amt)}<small>${full?"满了":"🐾"+workers(a.lv)}</small>`; if(b._h!==h){ b._h=h; b.innerHTML=h; } });
+      const h=`${RI[e]} ${fmt(amt)}${full?"<small>满了</small>":""}`; if(b._h!==h){ b._h=h; b.innerHTML=h; } });
     for(const k in bub) if(!live[k]){ bub[k].remove(); delete bub[k]; }
-    bAll.style.display=!hid&&rd.length>=(use3?3:1)?"block":"none"; bAlb.style.display=S.hq>=1?"":"none"; hudRes(); }
+    bAll.style.display=!hid&&rd.length>=(use3?2:1)?"block":"none"; bAlb.style.display=S.hq>=1?"":"none"; hudRes(); }
   function fly(e,from){ const sr=stage.getBoundingClientRect(), tr=$i("hRes").children[e].getBoundingClientRect(), fr=from?from.getBoundingClientRect():{left:sr.left+sr.width/2,top:sr.top+sr.height/2,width:0,height:0};
     for(let i=0;i<5;i++){ const f=document.createElement("div"); f.className="cfly"; f.textContent=RI[e]; f.style.left=(fr.left-sr.left+fr.width/2-9+(Math.random()-.5)*36)+"px"; f.style.top=(fr.top-sr.top+(Math.random()-.5)*26)+"px"; stage.appendChild(f);
       setTimeout(()=>{ f.style.left=(tr.left-sr.left+2)+"px"; f.style.top=(tr.top-sr.top)+"px"; f.style.opacity=".3"; },30+i*55); setTimeout(()=>f.remove(),700+i*55); }
