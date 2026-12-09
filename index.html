@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 04:50</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 05:24</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -2491,7 +2491,14 @@ var pieceCard=function(){ return false; };
     const np=$i("nPal"); if(np){ const t="帕萌 "+palsAll(); if(np.textContent!==t) np.textContent=t; } }
   function tick(){ const c=C(), now=performance.now(), dt=Math.min(5,(now-c.t)/1000); c.t=now;
     mine().forEach(a=>{ if(c.seen[a.lv]==null){ c.seen[a.lv]=1; c.store[a.lv]=cap(a.lv)*.5; }       /* 刚拼回就有一半可收,当场点得到 */
-      c.store[a.lv]=Math.min(cap(a.lv),(c.store[a.lv]||0)+rate(a.lv)/3600*SPEED*dt); }); }
+      c.store[a.lv]=Math.min(cap(a.lv),(c.store[a.lv]||0)+rate(a.lv)/3600*SPEED*dt); });
+    /* 帕萌心愿:某座岛的帕萌想要别的岛产的资源,送到 = 战力 +10。同时只有一个,送完隔一会儿出下一个 */
+    { const ms=mine(); if(!c.wish&&ms.length>=2&&now-(c.wishT||0)>12000){ const k=c.wishN||0, a=ms[(k*3+1)%ms.length], es=[0,1,2,3].filter(e=>e!==el(a.lv)&&gotEl(e)>0), e=es.length?es[k%es.length]:el(a.lv); c.wish={lv:a.lv,e:e,need:80+40*Math.floor(S.hq/3)}; } if(!c.wishT) c.wishT=now; } }
+  let wb=null; function wishDo(){ const c=C(), w=c.wish; if(!w) return; if(c.res[w.e]<w.need){ if(typeof toast==="function") toast(`还差 ${RI[w.e]} ${Math.ceil(w.need-c.res[w.e])}:去收${EN[w.e]}岛的气泡`); return; }
+    c.res[w.e]-=w.need; S.wpow=(S.wpow||0)+10; c.wishN=(c.wishN||0)+1; c.wish=null; c.wishT=performance.now(); if(typeof pop==="function") pop("❤ 心愿达成 · 战力 +10"); if(typeof draw==="function") draw(); }
+  function wishPlace(hid,use3){ const c=C(), w=c.wish, a=w&&areas[w.lv], q=w&&!hid&&use3?G3.project(a.cx,70,a.cy):null, on=q&&q.front&&q.u>=.08&&q.u<=.92&&q.v>=.16&&q.v<=.8;
+    if(!on){ if(wb){ wb.remove(); wb=null; } return; } if(!wb){ wb=document.createElement("div"); wb.className="cb wish"; wb.onclick=ev=>{ ev.stopPropagation(); wishDo(); }; cbs.appendChild(wb); }
+    const ok=c.res[w.e]>=w.need; wb.style.setProperty("--c","#ff8fb1"); wb.style.left=(q.u*100)+"%"; wb.style.top=(q.v*100)+"%"; wb.classList.toggle("full",ok); const h=`💭 ${RI[w.e]} ${w.need}${ok?"<small>送给它</small>":""}`; if(wb._h!==h){ wb._h=h; wb.innerHTML=h; } }
   const hidden=()=>STILLQ||S.hq<1||quiet()||$i("mask").classList.contains("on")||$i("lock").classList.contains("on")||(($i("world")||{}).className||"").includes("on")||(raidPending()&&bossDone(S.hq));
   const ready=()=>mine().filter(a=>(C().store[a.lv]||0)>=cap(a.lv)*.15);
   const bub={};
@@ -2501,6 +2508,7 @@ var pieceCard=function(){ return false; };
       const e=el(a.lv), amt=Math.floor(C().store[a.lv]), full=amt>=cap(a.lv)-1; b.style.setProperty("--c",EC[e]); b.style.left=(q.u*100)+"%"; b.style.top=(q.v*100)+"%"; b.classList.toggle("full",full);
       const h=`${RI[e]} ${fmt(amt)}${full?"<small>满了</small>":""}`; if(b._h!==h){ b._h=h; b.innerHTML=h; } });
     for(const k in bub) if(!live[k]){ bub[k].remove(); delete bub[k]; }
+    wishPlace(hid,use3);
     bAll.style.display=!hid&&rd.length>=(use3?2:1)?"block":"none"; bAlb.style.display=S.hq>=1?"":"none"; hudRes(); }
   function fly(e,from){ const sr=stage.getBoundingClientRect(), tr=$i("hRes").children[e].getBoundingClientRect(), fr=from?from.getBoundingClientRect():{left:sr.left+sr.width/2,top:sr.top+sr.height/2,width:0,height:0};
     for(let i=0;i<5;i++){ const f=document.createElement("div"); f.className="cfly"; f.textContent=RI[e]; f.style.left=(fr.left-sr.left+fr.width/2-9+(Math.random()-.5)*36)+"px"; f.style.top=(fr.top-sr.top+(Math.random()-.5)*26)+"px"; stage.appendChild(f);
