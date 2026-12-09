@@ -223,7 +223,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 15:13</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 15:17</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -429,7 +429,7 @@ function nextTask(){
 function bossesDone(f,t){let c=0;for(let lv=f;lv<=t;lv++) if(bossDone(lv)) c++;return c;}
 function goalProgress(){
   if(S.hq===0){const p=cnt(0,"pal"); if(p<3) return {title:"救帕萌",got:p,total:3}; if(p<4) return {title:"追上去救回同伴",got:0,total:1}; if(!bossDone(0)) return {title:"打下头目",got:0,total:1}; return {title:"建营地",got:0,total:1};}
-  { const a=areas[S.hq], m=ISLN(a,"mon"), nm=a.cf.name.replace(/碎片$/,""); const pre=S.hq>=MAXLV?"":(!bossDone(S.hq)?(m[0]<m[1]?`${nm} 清怪 ${m[0]}/${m[1]}`:`${nm} 打头目`):"升大本");
+  { const a=areas[S.hq], m=ISLN(a,"mon"), nm=a.cf.name.replace(/碎片$/,""); const pre=S.hq>=MAXLV?"":(!bossDone(S.hq)?(m[0]<m[1]?`${nm} ⚔${m[0]}/${m[1]}`:`${nm} 打头目`):"升大本");
     return {title:pre?pre+" · 碎片":"天空岛碎片",got:bossesDone(0,MAXLV),total:MAXLV+1}; }
 }
 
@@ -1462,7 +1462,7 @@ const G3=(function(){
   /* 随进度重画的部分 */
   const dyn=new T.Group(); scene.add(dyn);
   let labs=[], picks=[], flashes=[], pulses=[], dirty=true, on=false;
-  function lab(html,x,y,z,left){ const e=document.createElement("div"); e.className="l3"; e.innerHTML=`<div class="${left?"cl":"cc"}">${html}</div>`; labBox.appendChild(e); labs.push({e,x,y,z}); }
+  function lab(html,x,y,z,left){ const e=document.createElement("div"); e.className="l3"; e.innerHTML=`<div class="${left?"cl":"cc"}">${html}</div>`; labBox.appendChild(e); labs.push({e,x,y,z,lk:html.indexOf('class="lk"')>=0,nest:html.indexOf("云顶龙巢")>=0}); }
   function pickBox(x,y,z,a,h,b,ud){ const o=new T.Mesh(GEO.box,hid); o.scale.set(a,h,b); o.position.set(x,y+h/2,z); o.userData=ud; dyn.add(o); picks.push(o); return o; }
   function rebuild(){
     dirty=false; BNEXT=1e18; place(); ISL.forEach(o=>{ o.g.visible=!areas.some(a=>a.lv>=1&&Math.abs(a.cx-o.x)<a.w/2+o.r+90&&Math.abs(a.cy-o.z)<a.h/2+o.r+90); }); dyn.clear(); labBox.innerHTML=""; labs=[]; picks=[]; flashes=[]; pulses=[]; anims=[]; sway.length=0; hops.length=0; breath.length=0; spins.length=0; faces.length=0;
@@ -1586,7 +1586,11 @@ const G3=(function(){
     if(S.hq===0){ mOldDais(dyn,CX,6,CY+4,1.95); HQLV=0;
       /* 没建营地时这座岛不空着:断柱、塌了的石屋、碎石、枯草,避开怪、帕萌、主角站位和正中的旧石台 */
       { const OBS=[[CX,CY+4,118]]; areas[0].nodes.forEach(n=>{ if(n.oy>GROUND.y0-30) return; OBS.push([n.x,n.y,54]); OBS.push([n.x-30,n.y+34,34]); }); OBS.push([CX+40,CY+70,44]);
-        let put=0; for(let i=0;i<44&&put<13;i++){ const x=CAMP.x0+26+fx(i*7+3)*(CAMP.w-52), z=CAMP.y0+26+fx(i*13+5)*(CAMP.h-52); if(OBS.some(o=>Math.hypot(o[0]-x,o[1]-z)<o[2])) continue; OBS.push([x,z,40]); const k=put++%4;
+        /* 靠边一圈断墙和几块枯草地:看得出这里以前是个营地(整体优化第 5 条) */
+        { const x0=CAMP.x0+12, x1=CAMP.x0+CAMP.w-12, z0=CAMP.y0+12, z1=CAMP.y0+CAMP.h-12, seg=(x,z,w,d,i)=>{ if(fx(i*5+1)<.34||OBS.some(o=>Math.hypot(o[0]-x,o[1]-z)<o[2]*.8)) return; const h=5+fx(i*3+2)*11; box(dyn,x,z,w,d,h,i%2?"#cfc6b0":"#b9b09a",4); if(fx(i+9)>.6) box(dyn,x,z,w*.5,d*.5,4,"#a39a84",4+h); };
+          for(let x=x0+20,i=0;x<x1-10;x+=44,i++){ seg(x,z0,30,7,i); seg(x,z1,30,7,i+40); } for(let z=z0+30,i=80;z<z1-20;z+=46,i++){ seg(x0,z,7,30,i); seg(x1,z,7,30,i+40); }
+          [[.22,.2,30],[.75,.3,24],[.3,.72,26],[.7,.8,22],[.5,.12,18]].forEach(q=>mesh(GEO.cyl,"#c3c88f",q[2],.6,q[2]*.8,CAMP.x0+CAMP.w*q[0],4.3,CAMP.y0+CAMP.h*q[1],dyn,false)); }
+        let put=0; for(let i=0;i<90&&put<20;i++){ const x=CAMP.x0+26+fx(i*7+3)*(CAMP.w-52), z=CAMP.y0+26+fx(i*13+5)*(CAMP.h-52); if(OBS.some(o=>Math.hypot(o[0]-x,o[1]-z)<o[2])) continue; OBS.push([x,z,34]); const k=put++%4;
           if(k===0) mRuin(dyn,x,4,z,.62+fx(i)*.3); else if(k===1) mPillar(dyn,x,4,z,.85+fx(i)*.4); else if(k===2){ mRock(dyn,x,8,z,11+fx(i)*7,"#b9b3a3"); mRock(dyn,x+13,6,z+6,6,"#a39d8e"); }
           else [[0,0,7],[6,3,5],[-5,4,6],[2,-6,5]].forEach(q=>mesh(GEO.cone,"#b9b07c",2.6,q[2],2.6,x+q[0],4+q[2]/2,z+q[1],dyn,false)); } } }           // 大本一开始就在,是座破屋,守岛大怪趴在上面
     // 点:怪、守岛大怪、巨龙、帕萌(立牌),打下来的地上是建筑(模型)
@@ -1733,7 +1737,9 @@ const G3=(function(){
   const v3=new T.Vector3();
   function project(x,y,z){ v3.set(x,y,z).project(cam); return {u:(v3.x+1)/2,v:(1-v3.y)/2,front:v3.z<1&&v3.z>-1}; }
   function placeLabs(){ const W=cv.clientWidth||386, H=cv.clientHeight||760, k=Math.max(.55,Math.min(1.7,W/view.w));
+    const kept=[]; labs.forEach(l=>{ if(l.nest){ const q=project(l.x,l.y,l.z); if(q.front) kept.push([q.u*W,q.v*H,1.5]); } });   /* 标签不叠:远处岛的锁标签互相压住、或压住龙巢名字时,只留先解锁的那个 */
     labs.forEach(l=>{ const q=project(l.x,l.y,l.z); if(!q.front||q.u<-.3||q.u>1.3||q.v<-.2||q.v>1.2){ l.e.style.display="none"; return; }
+      if(l.lk){ const px=q.u*W, py=q.v*H; if(kept.some(o=>Math.abs(o[0]-px)<92*k*o[2]&&Math.abs(o[1]-py)<24*k*o[2])){ l.e.style.display="none"; return; } kept.push([px,py,1]); }
       l.e.style.display="block"; l.e.style.transform=`translate(${(q.u*W).toFixed(1)}px,${(q.v*H).toFixed(1)}px) scale(${k.toFixed(3)})`; }); }
   function resize(){ const W=cv.clientWidth||386, H=cv.clientHeight||760, k=Math.min(innerWidth/1600,innerHeight/900)||1;
     R.setPixelRatio(Math.max(.75,Math.min(2.5,(window.devicePixelRatio||1)*k))); R.setSize(W,H,false); stale=true; if(on&&!dirty){ try{ syncCam(); R.render(scene,cam); }catch(e){} } }
@@ -1747,8 +1753,8 @@ const G3=(function(){
     if(!q.front||x<r.left+8||x>r.right-8||y<r.top+8||y>r.bottom-8) return "在屏幕外";
     const el2=document.elementFromPoint(x,y); if(el2!==cv){ const ui=el2&&el2.closest("#hud,#goal,#task,#nav,#toast,#hqMark,#v3d"); return ui?"被界面挡住:"+ui.id:"点不到"; }
     const u=hitAt(x,y); if(!u) return "点不到"; return u.id===id?"ok":"被别的点挡住:"+u.id; }
-  const STILL=/[?&]still=1/.test(location.search); let last=0, fr=0; var stale=true;       // still=1:只给自动截图用,隔很多帧才画一次,省时间
-  function loop(t){ requestAnimationFrame(loop); if(!on) return; fr++; if(dirty) stale=true; if(STILL&&fr>14&&!(stale&&fr%5==0)&&fr%40) return; stale=false; if(dirty) rebuild(); const dt=Math.min(.1,(t-last)/1000)||0; last=t;
+  const STILL=/[?&]still=1/.test(location.search); let last=0, fr=0, FPSN=0, FPST=0, FPSLOW=0, FPSEL=null; var stale=true; if(/[?&]fps/.test(location.search)){ FPSEL=document.createElement("div"); FPSEL.style.cssText="position:fixed;left:6px;top:6px;z-index:99;background:#1c2530;color:#ffd65a;font:12px/1.6 monospace;padding:0 6px;border-radius:4px"; document.body.appendChild(FPSEL); }   /* 网址带 ?fps 时显示帧数;连续偏低就自动降清晰度保流畅 */       // still=1:只给自动截图用,隔很多帧才画一次,省时间
+  function loop(t){ requestAnimationFrame(loop); if(!on) return; fr++; if(dirty) stale=true; if(STILL&&fr>14&&!(stale&&fr%5==0)&&fr%40) return; stale=false; if(dirty) rebuild(); const dt=Math.min(.1,(t-last)/1000)||0; last=t; if(!STILL&&dt>0){ FPSN++; FPST+=dt; if(FPSN>=60){ const f=FPSN/FPST; FPSN=0; FPST=0; if(FPSEL) FPSEL.textContent=Math.round(f)+" 帧/秒 · 清晰度 "+R.getPixelRatio().toFixed(2); if(f<28){ if(++FPSLOW>=3&&R.getPixelRatio()>.76){ R.setPixelRatio(Math.max(.75,R.getPixelRatio()*.8)); FPSLOW=0; stale=true; } } else FPSLOW=0; } }
     if(LOW){ const e=(performance.now()-LOW.t0)/LOW.ms, sm=v=>{ v=Math.max(0,Math.min(1,v)); return v*v*(3-2*v); }; if(e>=1){ LOW=null; E=E0; } else E=E0-(E0-LOW.a)*Math.min(LOW.in0?1:sm(e/.18),1-sm((e-.6)/.4)); stale=true; }
     { let want=0; if(RIDER&&RTG&&S.hq>=1&&!FOUND&&!HOLD&&!STILL&&!LOW){ RFD=Math.hypot(RTG.x-RIDER.x,RTG.z-RIDER.z); want=RFD>110?1:0; } RFK+=(want-RFK)*Math.min(1,dt*(want?6:1.8)); if(RFK<.003) RFK=0; if(RFK>0) stale=true; }
     if(BT&&!STILL){ const k=Math.min(1,dt*2.4); view.x+=(BT.x-view.x)*k; view.y+=(BT.y-view.y)*k; stale=true; }
