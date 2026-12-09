@@ -230,7 +230,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 19:04</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 19:09</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -426,7 +426,7 @@ function stoneLine(){
 }
 /* 出生岛每一步的任务字各不相同、说清为什么:先救 3 只,龙当面抓走一只,骑小飞龙追上去救回它、打头目、建营地 */
 const T0P={L0p0:"救下被困的帕萌",L0p1:"救下被困的帕萌",L0p2:"救下帕萌,骑小飞龙追上去",L0p3:"救回被龙抓走的帕萌"};
-const T0M={L0m0:"打掉守着帕萌的邪恶帕萌(1/4)",L0m1:"打掉守着帕萌的邪恶帕萌(2/4)",L0m2:"打掉守着帕萌的邪恶帕萌(3/4)",L0m3:"打掉守着帕萌的邪恶帕萌(4/4)",L0m4:"打掉头目身前的邪恶帕萌",L0m5:"打下趴在天空之心上的邪恶帕萌头目"};
+const T0M={L0m0:"救第 1 只帕萌:打掉守着它的邪恶帕萌",L0m1:"救第 2 只帕萌:打掉守着它的邪恶帕萌",L0m2:"救第 3 只帕萌:先打掉前面那只看守",L0m3:"救第 3 只帕萌:再打掉笼子边那只看守",L0m4:"打掉头目身前的邪恶帕萌",L0m5:"打下趴在天空之心上的邪恶帕萌头目"};
 function say(t,ms){ if(quiet()) return; if(M3D&&G3.say&&!/[?&]still=1/.test(location.search)) G3.say(t,ms||4600); else toast("小飞龙:"+t); }   /* 头顶说话,几秒自己消失,不用点 */
 /* 每座岛自己的进度(整体优化第 3 条:4~18 级不再全是同一句任务字):返回 [已完成, 总数] */
 function ISLN(a,ty){ const ns=a.nodes.filter(n=>ty==="pal"?n.type==="pal":(n.type!=="pal"&&n.type!=="boss")); return [ns.filter(n=>S.done[n.id]).length,ns.length]; }
@@ -1511,7 +1511,7 @@ const G3=(function(){
             dk("#1c0a10","#4a1016","#a23a22","#5a0e1a","#ff7a1f","#ff5a1a",4)];     // 巨龙本体
   const fireM=new T.SpriteMaterial({map:puffT,color:"#ff7a1f",blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.95});
   const SKY=[["#ff9a5a",2.0,"#f0b08c"],["#a9c8e8",1.5,"#8fa9bf"],["#b9a2ff",1.35,"#8272ad"],["#9a7486",1.05,"#4a3a48"]];
-  let pullT=1, pullC=/[?&]still=1/.test(location.search)?1:2.8;
+  let pullT=1, pullC=/[?&]still=1/.test(location.search)?1:.95   /* 开场不再从很远处慢慢推近:一进来就是整岛一屏(2026-12-09 走查:点第一下后镜头才变近,看不懂) */;
   /* 被龙毁掉的房子:1 掀了屋顶,2 压塌,3 着火。打退龙以后照常画,等于自动修好 */
   function mWreck(p,x,y,z,type,k,s){ const g=grp(p,x,y,z,s);
     if(type===1){ box(g,0,0,30,30,15,WALL); box(g,0,0,26,26,1,"#6b5a45",15,false); const r=roof(g,26,10,34,34,0,16,RF); r.rotation.z=1.1; r.position.y=9; mRock(g,-14,2,18,4,"#c9c0a4"); }
@@ -1586,7 +1586,7 @@ const G3=(function(){
   const BORNTILE=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
   function heroSpot(){ const t=nextTask().n; if(!t) return {x:CX+40,z:CY+70}; if(!(t.y>GROUND.y0-30)) return {x:t.x-30,z:t.y+34}; return t.type==="pal"?{x:t.x-38,z:t.y+16}:{x:t.x+38,z:t.y+24}; }
   function bornCam(){ return {x:GROUND.x0+GROUND.w/2, y:GROUND.y0+GROUND.h/2+36, pull:BORNPULL, yaw:BORNYAW}; }   /* 出生岛阶段镜头固定、整座岛一屏看全 */
-  var BORNPULL=.8, BORNYAW=.75, BORNW=385; function bornCamOld(){ const t=nextTask().n, h=heroSpot(), st=gstage(); return {x:(t.x+h.x)/2-6, y:(t.y+h.z)/2-6, pull:t.type==="pal"?.46:[.56,.56,.6,.6,.66,.66][Math.min(5,st)], yaw:[-.1,-.05,.09,.13,-.06,.04][Math.min(5,st)]}; } let W0=0;
+  var BORNPULL=.8, BORNYAW=.75, BORNW=480; function bornCamOld(){ const t=nextTask().n, h=heroSpot(), st=gstage(); return {x:(t.x+h.x)/2-6, y:(t.y+h.z)/2-6, pull:t.type==="pal"?.46:[.56,.56,.6,.6,.66,.66][Math.min(5,st)], yaw:[-.1,-.05,.09,.13,-.06,.04][Math.min(5,st)]}; } let W0=0;
   const hT=y=>{ const a=CAMPY+1.6*CH, t=Math.max(0,Math.min(1,(y-a)/(GROUND.y0-a))); return GY*t*t*(3-2*t); };
   const stat=new T.Group(); scene.add(stat); const ISL=[];   /* 远处装饰用的小浮岛;压到真岛上空或脚下的藏起来,不穿模 */
   { const m=new T.Mesh(GEO.plane,new T.MeshBasicMaterial({map:farT})); m.rotation.x=-Math.PI/2; m.scale.set(20000,20000,1); m.position.set(CAMPX,-2400,CAMPY); stat.add(m); }
@@ -1599,7 +1599,7 @@ const G3=(function(){
        岛形是一整片不规则草地,西侧是一道整齐的断口(从大岛上断下来的);三个地标各占一段路:坠落坑(起点)、半塌石门(第 2 处旁)、起飞石台加一棵大树(终点) */
     const N0=(typeof areas!=="undefined"&&areas[0]&&areas[0].nodes)||[], RX=gx+2, busy=(x,z,m)=>N0.some(n=>Math.abs(n.x-x)<n.cw/2+(m||8)&&Math.abs(n.y-z)<n.ch/2+(m||8))||Math.abs(x-RX)<15;
     TERZ=-1e9;
-    const TZ=z=>TOP, GRS="#93b98a", GRS2="#6f9a6b", ROCK="#7f8a94", ROCK2="#667380", STONE="#f3f1e6";
+    const TZ=z=>TOP, GRS="#93b98a", GRS2="#6f9a6b", ROCK="#7f8a94", ROCK2="#667380", STONE="#fffdf3";
     for(let i=0;i<12;i++){ const a=i/12*6.283; puff(GST,gx+Math.cos(a)*(W*.72+fx(i)*90),GY-120-fx(i*3)*90,gz+Math.sin(a)*(H*.66+fx(i+4)*90),360,140,1+i%2); }
     for(let i=0;i<5;i++) puff(GST,gx+(fx(i*11)-.5)*W*.8,GY-300-fx(i)*80,gz+(fx(i*13)-.5)*H*.8,520,200,2);
     for(let i=0;i<26;i++){ const a=fx(i*3.3)*6.283, r=W*.6+fx(i*1.9)*W*4.2; puff(GST,gx+Math.cos(a)*r,GY-520-fx(i*2.7)*260,gz+Math.sin(a)*r,900+fx(i)*600,360,i%3?1:2); }
@@ -1617,7 +1617,7 @@ const G3=(function(){
     /* 草地深浅:只 4 块,颜色差得很小 */
     [[96,120,34],[60,-40,26],[-60,150,24],[-50,-150,22]].forEach((q,i)=>{ const o=mesh(GEO.disc,"#a0c496",q[2],1,q[2]*.7,gx+q[0],TOP+.1+i*.004,gz+q[1],GST,false); o.rotation.y=fx(i)*3; });
     /* 石板路:画面里最亮的一条,从坠落坑一直到起飞石台 */
-    { const z0=gz-150, z1=gz+178, n=Math.floor((z1-z0)/16); for(let i=0;i<=n;i++){ const z=z0+(z1-z0)*i/n, w=23+fx(i*3)*7, o=box(GST,RX+Math.sin(i*.9)*3.5,z,w,12+fx(i)*2.5,1.3,i%4===2?"#e6e6da":STONE,TOP-.2,false); o.rotation.y=(fx(i*5)-.5)*.3; } }
+    { const z0=gz-150, z1=gz+178, n=Math.floor((z1-z0)/16); for(let i=0;i<=n;i++){ const z=z0+(z1-z0)*i/n, w=29+fx(i*3)*7, o=box(GST,RX+Math.sin(i*.9)*3,z,w,12.5+fx(i)*2.5,1.5,i%4===2?"#f3f0e2":STONE,TOP-.2,false); o.rotation.y=(fx(i*5)-.5)*.3; } }
     /* 沿路几处的小圆石台:怪一块、笼子一块;打完的那块由动态层盖一块亮的 */
     N0.forEach(n=>{ if(!(n.y>GROUND.y0-30)) return; const pal=n.type==="pal", r=pal?15:17; mesh(GEO.disc,pal?"#c2bccb":"#cfd3cb",r,1,r,n.x,TOP+.25,n.y,GST,false); if(Math.abs(n.x-RX)>r+10) box(GST,(n.x+RX)/2,n.y,Math.abs(n.x-RX)-r,9,1.1,"#e6e6da",TOP-.25,false); });
     /* 花草只沿路边一窄条 */
@@ -1634,16 +1634,16 @@ const G3=(function(){
       { let x=cx-14, z=cz-6, a=-2.78; const len=92, n=5; for(let i=0;i<n;i++){ const l=len/n, nx=x+Math.cos(a)*l, nz=z+Math.sin(a)*l, mx=(x+nx)/2, mz=(z+nz)/2, k=1-i/n*.6; const d=mesh(GEO.box,dkM,l+2,.5,9*k,mx,TOP+.35,mz,GST,false); d.rotation.y=-a; const g=mesh(GEO.box,glow,l+1,.5,3.6*k,mx,TOP+.6,mz,GST,false); g.rotation.y=-a; x=nx; z=nz; a+=(fx(i*7.7)-.5)*.5; } }
       mRock(GST,cx-30,TOP+2,cz+14,7,"#aab3b3"); mRock(GST,cx+34,TOP+1,cz-10,5,"#cfd6d4"); }
     /* 地标二:半塌的石门(第 2 处旁,靠断口一侧) */
-    { const g=grp(GST,gx-84,TOP,gz+34,2.1); g.rotation.y=.42; box(g,-13,0,7,7,26,"#ece4cb"); box(g,13,0,7,7,15,"#e2d9bf"); const l=box(g,-3,0,24,7,6,"#d6cdb2",25); l.rotation.z=-.22; box(g,21,7,13,6,5,"#d6cdb2"); mesh(GEO.box,glow,3,1.2,3,-13,26.6,0,g,false); }
+    { const g=grp(GST,gx-80,TOP,gz+40,2.7); g.rotation.y=.42; box(g,-13,0,7,7,26,"#ece4cb"); box(g,13,0,7,7,15,"#e2d9bf"); const l=box(g,-3,0,24,7,6,"#d6cdb2",25); l.rotation.z=-.22; box(g,21,7,13,6,5,"#d6cdb2"); mesh(GEO.box,glow,3,1.2,3,-13,26.6,0,g,false); }
     /* 断口边上 3 块石头 */
     [[-112,150],[-120,-10],[-102,-128]].forEach((q,i)=>mRock(GST,gx+q[0],TOP-1+fx(i)*4,gz+q[1],8+fx(i*2)*6,i%2?ROCK:"#aab3b3"));
     /* 地标三:起飞石台(终点)和它旁边的一棵大树 */
-    { const x=RX, z=gz-176, y=TOP-.2; PAD={x:x,z:z}; mesh(GEO.cyl,"#e6dfcc",24,5,24,x,y+2.5,z,GST); mesh(GEO.cyl,"#d8d0bb",18.5,2,18.5,x,y+6,z,GST); const r=mesh(GEO.ring,"#bfeee6",15.5,1,15.5,x,y+7.3,z,GST,false); r.receiveShadow=false; { const dm=mesh(GEO.box,"#bfeee6",7,.5,7,x,y+7.2,z,GST,false); dm.rotation.y=Math.PI/4; }
+    { const x=RX, z=gz-176, y=TOP-.2; PAD={x:x,z:z}; mesh(GEO.cyl,"#efe8d5",30,5,30,x,y+2.5,z,GST); mesh(GEO.cyl,"#d8d0bb",23,2,23,x,y+6,z,GST); const r=mesh(GEO.ring,"#bfeee6",19,1,19,x,y+7.3,z,GST,false); r.receiveShadow=false; { const dm=mesh(GEO.box,"#bfeee6",7,.5,7,x,y+7.2,z,GST,false); dm.rotation.y=Math.PI/4; }
       mTree(GST,gx+58,TOP-2,gz-172,3.1,false,2); }
     mTree(GST,gx+128,TOP-2,gz+118,1.7,false,1); mTree(GST,gx+112,TOP-2,gz-26,1.4,false,2);
     /* 远处只留两样:暗淡的天空之心那块岛(下一站),和更远的龙巢(紫色光晕) */
     { FARG=new T.Group(); GST.add(FARG); const hx=gx-30, hz=gz-H*1.2, hY=GY+40; const hh=new T.Sprite(heartDimM); hh.position.set(hx,hY+70,hz); hh.scale.set(220,220,1); FARG.add(hh); const hc=new T.Sprite(heartHaloM); hc.position.set(hx,hY+70,hz); hc.scale.set(200,250,1); FARG.add(hc); { const g=mesh(GEO.gem,new T.MeshBasicMaterial({color:"#8fb8c8"}),14,24,14,hx,hY+62,hz,FARG,false); g.receiveShadow=false; } mIslet(FARG,hx,hY,hz,2.8);
-      const nx=gx+W*.62, nz=gz-H*1.75, nY=GY+150; mIslet(FARG,nx,nY,nz,1.7,true); const ph=new T.Sprite(new T.SpriteMaterial({map:puffT,color:"#a45cf0",transparent:true,opacity:.6,depthWrite:false})); ph.position.set(nx,nY+40,nz); ph.scale.set(280,220,1); FARG.add(ph); NESTGLOW=ph;
+      const nx=gx+W*.56, nz=gz-H*1.3, nY=GY+60; mIslet(FARG,nx,nY,nz,1.7,true); const ph=new T.Sprite(new T.SpriteMaterial({map:puffT,color:"#a45cf0",transparent:true,opacity:.6,depthWrite:false})); ph.position.set(nx,nY+40,nz); ph.scale.set(280,220,1); FARG.add(ph); NESTGLOW=ph;
       const dg=mDragon(FARG,nx-10,nY+46,nz+20,.42,-1.1,3); dg.traverse(o=>{ if(o.isMesh){ o.castShadow=false; } }); } }
 
   /* 随进度重画的部分 */
@@ -1891,11 +1891,11 @@ const G3=(function(){
     if(S.hq===0){ const sp=heroSpot(), n3=GP.filter(id=>S.done[id]).length, gcx=GROUND.x0+GROUND.w/2, gcz=GROUND.y0+GROUND.h/2;
       if(!HERO) HERO={x:gcx+GROUND.w*.22,z:gcz+GROUND.h*.3};
       if(STILL){ HERO.x=sp.x; HERO.z=sp.z; }
-      const hg=mHero(dyn,HERO.x,hy(HERO.z)+4.4,HERO.z,3.3), ring=new T.Mesh(GEO.ring,new T.MeshBasicMaterial({color:"#ffd65a",transparent:true,opacity:.9,depthWrite:false})); ring.scale.set(21,1,21); dyn.add(ring);
+      const hg=mHero(dyn,HERO.x,hy(HERO.z)+4.4,HERO.z,born()?4.4:3.3), ring=new T.Mesh(GEO.ring,new T.MeshBasicMaterial({color:"#ffd65a",transparent:true,opacity:.9,depthWrite:false})); ring.scale.set(21,1,21); dyn.add(ring);
       const hl=new T.Sprite(haloM); hl.scale.set(104,104,1); dyn.add(hl); blob(dyn,HERO.x,hy(HERO.z)+4.6,HERO.z,9);
       const fl=[]; for(let i=0;i<n3;i++){ if(!i){ fl.push(mDrake(dyn,HERO.x,0,HERO.z,2.6)); continue; } const c=card(dyn,"pal",HERO.x,0,HERO.z,30,false,["spark","cloud","seal"][fl.length%3]); hops.pop(); fl.push(c); } let air=0, head=0;
       const intro=!STILL&&!n3&&!S.done.L0m0&&now-T0<2600, fly=FLY; let lt=0;
-      lab(`<span class="pl" id="heroTag">你</span>`,HERO.x,hy(HERO.z)+84,HERO.z); const tag=labs[labs.length-1]; let sbl=null; if(SAYB&&now-SAYB.t0<SAYB.ms){ lab(`<span class="say">${SAYB.t}</span>`,HERO.x,hy(HERO.z)+128,HERO.z); sbl=labs[labs.length-1]; }   /* 小飞龙头顶说话 */
+      lab(`<span class="pl" id="heroTag">你</span>`,HERO.x,hy(HERO.z)+(born()?106:84),HERO.z); const tag=labs[labs.length-1]; let sbl=null; if(SAYB&&now-SAYB.t0<SAYB.ms){ lab(`<span class="say">${SAYB.t}</span>`,HERO.x,hy(HERO.z)+128,HERO.z); sbl=labs[labs.length-1]; }   /* 小飞龙头顶说话 */
       if(intro){ pullT=.6; setTimeout(()=>{ dirty=true; },2650-(now-T0)); }
       const dust=new T.Mesh(GEO.ring,new T.MeshBasicMaterial({color:"#fff6da",transparent:true,opacity:0,depthWrite:false})); dyn.add(dust);
       anims.push(t=>{ const dt=lt?Math.min(.1,t-lt):0; lt=t; let fy=0, lie=0;
