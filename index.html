@@ -221,7 +221,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 14:15</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 14:34</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -308,12 +308,21 @@ const areas = [];
 L.forEach(cf=>{ const lv=cf.lv, a={lv,cf,nodes:[],dir:lv%2===0?1:-1,w:G-28,h:CH-28,kind:lv===0?"road":"islet"};
   if(lv===MAXLV){ a.w=G*1.5; a.h=CH; } else if(lv>=1){ const q=SLOT[lv]; if(q[0]===0) a.w=G*KC-28; if(q[1]===0) a.h=CH*KC-28; } areas.push(a); });
 function areaState(a){ return a.lv===0?"mine":(S.hq<a.lv?(a.lv===S.hq+1?"next":"far"):(bossDone(a.lv)?"mine":"open")); }
+/* 还没拉回来的岛停在哪:一次算好、之后不变。每座岛顺着自己的方向往外推,直到不压着营地最后的范围、龙巢和巨龙、别的远处的岛;正北那一列偏到两侧,不挡在龙巢前面 */
+const FARP={};
+function farPos(lv){ if(FARP[1]) return FARP[lv]; const R=[], M=46, hit=(x,y,w,h)=>R.some(r=>Math.abs(r[0]-x)<(r[2]+w)/2+M&&Math.abs(r[1]-y)<(r[3]+h)/2+M);
+  R.push([CAMPX,CAMPY,5*G+2*EX+40,5*CH+2*EY+40]); { const [ni,nj]=SLOT[MAXLV]; R.push([CAMPX+ni*G,CAMPY+nj*CH,G*1.5+420,CH+260]); }
+  for(let k=1;k<MAXLV;k++){ const a=areas[k], [i,j]=SLOT[k]; let dx=Math.sign(i), dy=Math.sign(j); if(i===0&&j<0) dx=(k%2?1:-1)*1.15;
+    const jx=(hsh(k*3+1)-.5)*G*.8, jy=(hsh(k*5+2)-.5)*CH*.6; let cx=0, cy=0;
+    for(let f=FARF+2.2*hsh(k), n=0;n<80;n++,f+=.12){ cx=CAMPX+(i+dx*f)*G+Math.sign(i)*EX+jx; cy=CAMPY+(j+dy*f)*CH+Math.sign(j)*EY+jy; if(!hit(cx,cy,a.w,a.h)) break; }
+    R.push([cx,cy,a.w,a.h]); FARP[k]=[cx,cy]; }
+  return FARP[lv]; }
 function place(){ areas.forEach(a=>{
   if(a.lv===0){ const q=gmap(GROUND.x0+GROUND.w/2,GROUND.y0+GROUND.h/2); a.x0=0; a.y0=0; a.cx=q[0]; a.cy=q[1]; a.st="mine"; }
   else { const [i,j]=SLOT[a.lv], st=areaState(a); let f=a.lv===MAXLV||st==="mine"?0:(S.hq===0?(i===0&&j>0?3.7:FAR0+1.6*hsh(a.lv)):(FARF+2.2*hsh(a.lv)));   /* 轮到的岛也留在远处:先飞过去清完怪,天空之心才把它拉过来 */   // 七步流程:没建营地时四周没有岛;升级把轮到的岛吸到边上隔一道缝;解放后并上 // 地块连成一片,不再飘在远处
     if(i===0&&j===1&&f>1) f=1;
     a.cx=CAMPX+(i+Math.sign(i)*f)*G+Math.sign(i)*EX; a.cy=CAMPY+(j+Math.sign(j)*f)*CH+Math.sign(j)*EY;
-    if(f>NEARF+.01&&a.lv!==MAXLV&&!(S.hq===0&&i===0&&j>0)){ a.cx+=(hsh(a.lv*3+1)-.5)*G*.8; a.cy+=(hsh(a.lv*5+2)-.5)*CH*.6; }   /* 没轮到的岛远近不一、左右错开 */ a.x0=a.cx-a.w/2; a.y0=a.cy-a.h/2; a.st=st; }
+    if(f>NEARF+.01&&a.lv!==MAXLV&&!(S.hq===0&&i===0&&j>0)){ a.cx+=(hsh(a.lv*3+1)-.5)*G*.8; a.cy+=(hsh(a.lv*5+2)-.5)*CH*.6; }   /* 没轮到的岛远近不一、左右错开 */ if(S.hq>=1&&st!=="mine"&&a.lv!==MAXLV){ const q=farPos(a.lv); a.cx=q[0]; a.cy=q[1]; } a.x0=a.cx-a.w/2; a.y0=a.cy-a.h/2; a.st=st; }
   a.nodes.forEach(n=>{ n.x=a.x0+n.ox; n.y=a.y0+n.oy; if(a.lv===0&&n.oy>GROUND.y0-30){ const q=gmap(n.x,n.y); n.x=q[0]; n.y=q[1]; } }); }); }
 const RAIDS = CFG.raids;
 /* 来袭:三只龙各带一种属性,最后巨龙本体 */
@@ -1131,34 +1140,50 @@ const G3=(function(){
       const ph=fx(x+z)*6; anims.push(t=>{ const u=Math.sin(t*3.2+ph), h=Math.abs(Math.sin(t*2.3+ph)); b.scale.set(1+u*.045,1-u*.06,1+u*.045); b.position.y=h*h*3.2; b.rotation.z=Math.sin(t*1.6+ph)*.06; au.scale.setScalar((boss?46:38)*(1+.12*Math.sin(t*2+ph))); }); }
     return g; }
   /* 每座浮岛自己的地形元素。同一套风化浅石、苔绿、木色;高的东西只放在背面两条边,不挡岛上的怪和帕萌 */
+  const TFIT={};
   function terrain(lg,d){ const SC=1.4, g=grp(lg,d.x,4.3-3*SC,d.z,SC), hw=(d.w/2-20)/SC, hh=(d.h/2-20)/SC, P=(u,v)=>[u*hw,v*hh], k=(d.lv-1)%17,   /* 物件整体放大 1.4 倍,位置仍按岛的大小摆 */ S1="#cfd0c6", S2="#9aa39c", WD="#9a6a42", GR="#8fae6a";
-    const bx=(u,v,w,dz,h,c,y)=>{ const p=P(u,v); return box(g,p[0],p[1],w,dz,h,c,y==null?3:y,h>2); }, rk=(u,v,sz,c)=>{ const p=P(u,v); return mRock(g,p[0],3+sz*.25,p[1],sz,c); }, tr=(u,v,sz,gold,grn)=>{ const p=P(u,v); mTree(g,p[0],3,p[1],sz,gold,grn); };
-    const cy=(u,v,r,h,c,y)=>{ const p=P(u,v); return mesh(GEO.cyl,c,r,h,r,p[0],(y==null?3:y)+h/2,p[1],g,h>2); }, cn=(u,v,r,h,c,y)=>{ const p=P(u,v); return mesh(GEO.cone,c,r,h,r,p[0],(y==null?3:y)+h/2,p[1],g); }, gm=(u,v,sz,c,y)=>{ const p=P(u,v), o=mesh(GEO.gem,c,sz,sz*1.9,sz,p[0],(y==null?3:y)+sz*1.3,p[1],g); o.rotation.z=(fx(u*7+v*3+d.lv)-.5)*.5; return o; };
+    /* 不穿模:每件立着的东西先找空地——避开怪和房子的位置、帕萌、主角和小飞龙站的位置、壁画石碑、已经放下的别的物件;原位放不下就挪到最近的空地,再不行缩小,还不行就不放。贴地的色块不算。 */
+    const OB=[], PR=[], LX=d.w/2/SC-2, LZ=d.h/2/SC-2, A=d.a;
+    if(A){ A.nodes.forEach(n=>{ const x=(n.ox-A.w/2)/SC, z=(n.oy-A.h/2)/SC; const so=spotOff(n); OB.push([x,z,(n.type==="pal"?15:(n.type==="boss"?38:29))/SC]); OB.push([x+so[0]/SC,z+so[1]/SC,26/SC]); }); OB.push([(-d.w/2-5)/SC,(d.h/2+5)/SC,11/SC]); }
+    const free=(x,z,rx,rz)=>{ if(Math.abs(x)+rx>LX||Math.abs(z)+rz>LZ) return false;
+      for(const o of OB){ const dx=Math.max(Math.abs(o[0]-x)-rx,0), dz=Math.max(Math.abs(o[1]-z)-rz,0); if(dx*dx+dz*dz<o[2]*o[2]) return false; }
+      for(const q of PR){ if(Math.abs(q[0]-x)<q[2]+rx+.6&&Math.abs(q[1]-z)<q[3]+rz+.6) return false; } return true; };
+    const fit=(x,z,rx,rz)=>{ for(const s of [1,.8,.64,.5,.4,.32]){ const a=rx*s, b=rz*s; if(a>LX||b>LZ) continue; const x0=Math.max(-LX+a,Math.min(LX-a,x)), z0=Math.max(-LZ+b,Math.min(LZ-b,z));
+        if(free(x0,z0,a,b)){ PR.push([x0,z0,a,b]); return [x0,z0,s]; }
+        let best=null, bd=1e9; for(let gx=-LX+a;gx<=LX-a+.01;gx+=4) for(let gz=-LZ+b;gz<=LZ-b+.01;gz+=4){ const dd=(gx-x)*(gx-x)+(gz-z)*(gz-z); if(dd<bd&&free(gx,gz,a,b)){ bd=dd; best=[gx,gz]; } }
+        if(best){ PR.push([best[0],best[1],a,b]); return [best[0],best[1],s]; } } return null; };
+    let cur=null, org=[0,0], fi=0; const FC=TFIT[d.lv]||(TFIT[d.lv]=[]);
+    const at=(u,v,rx,rz,fn)=>{ if(cur) return fn(); const p0=P(u,v), i=fi++; let q=FC[i]; if(q===undefined) q=FC[i]=fit(p0[0],p0[1],rx,rz); if(!q) return; cur=grp(g,q[0],3*(1-q[2]),q[1],q[2]); org=p0; try{ fn(); } finally{ cur=null; org=[0,0]; } };
+    const L=(u,v)=>{ const p=P(u,v); return [p[0]-org[0],p[1]-org[1]]; }, GG=()=>cur||g;
+    const bx=(u,v,w,dz,h,c,y)=>{ if(!cur&&h>1) return at(u,v,w/2,dz/2,()=>bx(u,v,w,dz,h,c,y)); const p=L(u,v); return box(GG(),p[0],p[1],w,dz,h,c,y==null?3:y,h>2); }, rk=(u,v,sz,c)=>{ if(!cur) return at(u,v,sz*.55,sz*.5,()=>rk(u,v,sz,c)); const p=L(u,v); return mRock(GG(),p[0],3+sz*.25,p[1],sz,c); }, tr=(u,v,sz,gold,grn)=>{ if(!cur) return at(u,v,8*sz,8*sz,()=>tr(u,v,sz,gold,grn)); const p=L(u,v); mTree(GG(),p[0],3,p[1],sz,gold,grn); };
+    const cy=(u,v,r,h,c,y)=>{ if(!cur&&h>1) return at(u,v,r,r,()=>cy(u,v,r,h,c,y)); const p=L(u,v); return mesh(GEO.cyl,c,r,h,r,p[0],(y==null?3:y)+h/2,p[1],GG(),h>2); }, cn=(u,v,r,h,c,y)=>{ if(!cur) return at(u,v,r,r,()=>cn(u,v,r,h,c,y)); const p=L(u,v); return mesh(GEO.cone,c,r,h,r,p[0],(y==null?3:y)+h/2,p[1],GG()); }, gm=(u,v,sz,c,y)=>{ if(!cur) return at(u,v,sz,sz,()=>gm(u,v,sz,c,y)); const p=L(u,v), o=mesh(GEO.gem,c,sz,sz*1.9,sz,p[0],(y==null?3:y)+sz*1.3,p[1],GG()); o.rotation.z=(fx(u*7+v*3+d.lv)-.5)*.5; return o; };
     const BK=[[-1,-1],[-.55,-1],[-.1,-1],[.4,-1],[.9,-1],[-1,-.5],[-1,0],[-1,.5],[-1,.95]];     /* 背面两条边上的点位 */
     const elem=(c,c2)=>{ [[-.9,-.9,7],[-.45,-1,5],[-1,-.4,5.5],[.85,-.95,4.5],[-.95,.8,4.5]].forEach(q=>gm(q[0],q[1],q[2],c)); [[-.6,-.6],[.5,-.7],[-.7,.4],[.7,.8]].forEach((q,i)=>bx(q[0],q[1],22-i*3,16-i*2,.7,c2,3.1)); };
+    /* 四种主元素:每座岛归一种,前角立同款元素石碑,脚下点同色。石碑最先放,占住前角 */
+    const EL=[1,1,2,0,0,3,0,2,0,3,1,2,1,0,2,2,3][k], EC=["#5fb7e8","#c9a877","#ffd84a","#ff8a3c"][EL];
+    at(.95,.95,5.5,5.5,()=>{ bx(.95,.95,7,7,15,S1); bx(.95,.95,9.4,9.4,2,S2,18); gm(.95,.95,4.4,EC,20.5); }); [[.45,.95,16,9],[.95,.45,9,16]].forEach(q=>bx(q[0],q[1],q[2],q[3],.7,EC,3.05));
     switch(k){
-      case 0: BK.forEach((q,i)=>tr(q[0],q[1],1+(i%3)*.18,false,i%2?1:2)); bx(-.5,-.5,hw*.62,hh*.5,1.6,WD,10); [[-.8,-.8],[-.2,-.8],[-.8,-.2],[-.2,-.2]].forEach(q=>cy(q[0],q[1],2.6,7,"#7a5230")); bx(-.5,-.2,hw*.2,3,1.2,WD,5.5); cy(.85,.9,6,3,"#8a6a48"); cy(.6,.95,4.5,2.4,"#8a6a48"); break;      /* 林台:背面一排密林、架起来的木台、树桩 */
-      case 1: bx(-.6,-.8,hw*.8,hh*.42,16,S2); bx(-.75,-.9,hw*.45,hh*.22,10,S1,19); cy(-.15,-.95,11,38,S1); cy(-.15,-.95,14,2.4,S2,41); cn(-.15,-.95,15,10,S2,43.4); bx(-.6,-.55,hw*.5,2.4,5,S1,19); rk(.9,-.9,9,S2); rk(-1,.6,8,S1); break;      /* 瞭望崖:背面一段石崖、崖边的瞭望石塔 */
-      case 2: rk(-.75,-.8,40,"#8d8676"); rk(-.3,-.95,24,"#a39c8b"); bx(-.52,-.52,15,5,13,"#2e2a2a"); bx(-.52,-.5,19,5,2.4,WD,16); [-.66,-.38].forEach(u=>bx(u,-.5,2.6,5,13,WD)); [0,1,2,3,4].forEach(i=>bx(-.4+i*.14,-.3+i*.1,9,2.4,.8,WD,3.1)); gm(.85,-.9,5,"#c9a85a"); gm(-.95,.3,4,"#c9a85a"); gm(-.95,.55,3,"#5fb7b0"); break;      /* 矿洞口:石丘、木框洞口、枕木、露头的矿石 */
-      case 3: [0,1,2].forEach(i=>{ const h=15-i*5, v=-.84+i*.3; bx(-.05,v,hw*1.7,hh*.27,h,i%2?"#b7d48a":"#9cc677"); bx(-.05,v+.15,hw*1.72,2.2,h+1,S1); }); bx(-.05,-.84,hw*1.5,hh*.1,.6,"#8fd3e8",18.1); [-.7,-.2,.3,.75].forEach((u,i)=>cn(u,-.54,3.4,5,"#e9d27a",13)); break;      /* 梯田台:背面三级梯田,石头田埂,最上一级有水 */
-      case 4: [[-.6,-.6,30],[.5,-.7,22],[-.75,.45,20],[.6,.75,16]].forEach(q=>cy(q[0],q[1],q[2],.7,"#6f9a8a",3.1)); [[-.9,-.9],[-.8,-.75],[-.35,-.95],[-.95,.2],[-.9,.3],[.8,-.95]].forEach(q=>{ cy(q[0],q[1],.9,11,"#7c8f4e"); cy(q[0],q[1],1.8,3.4,"#6a4a2a",12); }); cy(-.2,-.9,2.6,22,"#6b5a4a"); bx(-.12,-.9,10,1.6,1.6,"#6b5a4a",18); rk(-1,-.4,8,"#7d8a72"); break;      /* 沼泽:水洼、蒲草、枯树 */
-      case 5: cn(-.6,-.7,58,36,"#5d5560"); cn(-.6,-.7,20,8,"#ff8a3c",30); rk(.2,-.95,13,"#4e4852"); rk(-1,.2,11,"#4e4852"); rk(.9,-.85,8,"#4e4852"); [[-.2,-.35,26,2.4],[-.05,-.2,2.4,20],[-.75,.1,18,2.4]].forEach(q=>bx(q[0],q[1],q[2],q[3],.6,"#ff8a3c",3.1)); break;      /* 火山脚:背面一座小火山锥、黑石、地上的熔岩缝 */
-      case 6: BK.filter((q,i)=>i%2===0).forEach((q,i)=>tr(q[0],q[1],1.15+(i%2)*.2,false,2)); [[-.55,-.95,14],[-1,-.3,12],[.65,-.95,10]].forEach(q=>{ const o=rk(q[0],q[1],q[2],S2), p=P(q[0],q[1]); mesh(GEO.ball,"#f4f8fb",q[2]*.8,q[2]*.35,q[2]*.8,p[0],3+q[2]*.62,p[1],g,false); }); [[-.5,-.5,28,18],[.5,-.7,20,14],[-.7,.5,18,22]].forEach(q=>bx(q[0],q[1],q[2],q[3],.7,"#f4f8fb",3.1)); break;      /* 北崖:松树、积雪的石头、雪地 */
-      case 7: { const c=P(-.5,-.5); [0,1,2,3,4,5,6].forEach(i=>{ const a=i*.9, h=12+(i%3)*6; box(g,c[0]+Math.cos(a)*30,c[1]+Math.sin(a)*30,5,5,h,i%2?S1:S2,3); }); const r=mesh(GEO.ring,crestOff,22,1,22,c[0],3.3,c[1],g,false), r2=mesh(GEO.ring,crestOff,12,1,12,c[0],3.3,c[1],g,false); r.receiveShadow=r2.receiveShadow=false; gm(-.5,-.5,4,"#e9d27a",6); bx(-.5,-.5,9,9,3,S1); } break;      /* 望星岬:一圈立石、地上的星盘 */
+      case 0: at(-.5,-.5,hw*.31,hh*.25,()=>{ bx(-.5,-.5,hw*.62,hh*.5,1.6,WD,10); [[-.8,-.8],[-.2,-.8],[-.8,-.2],[-.2,-.2]].forEach(q=>cy(q[0],q[1],2.6,7,"#7a5230")); bx(-.5,-.2,hw*.2,3,1.2,WD,5.5); }); BK.forEach((q,i)=>tr(q[0],q[1],1+(i%3)*.18,false,i%2?1:2)); cy(.85,.9,6,3,"#8a6a48"); cy(.6,.95,4.5,2.4,"#8a6a48"); break;      /* 林台:背面一排密林、架起来的木台、树桩 */
+      case 1: at(-.6,-.72,hw*.4,hh*.3,()=>{ bx(-.6,-.8,hw*.8,hh*.42,16,S2); bx(-.75,-.9,hw*.45,hh*.22,10,S1,19); bx(-.6,-.55,hw*.5,2.4,5,S1,19); }); at(-.15,-.95,15,15,()=>{ cy(-.15,-.95,11,38,S1); cy(-.15,-.95,14,2.4,S2,41); cn(-.15,-.95,15,10,S2,43.4); }); rk(.9,-.9,9,S2); rk(-1,.6,8,S1); break;      /* 瞭望崖:背面一段石崖、崖边的瞭望石塔 */
+      case 2: rk(-.75,-.8,40,"#8d8676"); rk(-.3,-.95,24,"#a39c8b"); at(-.52,-.52,11,5,()=>{ bx(-.52,-.52,15,5,13,"#2e2a2a"); bx(-.52,-.5,19,5,2.4,WD,16); [-.66,-.38].forEach(u=>bx(u,-.5,2.6,5,13,WD)); }); [0,1,2,3,4].forEach(i=>bx(-.4+i*.14,-.3+i*.1,9,2.4,.8,WD,3.1)); gm(.85,-.9,5,"#c9a85a"); gm(-.95,.3,4,"#c9a85a"); gm(-.95,.55,3,"#5fb7b0"); break;      /* 矿洞口:石丘、木框洞口、枕木、露头的矿石 */
+      case 3: at(-.05,-.54,hw*.87,hh*.45,()=>{ [0,1,2].forEach(i=>{ const h=15-i*5, v=-.84+i*.3; bx(-.05,v,hw*1.7,hh*.27,h,i%2?"#b7d48a":"#9cc677"); bx(-.05,v+.15,hw*1.72,2.2,h+1,S1); }); bx(-.05,-.84,hw*1.5,hh*.1,.6,"#8fd3e8",18.1); [-.7,-.2,.3,.75].forEach((u,i)=>cn(u,-.54,3.4,5,"#e9d27a",13)); }); break;      /* 梯田台:背面三级梯田,石头田埂,最上一级有水 */
+      case 4: [[-.6,-.6,30],[.5,-.7,22],[-.75,.45,20],[.6,.75,16]].forEach(q=>cy(q[0],q[1],q[2],.7,"#6f9a8a",3.1)); [[-.9,-.9],[-.8,-.75],[-.35,-.95],[-.95,.2],[-.9,.3],[.8,-.95]].forEach(q=>at(q[0],q[1],2,2,()=>{ cy(q[0],q[1],.9,11,"#7c8f4e"); cy(q[0],q[1],1.8,3.4,"#6a4a2a",12); })); at(-.2,-.9,7,3,()=>{ cy(-.2,-.9,2.6,22,"#6b5a4a"); bx(-.12,-.9,10,1.6,1.6,"#6b5a4a",18); }); rk(-1,-.4,8,"#7d8a72"); break;      /* 沼泽:水洼、蒲草、枯树 */
+      case 5: at(-.6,-.7,58,58,()=>{ cn(-.6,-.7,58,36,"#5d5560"); cn(-.6,-.7,20,8,"#ff8a3c",30); }); rk(.2,-.95,13,"#4e4852"); rk(-1,.2,11,"#4e4852"); rk(.9,-.85,8,"#4e4852"); [[-.2,-.35,26,2.4],[-.05,-.2,2.4,20],[-.75,.1,18,2.4]].forEach(q=>bx(q[0],q[1],q[2],q[3],.6,"#ff8a3c",3.1)); break;      /* 火山脚:背面一座小火山锥、黑石、地上的熔岩缝 */
+      case 6: BK.filter((q,i)=>i%2===0).forEach((q,i)=>tr(q[0],q[1],1.15+(i%2)*.2,false,2)); [[-.55,-.95,14],[-1,-.3,12],[.65,-.95,10]].forEach(q=>at(q[0],q[1],q[2]*.55,q[2]*.5,()=>{ rk(q[0],q[1],q[2],S2); const p=L(q[0],q[1]); mesh(GEO.ball,"#f4f8fb",q[2]*.8,q[2]*.35,q[2]*.8,p[0],3+q[2]*.62,p[1],GG(),false); })); [[-.5,-.5,28,18],[.5,-.7,20,14],[-.7,.5,18,22]].forEach(q=>bx(q[0],q[1],q[2],q[3],.7,"#f4f8fb",3.1)); break;      /* 北崖:松树、积雪的石头、雪地 */
+      case 7: at(-.5,-.5,34,34,()=>{ const c=L(-.5,-.5), gg=GG(); [0,1,2,3,4,5,6].forEach(i=>{ const a=i*.9, h=12+(i%3)*6; box(gg,c[0]+Math.cos(a)*30,c[1]+Math.sin(a)*30,5,5,h,i%2?S1:S2,3); }); const r=mesh(GEO.ring,crestOff,22,1,22,c[0],3.3,c[1],gg,false), r2=mesh(GEO.ring,crestOff,12,1,12,c[0],3.3,c[1],gg,false); r.receiveShadow=r2.receiveShadow=false; gm(-.5,-.5,4,"#e9d27a",6); bx(-.5,-.5,9,9,3,S1); }); break;      /* 望星岬:一圈立石、地上的星盘 */
       case 8: elem("#7fc8e8","#8fd3e8"); cy(-.6,-.6,26,.8,"#8fd3e8",3.2); break;      /* 水:水洼、蓝晶石 */
       case 9: elem("#ff8a3c","#e0703a"); rk(-.3,-.95,12,"#4e4852"); rk(-1,.1,10,"#4e4852"); break;      /* 火:熔岩地、橙晶石、黑石 */
-      case 10: BK.forEach((q,i)=>i%2?tr(q[0],q[1],1.1,false,1):cn(q[0],q[1],7,10,"#62bd50")); [[-.6,-.6],[-.3,-.8],[-.8,-.2],[.6,-.85],[-.85,.6]].forEach((q,i)=>{ cn(q[0],q[1],4,7,"#7fca5c"); const p=P(q[0]+.06,q[1]+.06); mesh(GEO.ball,i%2?"#fff3c4":"#f5b7c8",2.4,2,2.4,p[0],5,p[1],g,false); }); break;      /* 草:高草丛、花、绿树 */
-      case 11: [[-.9,-.9,30],[-.4,-1,22],[-1,-.35,24],[.8,-.95,18]].forEach(q=>{ cy(q[0],q[1],3,q[2],S1); cy(q[0],q[1],5,1.6,S2,3+q[2]); gm(q[0],q[1],3.4,"#ffd84a",5+q[2]); }); [[-.6,-.6,24,2],[-.6,-.6,2,24]].forEach(q=>bx(q[0],q[1],q[2],q[3],.6,"#ffd84a",3.1)); break;      /* 电:石柱顶着黄晶石、地上的电纹 */
-      case 12: bx(-.65,-.75,hw*.6,hh*.4,18,"#c9a877"); bx(-.75,-.85,hw*.34,hh*.22,10,"#b8966a",21); bx(.55,-.9,hw*.3,hh*.18,11,"#c9a877"); rk(-1,.3,14,"#b8966a"); rk(-.25,-.5,9,"#c9a877"); break;      /* 土:黄土台地、大石 */
-      case 13: [[-.85,-.9,14,34],[-.5,-1,10,24],[-1,-.45,11,26],[-.7,-.65,8,16],[.8,-.95,9,20],[-1,.6,8,16]].forEach(q=>cn(q[0],q[1],q[2],q[3],"#cfefff")); [[-.5,-.45,26,18],[.45,-.7,18,12]].forEach(q=>bx(q[0],q[1],q[2],q[3],.7,"#eaf7ff",3.1)); break;      /* 冰:冰锥、冰面 */
-      case 14: [[-.9,-.9,30],[-.4,-1,26],[-1,-.3,26],[.8,-.95,22]].forEach((q,i)=>{ cy(q[0],q[1],1.4,q[2],"#7a5230"); const p=P(q[0],q[1]); gm(q[0],q[1],3,"#ffd84a",3+q[2]); mesh(GEO.ball,"#eef2f6",9,4,7,p[0]+4,q[2]+14,p[1],g,false); }); [[-.6,-.55,16],[.5,-.7,11]].forEach(q=>{ const p=P(q[0],q[1]), r=mesh(GEO.ring,mat("#f3f6f4"),q[2],1,q[2],p[0],3.3,p[1],g,false); r.receiveShadow=false; }); break;      /* 风:风幡、地上的风纹 */
-      case 15: [[-.9,-.9,34],[-.4,-1,24],[-1,-.35,26],[.8,-.95,20]].forEach(q=>{ const p=P(q[0],q[1]); box(g,p[0],p[1],7,7,q[2],"#f3efe0",3); mesh(GEO.pyr,"#c9b27a",8,6,8,p[0],6+q[2],p[1],g,false); gm(q[0],q[1],2.6,"#ffd84a",10+q[2]); }); bx(-.55,-.55,26,26,.7,"#f3efe0",3.1); bx(-.55,-.55,14,14,.7,"#e9d27a",3.3); break;      /* 光:白石方尖碑、金顶 */
-      default: elem("#ff8a3c","#e0703a"); rk(-.3,-.95,15,"#4e4852"); rk(-1,.15,12,"#4e4852"); cn(-.65,-.7,26,18,"#5d5560"); break;      /* 暗:紫晶石、暗石 */
+      case 10: BK.forEach((q,i)=>i%2?tr(q[0],q[1],1.1,false,1):cn(q[0],q[1],7,10,"#62bd50")); [[-.6,-.6],[-.3,-.8],[-.8,-.2],[.6,-.85],[-.85,.6]].forEach((q,i)=>at(q[0],q[1],4.5,4.5,()=>{ cn(q[0],q[1],4,7,"#7fca5c"); const p=L(q[0]+.06,q[1]+.06); mesh(GEO.ball,i%2?"#fff3c4":"#f5b7c8",2.4,2,2.4,p[0],5,p[1],GG(),false); })); break;      /* 沃土:高草丛、花、绿树 */
+      case 11: [[-.9,-.9,30],[-.4,-1,22],[-1,-.35,24],[.8,-.95,18]].forEach(q=>at(q[0],q[1],5,5,()=>{ cy(q[0],q[1],3,q[2],S1); cy(q[0],q[1],5,1.6,S2,3+q[2]); gm(q[0],q[1],3.4,"#ffd84a",5+q[2]); })); [[-.6,-.6,24,2],[-.6,-.6,2,24]].forEach(q=>bx(q[0],q[1],q[2],q[3],.6,"#ffd84a",3.1)); break;      /* 电:石柱顶着黄晶石、地上的电纹 */
+      case 12: at(-.65,-.75,hw*.3,hh*.2,()=>{ bx(-.65,-.75,hw*.6,hh*.4,18,"#c9a877"); bx(-.75,-.85,hw*.34,hh*.22,10,"#b8966a",21); }); bx(.55,-.9,hw*.3,hh*.18,11,"#c9a877"); rk(-1,.3,14,"#b8966a"); rk(-.25,-.5,9,"#c9a877"); break;      /* 土:黄土台地、大石 */
+      case 13: [[-.85,-.9,14,34],[-.5,-1,10,24],[-1,-.45,11,26],[-.7,-.65,8,16],[.8,-.95,9,20],[-1,.6,8,16]].forEach(q=>cn(q[0],q[1],q[2],q[3],"#cfefff")); [[-.5,-.45,26,18],[.45,-.7,18,12]].forEach(q=>bx(q[0],q[1],q[2],q[3],.7,"#eaf7ff",3.1)); break;      /* 寒泉:冰锥、冰面 */
+      case 14: [[-.9,-.9,30],[-.4,-1,26],[-1,-.3,26],[.8,-.95,22]].forEach((q,i)=>at(q[0],q[1],8,6,()=>{ cy(q[0],q[1],1.4,q[2],"#7a5230"); const p=L(q[0],q[1]); gm(q[0],q[1],3,"#ffd84a",3+q[2]); mesh(GEO.ball,"#eef2f6",9,4,7,p[0]+4,q[2]+14,p[1],GG(),false); })); [[-.6,-.55,16],[.5,-.7,11]].forEach(q=>{ const p=P(q[0],q[1]), r=mesh(GEO.ring,mat("#f3f6f4"),q[2],1,q[2],p[0],3.3,p[1],g,false); r.receiveShadow=false; }); break;      /* 雷云:木杆顶着黄晶石和云、地上的风纹 */
+      case 15: [[-.9,-.9,34],[-.4,-1,24],[-1,-.35,26],[.8,-.95,20]].forEach(q=>at(q[0],q[1],5,5,()=>{ const p=L(q[0],q[1]), gg=GG(); box(gg,p[0],p[1],7,7,q[2],"#f3efe0",3); mesh(GEO.pyr,"#c9b27a",8,6,8,p[0],6+q[2],p[1],gg,false); gm(q[0],q[1],2.6,"#ffd84a",10+q[2]); })); bx(-.55,-.55,26,26,.7,"#f3efe0",3.1); bx(-.55,-.55,14,14,.7,"#e9d27a",3.3); break;      /* 雷光:白石方尖碑、金顶、黄晶石 */
+      default: elem("#ff8a3c","#e0703a"); rk(-.3,-.95,15,"#4e4852"); rk(-1,.15,12,"#4e4852"); cn(-.65,-.7,26,18,"#5d5560"); break;      /* 熔岩:橙晶石、黑石、小火山锥 */
     }
-    /* 四种主元素:每座岛归一种,前角立同款元素石碑,脚下点同色 */
-    const EL=[1,1,2,0,0,3,0,2,0,3,1,2,1,0,2,2,3][k], EC=["#5fb7e8","#c9a877","#ffd84a","#ff8a3c"][EL];
-    bx(.95,.95,7,7,15,S1); bx(.95,.95,9.4,9.4,2,S2,18); gm(.95,.95,4.4,EC,20.5); [[.45,.95,16,9],[.95,.45,9,16]].forEach(q=>bx(q[0],q[1],q[2],q[3],.7,EC,3.05));
-    if(EL===0) cy(.6,.62,11,.7,"#8fd3e8",3.05); else if(EL===1){ rk(.62,.95,7,"#c9a877"); rk(.95,.6,5,"#b8966a"); } else if(EL===2){ gm(.62,.97,2.6,"#ffd84a"); gm(.97,.62,2.2,"#ffd84a"); } else bx(.55,.7,18,2.4,.7,"#ff8a3c",3.05); }
+    if(EL===0) cy(.6,.62,11,.7,"#8fd3e8",3.05); else if(EL===1){ rk(.62,.95,7,"#c9a877"); rk(.95,.6,5,"#b8966a"); } else if(EL===2){ gm(.62,.97,2.6,"#ffd84a"); gm(.97,.62,2.2,"#ffd84a"); } else bx(.55,.7,18,2.4,.7,"#ff8a3c",3.05);
+    G3TERR[d.lv]={ob:OB.map(o=>o.slice()),pr:PR.map(o=>o.slice()),fc:FC.map(q=>q?q.slice():null)}; }
+  const G3TERR={};
 
   function mRuin(p,x,y,z,s){ const g=grp(p,x,y,z,s); box(g,0,0,30,30,11,"#cfc6b0"); box(g,-9,13,12,4,11,"#b9b09a",11); box(g,13,-8,4,12,9,"#a39a84",11); const b=box(g,2,-2,3,3,22,"#9a6a42",8); b.rotation.z=-.6; }
   GEO.spire=new T.LatheGeometry(Array.from({length:13},(_,i)=>{ const y=i/12; return new T.Vector2(.5*(1-Math.pow(y,2.3))+.012,y); }),10);   // 抛物线收尖的塔身
@@ -1210,7 +1235,7 @@ const G3=(function(){
     if(TR>=4){ (TR===5?[.3,-.25]:[.25]).forEach((tilt,i)=>{ const rr=(TR===5?38:30)-i*6, h=grp(top,0,gy-R*2.5-i*5,0), sp=grp(h,0,0,0); h.rotation.x=tilt; h.rotation.z=i?.5:0; mesh(GEO.tor,ST3,rr,rr,rr,0,0,0,sp);      // 飞起的石环,慢慢转
         [0,1,2].forEach(k=>mesh(GEO.box,GOLD,3.4,3.4,3.4,Math.cos(k*2.094)*rr,0,Math.sin(k*2.094)*rr,sp,false)); anims.push(t=>{ sp.rotation.y=t*(i?-.5:.4); }); }); }
     if(TR===5){ [2,4.5].forEach(r=>{ const b=mesh(GEO.cyl,beamM,r,900,r,0,gy+R*2.6+450,0,top,false); b.receiveShadow=false; }); }                                          // 18 级:一道光柱通到天上
-    [[-34,-46],[34,-46]].forEach(q=>{ mTree(g,q[0],1.6,q[1],1.1,false); mTree(g,q[0],1.6,q[1]+15,1,true); });   /* 树放到背面两角,不挡正面 */
+    /* 大本围墙里的树去掉:它压进围墙和角柱 */
     return g; }
   /* 建营地的画面:推近旧石台 → 石头亮起、碎石飞回 → 石台一层层升起 → 光圈扫过全岛 → 光柱冲天;点一下跳过 */
   var FOUND=null; const FS=1.5; const FHC=()=>typeof HEARTC!=="undefined"?HEARTC:"#7fe9ff";
@@ -1334,14 +1359,18 @@ const G3=(function(){
   const GM=["L0m0","L0m1","L0m2"], GP=["L0p0","L0p1","L0p2"], gstage=()=>GM.concat(GP).filter(id=>S.done[id]).length;
   let PAD=null, yawAdd=0, BT=null, FLY=null, WASBORN=false, HERO=null, SEEN={}, T0=0, SWOOP=0, LASTV=null;
   const NB=id=>areas[0].nodes.find(n=>n.id===id);
+  /* 骑着小飞龙停在目标旁边的位置:在目标四周挑一处离别的怪、房子、帕萌最远的空地(只看岛上点位,和进度无关,地形物件也按它让开) */
+  function spotOff(n){ if(n._so) return n._so; const a=areas[n.lv], C=[[-40,44],[40,44],[-46,0],[46,0],[-40,-44],[40,-44]]; let best=C[0], bs=-1;
+    for(const c of C){ const x=n.ox+c[0], z=n.oy+c[1]; if(x<12||x>a.w-12||z<12||z>a.h-12) continue; let m=1e9; a.nodes.forEach(o=>{ if(o!==n) m=Math.min(m,Math.hypot(o.ox-x,o.oy-z)); }); if(m>=48){ best=c; bs=m; break; } if(m>bs){ bs=m; best=c; } }
+    return n._so=best; }
   function heroSpot(){ const t=nextTask().n; if(!t) return {x:CX+40,z:CY+70}; if(!(t.y>GROUND.y0-30)) return {x:t.x-30,z:t.y+34}; return t.type==="pal"?{x:t.x-34,z:t.y+22}:{x:t.x-30,z:t.y+52}; }
   function bornCam(){ const t=nextTask().n, h=heroSpot(), st=gstage(); return {x:(t.x+h.x)/2-6, y:(t.y+h.z)/2-6, pull:t.type==="pal"?.46:[.56,.56,.6,.6,.66,.66][Math.min(5,st)], yaw:[-.1,-.05,.09,.13,-.06,.04][Math.min(5,st)]}; } let W0=0;
   const hT=y=>{ const a=CAMPY+1.6*CH, t=Math.max(0,Math.min(1,(y-a)/(GROUND.y0-a))); return GY*t*t*(3-2*t); };
-  const stat=new T.Group(); scene.add(stat);
+  const stat=new T.Group(); scene.add(stat); const ISL=[];   /* 远处装饰用的小浮岛;压到真岛上空或脚下的藏起来,不穿模 */
   { const m=new T.Mesh(GEO.plane,new T.MeshBasicMaterial({map:farT})); m.rotation.x=-Math.PI/2; m.scale.set(20000,20000,1); m.position.set(CAMPX,-2400,CAMPY); stat.add(m); }
   const drift=[];
   for(let i=0;i<24;i++){ const x=CAMPX+(fx(i*3)-.5)*5600, z=CAMPY+(fx(i*5+1)-.5)*5600, s=420+fx(i*7)*420; const p=puff(stat,x,-360-fx(i)*160,z,s,s*.42,i%3?1:2); drift.push(p); }
-  for(let i=0;i<14;i++){ const a=fx(i*9)*6.283, r=950+fx(i*4+2)*1900; mIslet(stat,CAMPX+Math.cos(a)*r,-140+fx(i*6)*420,CAMPY+Math.sin(a)*r,1.6+fx(i*8)*2.6,i%3!==0); }
+  for(let i=0;i<14;i++){ const a=fx(i*9)*6.283, r=950+fx(i*4+2)*1900; const ix=CAMPX+Math.cos(a)*r, iz=CAMPY+Math.sin(a)*r, isz=1.6+fx(i*8)*2.6; mIslet(stat,ix,-140+fx(i*6)*420,iz,isz,i%3!==0); ISL.push({g:stat.children[stat.children.length-1],x:ix,z:iz,r:46*isz}); }
   const GST=new T.Group(); stat.add(GST);     // 出生岛整座装在一个组里:营地建成后缩小、拉上来并到营地南边
   { const gx=GROUND.x0+GROUND.w/2, gz=GROUND.y0+GROUND.h/2, W=GROUND.w, H=GROUND.h, TOP=GY+4.2;
     // 开局这块小碎片:悬在云上的一块石头岛。厚石边、底下收尖、边上碎裂,上面有草、花、石板路、断柱、水池和落下去的水
@@ -1410,7 +1439,7 @@ const G3=(function(){
   function lab(html,x,y,z,left){ const e=document.createElement("div"); e.className="l3"; e.innerHTML=`<div class="${left?"cl":"cc"}">${html}</div>`; labBox.appendChild(e); labs.push({e,x,y,z}); }
   function pickBox(x,y,z,a,h,b,ud){ const o=new T.Mesh(GEO.box,hid); o.scale.set(a,h,b); o.position.set(x,y+h/2,z); o.userData=ud; dyn.add(o); picks.push(o); return o; }
   function rebuild(){
-    dirty=false; place(); dyn.clear(); labBox.innerHTML=""; labs=[]; picks=[]; flashes=[]; pulses=[]; anims=[]; sway.length=0; hops.length=0; breath.length=0; spins.length=0; faces.length=0;
+    dirty=false; place(); ISL.forEach(o=>{ o.g.visible=!areas.some(a=>a.lv>=1&&Math.abs(a.cx-o.x)<a.w/2+o.r+90&&Math.abs(a.cy-o.z)<a.h/2+o.r+90); }); dyn.clear(); labBox.innerHTML=""; labs=[]; picks=[]; flashes=[]; pulses=[]; anims=[]; sway.length=0; hops.length=0; breath.length=0; spins.length=0; faces.length=0;
     const now=performance.now();
     // 岛:石板边、草皮、往下收的尖岩;外沿放碎石,部分岛的石口往下落水
     if(typeof FLASH!=="undefined"&&FLASH) areas.forEach(a=>a.nodes.forEach(n=>{ if(n.id===FLASH&&a.lv>=1&&n.id===a.nodes[a.cf.monsters-1].id&&!(now-PIECE[a.lv]<5000)){ PIECE[a.lv]=now; BUMP=.3; } }));   // 头目刚打下:这块碎片飞回来拼上
@@ -1522,7 +1551,7 @@ const G3=(function(){
       lab(`<span class="hp">${hp}</span><br><span class="big">云顶龙巢</span>`,nb.x,300,nb.y);
       const g=cycleOf(S.hq); if(g&&!S.raid[g.to]){ const tot=g.to-g.from+1, got=bossesDone(g.from,g.to);
         if(got>0&&got<tot){ const u=got/tot, x=d.cx+(CX-d.cx)*u, z=top-40+(CY-120-(top-40))*u;
-          { const ri=Math.max(0,RAIDS.indexOf(g.to)); mDragon(dyn,x,230+ri*40,z,[1,1.5,2,3][ri],null,ri); } lab(`<span class="rd">${DRG[Math.max(0,RAIDS.indexOf(g.to))].name}还有 ${tot-got} 片到</span>`,x,150,z); } } } }
+          { const ri=Math.max(0,RAIDS.indexOf(g.to)); mDragon(dyn,x,440+ri*40,z,[1,1.5,2,3][ri],null,ri); } lab(`<span class="rd">${DRG[Math.max(0,RAIDS.indexOf(g.to))].name}还有 ${tot-got} 片到</span>`,x,360,z);   /* 飞来的龙抬高,不压在要去的岛上 */ } } } }
     // 码头
     if(!docking()){ const g0=GD(), GY=S.hq>=1?-4:-200, dx=g0.x0+(S.hq>=1?-22:56), dz=g0.y0+g0.h+(S.hq>=1?-40:30), dockOn=S.hq>=CFG.dock_from_lv;
       box(dyn,dx,dz,50,34,5,dockOn?"#e6dfcc":"#b9c3c4",GY-2); box(dyn,dx,dz+22,24,14,3,"#cfc6b0",GY-1); [-18,18].forEach(u=>{ box(dyn,dx+u,dz+12,6,6,20,"#e6dfcc",GY-4); crest(dyn,dx+u,GY+9,dz+15.2,.36); }); box(dyn,dx-18,dz+12,4,4,4,"#ffcf5a",GY+16,false); roof(dyn,dx-18,dz+12,7,7,GY+20,3,"#cfc6b0");
@@ -1634,13 +1663,13 @@ const G3=(function(){
           c.position.set(HERO.x+ox,hy(HERO.z+oz)+4.4+Math.abs(Math.sin(t*7+i*1.3))*3+(fly?fy:0),HERO.z+oz); if(c.userData.halo){ c.userData.halo.position.set(c.position.x,c.position.y+14,c.position.z); } }); });
       if(fly&&fly.x0h==null){ fly.x0h=HERO.x; fly.z0h=HERO.z; } }
     // 主营地建成后:主角骑着小飞龙,飞到当前要打的那座岛上空
-    if(S.hq>=1&&!DKING&&!(typeof DOCKWAIT!=="undefined"&&DOCKWAIT)){ const tk=nextTask().n, tg=tk&&tk.lv>=1&&!PULLING[tk.lv]&&!RN?{x:tk.x-40,z:tk.y+44}:{x:CX+58,z:CY+70};
-      if(!RIDER||STILL) RIDER={x:STILL?tg.x:CX+58,z:STILL?tg.z:CY+70};
+    if(S.hq>=1&&!DKING&&!(typeof DOCKWAIT!=="undefined"&&DOCKWAIT)){ const tk=nextTask().n, cs0=1.95+S.hq*.025, IDLE={x:CX+8,z:CY+4+102*cs0}, so=tk&&tk.lv>=1?spotOff(tk):null, tg=tk&&tk.lv>=1&&!PULLING[tk.lv]&&!RN?{x:tk.x+so[0],z:tk.y+so[1]}:IDLE;   /* 没事时停在大本正门外的空地,不站进围墙里 */
+      if(!RIDER||STILL) RIDER={x:STILL?tg.x:IDLE.x,z:STILL?tg.z:IDLE.z}; RTG=tg;
       const dk=mDrake(dyn,RIDER.x,40,RIDER.z,4.6), hr=mHero(dyn,RIDER.x,80,RIDER.z,2.2); blob(dyn,RIDER.x,3,RIDER.z,16); const sh=dyn.children[dyn.children.length-1];
       lab(`<span class="pl">你</span>`,RIDER.x,150,RIDER.z); const tg2=labs[labs.length-1]; let lt=0;
-      anims.push(t=>{ const dt=lt?Math.min(.1,t-lt):0; lt=t; const dx=tg.x-RIDER.x, dz=tg.z-RIDER.z, dd=Math.hypot(dx,dz), st=Math.min(dd,dt*(120+dd*1.6)); let ry=dk.rotation.y;
+      anims.push(t=>{ const dt=lt?Math.min(.1,t-lt):0; lt=t; const dx=tg.x-RIDER.x, dz=tg.z-RIDER.z, dd=Math.hypot(dx,dz), st=Math.min(dd,dt*(190+dd*.75)); let ry=dk.rotation.y;   /* 飞得慢一点,看得清 */
         if(dd>1){ RIDER.x+=dx/dd*st; RIDER.z+=dz/dd*st; ry=Math.atan2(dx,dz); } else ry+=(.7-ry)*.08;
-        const y=36+Math.sin(t*2.2)*4+Math.min(70,dd*.25); dk.position.set(RIDER.x,y,RIDER.z); dk.rotation.y=ry; dk.userData.wings.forEach(w=>{ w.rotation.z=w.userData.d*(.15+.55*Math.sin(t*9)); });
+        const dc=Math.hypot(RIDER.x-CX,RIDER.z-CY-4), over=Math.max(0,Math.min(1,(100*cs0-dc)/(14*cs0))), y=Math.max(46+Math.sin(t*2.2)*4+Math.min(120,dd*.3),over*(HQH[hqTier(S.hq)]*cs0+60)); /* 停着时比房子高;路过大本上空时升到大本顶上,不从楼里穿过去 */ dk.position.set(RIDER.x,y,RIDER.z); dk.rotation.y=ry; dk.userData.wings.forEach(w=>{ w.rotation.z=w.userData.d*(.15+.55*Math.sin(t*9)); });
         hr.position.set(RIDER.x,y+42,RIDER.z); hr.rotation.y=ry; if(sh&&sh.position) { sh.position.x=RIDER.x; sh.position.z=RIDER.z; } tg2.x=RIDER.x; tg2.z=RIDER.z; tg2.y=y+104; }); }
     // 龙影掠过出生岛
     if(SWOOP&&now-SWOOP<3200&&!STILL){ const g=new T.Group(), m=new T.MeshBasicMaterial({color:"#0d1420",transparent:true,opacity:.5,depthWrite:false,depthTest:false}), t0=SWOOP, gcx=GROUND.x0+GROUND.w/2, gcz=GROUND.y0+GROUND.h/2;
@@ -1652,11 +1681,12 @@ const G3=(function(){
 
   /* 镜头:主脚本算出"对着哪、看多宽",这里摆成斜着往下看的透视镜头;可以转四分之一圈 */
   const view={x:CAMPX,y:CAMPY,w:ZW}; let yaw=0, yawCur=0;
-  const E0=50*Math.PI/180, WIDE=1.22; let E=E0, LOW=null, ENDED=0, BUMP=0, FK=0, HOLD=false, FOCH=0, DOCKFROM=null;   /* FK:建营地时镜头对准大本半腰的程度;HOLD:画面播完、说明还开着时停在大本上 */
+  const E0=50*Math.PI/180, WIDE=1.22; let E=E0, LOW=null, ENDED=0, BUMP=0, FK=0, HOLD=false, FOCH=0, DOCKFROM=null, RFK=0, RFD=0, RTG=null;   /* RFK:飞去下一座岛时镜头跟着人的程度 */   /* FK:建营地时镜头对准大本半腰的程度;HOLD:画面播完、说明还开着时停在大本上 */
   function low(ms,deg,in0){ if(STILL||(typeof quiet!=="undefined"&&quiet())) return; LOW={t0:performance.now(),ms:ms,a:deg*Math.PI/180,in0:!!in0}; }      // 大节点:镜头压平露出天,两三秒后落回平时的位置      // 视角拉高:比平面版更接近俯视,同时看得更宽
   function syncCam(){ const W=cv.clientWidth||386, H=cv.clientHeight||760; cam.aspect=W/H;
-    const ph=Math.PI/4+yawCur*Math.PI/2, D=view.w*pullC/(2*Math.tan(cam.fov*Math.PI/360)*cam.aspect), ty=hT(view.y)+FOCH*FK;
-    cam.position.set(view.x+D*Math.cos(E)*Math.cos(ph),ty+D*Math.sin(E),view.y+D*Math.cos(E)*Math.sin(ph)); cam.lookAt(view.x,ty,view.y);
+    let vx=view.x, vz=view.y, wk=1; if(RFK>0&&RIDER&&RTG){ const mx=RIDER.x+(RTG.x-RIDER.x)*.32, mz=RIDER.z+(RTG.z-RIDER.z)*.32; vx+=(mx-vx)*RFK; vz+=(mz-vz)*RFK; wk=1+RFK*Math.max(0,Math.min(1.5,RFD*1.15/(view.w*pullC)-.55)); }   /* 飞行中:镜头中心在人和目标岛之间偏人一侧,远近按两者距离拉开,人和岛都在画面里 */
+    const ph=Math.PI/4+yawCur*Math.PI/2, D=view.w*pullC*wk/(2*Math.tan(cam.fov*Math.PI/360)*cam.aspect), ty=hT(vz)+FOCH*FK+40*RFK;
+    cam.position.set(vx+D*Math.cos(E)*Math.cos(ph),ty+D*Math.sin(E),vz+D*Math.cos(E)*Math.sin(ph)); cam.lookAt(vx,ty,vz);
     cam.setViewOffset(W,H,0,-.14*H*(1-FK),W,H); cam.updateMatrixWorld();
     const hs=Math.max(760,view.w*pullC*2.7), sc=sun.shadow.camera; sc.left=-hs; sc.right=hs; sc.top=hs; sc.bottom=-hs; sc.updateProjectionMatrix();
     sun.target.position.set(view.x,ty,view.y); sun.position.set(view.x-900,ty+1250,view.y+820); }
@@ -1680,6 +1710,7 @@ const G3=(function(){
   const STILL=/[?&]still=1/.test(location.search); let last=0, fr=0; var stale=true;       // still=1:只给自动截图用,隔很多帧才画一次,省时间
   function loop(t){ requestAnimationFrame(loop); if(!on) return; fr++; if(dirty) stale=true; if(STILL&&fr>14&&!(stale&&fr%5==0)&&fr%40) return; stale=false; if(dirty) rebuild(); const dt=Math.min(.1,(t-last)/1000)||0; last=t;
     if(LOW){ const e=(performance.now()-LOW.t0)/LOW.ms, sm=v=>{ v=Math.max(0,Math.min(1,v)); return v*v*(3-2*v); }; if(e>=1){ LOW=null; E=E0; } else E=E0-(E0-LOW.a)*Math.min(LOW.in0?1:sm(e/.18),1-sm((e-.6)/.4)); stale=true; }
+    { let want=0; if(RIDER&&RTG&&S.hq>=1&&!FOUND&&!HOLD&&!STILL&&!LOW){ RFD=Math.hypot(RTG.x-RIDER.x,RTG.z-RIDER.z); want=RFD>110?1:0; } RFK+=(want-RFK)*Math.min(1,dt*(want?6:1.8)); if(RFK<.003) RFK=0; if(RFK>0) stale=true; }
     if(BT&&!STILL){ const k=Math.min(1,dt*2.4); view.x+=(BT.x-view.x)*k; view.y+=(BT.y-view.y)*k; stale=true; }
     if(FOUND||HOLD){ const e=FOUND?(performance.now()-FOUND.t0)/FS:9000; if(FOUND&&e>=9000){ const cb=FOUND.cb; FOUND=null; HOLD=true; dirty=true; if(cb) cb(); }   /* 播完不跳走,停在大本上,等说明关掉 */
       { const sm=v=>{ v=Math.max(0,Math.min(1,v)); return v*v*(3-2*v); }, k=sm(e/1300), E1=38*Math.PI/180, cs1=1.95+S.hq*.025, fw=143*cs1, fh=fw*Math.sin(E1)+HQH[0]*cs1*Math.cos(E1), pf=Math.max(fw,fh*cam.aspect)/.76/view.w; FK=k; FOCH=HQH[0]*cs1*.45; pullC=pullT+(pf-pullT)*k; yawAdd=0;   /* 大本整座放在画面正中间:对准半腰,按围墙和总高算远近 */ E=E0-(E0-E1)*k;       /* 镜头在大本上停足近 7 秒再放开 */ if(LASTV){ view.x=LASTV.x+(CX-LASTV.x)*k; view.y=LASTV.y+(CY+4-LASTV.y)*k; } stale=true; } }
@@ -1700,7 +1731,7 @@ const G3=(function(){
     pulses.forEach(p=>{ const s=64*(1+.07*Math.sin(t/180)); p.scale.set(s,1,s); });
     syncCam(); R.render(scene,cam); placeLabs(); }
   requestAnimationFrame(loop);
-  return {ok:true, mark(){ dirty=true; }, sinE:Math.sin(E0), low:low, wide:WIDE, setView(x,y,w){ if(typeof RD!=="undefined"&&RD){ x=CX; y=CY+4; } LASTV={x:x,y:y,w:w}; { const b=document.getElementById("bRot"); if(b) b.style.display=born()?"none":""; } if(born()){ const c=bornCam(); WASBORN=true; yawAdd=STILL?0:c.yaw; w=320; if(STILL||!BT){ BT={x:c.x,y:c.y}; x=c.x; y=c.y; } else { BT={x:c.x,y:c.y}; view.w=w*WIDE; return; } }   /* 出生岛:每一步一个设定好的机位,玩家拖不动 */
+  return {ok:true, terr:G3TERR, mark(){ dirty=true; }, sinE:Math.sin(E0), low:low, wide:WIDE, setView(x,y,w){ if(typeof RD!=="undefined"&&RD){ x=CX; y=CY+4; } LASTV={x:x,y:y,w:w}; { const b=document.getElementById("bRot"); if(b) b.style.display=born()?"none":""; } if(born()){ const c=bornCam(); WASBORN=true; yawAdd=STILL?0:c.yaw; w=320; if(STILL||!BT){ BT={x:c.x,y:c.y}; x=c.x; y=c.y; } else { BT={x:c.x,y:c.y}; view.w=w*WIDE; return; } }   /* 出生岛:每一步一个设定好的机位,玩家拖不动 */
       else { yawAdd=0; BT=null; if(WASBORN&&!STILL&&S.hq===0){ WASBORN=false; FLY={t0:performance.now(),x0:view.x,y0:view.y}; dirty=true; } WASBORN=false; if(FLY){ view.w=w*WIDE; return; } }      /* 来袭三波进行时镜头对准天空之心 */ if(view.x!==x||view.y!==y||view.w!==w*WIDE) stale=true; view.x=x; view.y=y; view.w=w*WIDE; }, project(x,y,z){ syncCam(); return project(x,y,z); },
     dock(){ if(STILL) return; if(HOLD){ HOLD=false; DOCKFROM={x:CX,y:CY+4,p:pullC}; } DOCKT=performance.now(); low(5600,11); dirty=true; }, click, check, resize, turn(){ if(born()) return; yaw++; }, yaw:()=>yaw, yawCur:()=>yawCur,
     spin(){ yawCur=yaw-4; stale=true; }, found(cb){ if(STILL||(typeof quiet!=="undefined"&&quiet())){ if(cb) cb(); return; } FOUND={t0:performance.now(),cb:cb}; dirty=true; }, swoop(){ SWOOP=performance.now(); dirty=true; }, raidAct(step){ RACT={step:step,t0:performance.now()}; dirty=true; }, setOn(b){ on=b; cv.style.display=b?"block":"none"; labBox.style.display=b?"block":"none"; if(b){ resize(); dirty=true; } } };
