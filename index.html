@@ -223,7 +223,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 15:17</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 15:20</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -429,8 +429,9 @@ function nextTask(){
 function bossesDone(f,t){let c=0;for(let lv=f;lv<=t;lv++) if(bossDone(lv)) c++;return c;}
 function goalProgress(){
   if(S.hq===0){const p=cnt(0,"pal"); if(p<3) return {title:"救帕萌",got:p,total:3}; if(p<4) return {title:"追上去救回同伴",got:0,total:1}; if(!bossDone(0)) return {title:"打下头目",got:0,total:1}; return {title:"建营地",got:0,total:1};}
-  { const a=areas[S.hq], m=ISLN(a,"mon"), nm=a.cf.name.replace(/碎片$/,""); const pre=S.hq>=MAXLV?"":(!bossDone(S.hq)?(m[0]<m[1]?`${nm} ⚔${m[0]}/${m[1]}`:`${nm} 打头目`):"升大本");
-    return {title:pre?pre+" · 碎片":"天空岛碎片",got:bossesDone(0,MAXLV),total:MAXLV+1}; }
+  { const a=areas[S.hq], m=ISLN(a,"mon"), nm=a.cf.name.replace(/碎片$/,"");   /* 顶上小目标:先是这座岛清了几只,再是打头目,岛拉回来后回到总数 */
+    if(S.hq>=1&&S.hq<MAXLV&&!bossDone(S.hq)) return m[0]<m[1]?{title:"清"+nm,got:m[0],total:m[1]}:{title:"打下"+nm+"头目",got:0,total:1};
+    return {title:"天空岛碎片",got:bossesDone(0,MAXLV),total:MAXLV+1}; }
 }
 
 /* ---------- 画 ---------- */
