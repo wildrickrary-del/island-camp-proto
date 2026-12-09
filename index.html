@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 04:34</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 04:41</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -941,7 +941,8 @@ function routeDlg(){ dialog(`<h3>⛏ 矿洞口:两条路,选一条</h3><p>头目
 function routePick(r){ S.r3=r; closeDlg(); draw(); seeTask(); toast(r==="pal"?"走「先救帕萌」:笼子就在前面,点黄色按钮去救":"走「先清守卫」:打掉洞口这只守卫,矿道捷径就通了"); }
 function clickNode(n,won){ if(STAYHQ){ STAYHQ=false; }
   if(n.lv===3&&S.hq===3&&!S.r3&&!won&&!quiet()&&!areas[3].nodes.some(x=>S.done[x.id])){ S.r3="ask"; return routeDlg(); }   /* 只问一次;不选就关掉 = 照原来一条路一只只打 */
-  if(S.done[n.id]) return toast(n.type==="pal"?"这里的帕萌已经抓到了":"这块地已经开了");
+  if(S.done[n.id]){ if(n.type!=="pal"&&n.lv>=1&&n.lv<=S.hq&&window.__camp&&bossDone(n.lv)){ const e=Math.max(0,elemIdx(n.lv)), amt=window.__camp.collect(n.lv); if(amt>0) return pop(["💧","🌾","⚡","🔥"][e]+" +"+amt); return pop(["💧","🌾","⚡","🔥"][e]+" 还在长"); }   /* 点拼回的地块有反应:收这座岛攒下的资源(2026-12-10"有趣") */
+    return toast(n.type==="pal"?"这里的帕萌已经抓到了":"这块地已经开了"); }
   const a=areas[n.lv];
   if(LK(n)){
     const need=S.hq===0?"建起营地以后":`大本 ${n.lv} 级`;
@@ -1638,9 +1639,10 @@ const G3=(function(){
     if(big){ const t=mesh(GEO.cyl,"#5e5142",1.7,17,1.7,-w*.36,8.5,-h*.3,g); t.rotation.z=.16; const b1=mesh(GEO.cyl,"#5e5142",.9,8,.9,-w*.36+3.6,15,-h*.3,g); b1.rotation.z=-.9; const b2=mesh(GEO.cyl,"#5e5142",.8,6,.8,-w*.36-3.4,12.5,-h*.3,g); b2.rotation.z=1;
       [mPillar,mArch,mRuin][dk%3](g,w*.3,0,-h*.3,.72); box(g,-w*.05,-h*.4,w*.3,2.4,5,"#8b867c",0); const f=box(g,w*.02,h*.02,2,2,9,"#6b4a2a",0); f.rotation.x=.5; } }
   /* 营地少而分主次:每座岛只留标志建筑和三分之一的小屋,其余地块换成田或水面,不围墙 */
-  const PLOT=n=>(n.lv>=1&&n.lv<MAXLV&&n.type!=="boss"&&n.k%3!==0)?n.k%2:-1;
+  const PLOT=n=>(n.lv>=1&&n.lv<MAXLV&&n.type!=="boss"&&n.k%3!==0)?((n.k+n.lv)%4===0?2:n.k%2):-1;
   function mPlot(g,w,h,e,kind){ const B=c=>new T.MeshBasicMaterial({color:c});
     if(kind===0){ const C=[["#8fd3b0","#6fbf98"],["#ecd27a","#d9b95a"],["#e9e08a","#cfc56a"],["#e0a07a","#c9825a"]][e]; for(let i=0;i<4;i++){ box(g,0,-h*.3+i*h*.2,w*.72,h*.12,1.8,C[i%2],0,false); } [-.3,-.1,.1,.3].forEach((u,i)=>mesh(GEO.ball,C[1],2.4,2,2.4,w*u,3,-h*.3+(i%4)*h*.2,g,false)); }
+    else if(kind===2){ mesh(GEO.disc,["#b9dcc0","#cfd69a","#d6dc9c","#d9b79a"][e],w*.44,1,h*.4,0,.5,0,g,false); [[-.2,-.16,.8],[.18,-.2,.7],[0,.16,.9]].forEach(q=>mTree(g,w*q[0],0,h*q[1],q[2],false)); }   /* 小果园 */
     else { mesh(GEO.disc,"#ece5d2",w*.42,1,h*.38,0,.5,0,g,false); mesh(GEO.disc,B(["#6ec3e8","#8fd6c8","#a9dcff","#ff9a4a"][e]),w*.36,1,h*.32,0,.9,0,g,false); mesh(GEO.ball,"#96bd72",3,2.2,3,w*.3,2,h*.26,g,false); mesh(GEO.ball,"#8fae6a",2.4,1.8,2.4,-w*.32,2,-h*.2,g,false); } }
   function mTidy(g,w,h,dk,big){ box(g,0,2,w*.6,h*.56,.8,"#ece5d2",0,false); box(g,0,h*.39,w*.16,h*.2,.8,"#ece5d2",0,false);
     { const c1=box(g,w*.3-2,2+h*.28-2,5,5,.86,dk%2?"#b9c98f":"#a9c98c",0,false); c1.rotation.y=.6; if(dk%3===0){ const c2=box(g,-w*.08+1,h*.49,3.6,3.6,.86,"#a9c98c",0,false); c2.rotation.y=.4; } }      /* 旧石板缺角:角上露出草 */
