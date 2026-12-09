@@ -230,7 +230,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:37</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:43</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -253,7 +253,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
     </div>
   </div>
   <div id="colOver">
-    <div class="ttl">② 地图俯视 <span>数字 = 大本几级开 · 虚线框 = 还没拼回 · 白亮框 = 下一块 · 金框 = 正在打 · ✓ = 已拼回 · 底色:蓝水 褐土 黄电 橙火</span></div>
+    <div class="ttl">② 地图俯视 <span>数字=几级开 · 虚线=没拼回 · 金框=正在打 · ✓=已拼回</span></div>
     <div id="overs">
       <div><svg id="over0" preserveAspectRatio="xMidYMid meet"></svg>天空岛被巨龙打碎了:天空之心(大本)在正中,拼回的碎片连成一整块,一圈圈往外拼;最下面是你摔落的小碎片,最上面是龙巢</div>
     </div>
@@ -329,12 +329,13 @@ function farPos(lv){ if(FARP[1]) return FARP[lv]; const R=[], M=46, hit=(x,y,w,h
     for(let f=FARF+2.2*hsh(k), n=0;n<80;n++,f+=.12){ cx=CAMPX+(i+dx*f)*G+Math.sign(i)*EX+jx; cy=CAMPY+(j+dy*f)*CH+Math.sign(j)*EY+jy; if(!hit(cx,cy,a.w,a.h)) break; }
     R.push([cx,cy,a.w,a.h]); FARP[k]=[cx,cy]; }
   return FARP[lv]; }
+let OVNEAR=-1;
 function place(){ areas.forEach(a=>{
   if(a.lv===0){ const q=gmap(GROUND.x0+GROUND.w/2,GROUND.y0+GROUND.h/2); a.x0=0; a.y0=0; a.cx=q[0]; a.cy=q[1]; a.st="mine"; }
   else { const [i,j]=SLOT[a.lv], st=areaState(a); let f=a.lv===MAXLV||st==="mine"?0:(S.hq===0?(i===0&&j>0?3.7:FAR0+1.6*hsh(a.lv)):(FARF+2.2*hsh(a.lv)));   /* 轮到的岛也留在远处:先飞过去清完怪,天空之心才把它拉过来 */   // 七步流程:没建营地时四周没有岛;升级把轮到的岛吸到边上隔一道缝;解放后并上 // 地块连成一片,不再飘在远处
     if(i===0&&j===1&&f>1) f=1;
     a.cx=CAMPX+(i+Math.sign(i)*f)*G+Math.sign(i)*EX; a.cy=CAMPY+(j+Math.sign(j)*f)*CH+Math.sign(j)*EY;
-    if(f>NEARF+.01&&a.lv!==MAXLV&&!(S.hq===0&&i===0&&j>0)){ a.cx+=(hsh(a.lv*3+1)-.5)*G*.8; a.cy+=(hsh(a.lv*5+2)-.5)*CH*.6; }   /* 没轮到的岛远近不一、左右错开 */ if(S.hq>=1&&st!=="mine"&&a.lv!==MAXLV){ const q=farPos(a.lv); a.cx=q[0]; a.cy=q[1]; } a.x0=a.cx-a.w/2; a.y0=a.cy-a.h/2; a.st=st; }
+    if(f>NEARF+.01&&a.lv!==MAXLV&&!(S.hq===0&&i===0&&j>0)){ a.cx+=(hsh(a.lv*3+1)-.5)*G*.8; a.cy+=(hsh(a.lv*5+2)-.5)*CH*.6; }   /* 没轮到的岛远近不一、左右错开 */ if(S.hq>=1&&st!=="mine"&&a.lv!==MAXLV){ const q=farPos(a.lv); a.cx=q[0]; a.cy=q[1]; if(OVNEAR===a.lv){ a.cx=CAMPX+(i+Math.sign(i)*.62)*G+Math.sign(i)*EX; a.cy=CAMPY+(j+Math.sign(j)*.62)*CH+Math.sign(j)*EY; } }   /* 俯视图里正在打的岛画在它要拼上的位置外侧,不按真实距离(地图专项 2026-12-09) */ a.x0=a.cx-a.w/2; a.y0=a.cy-a.h/2; a.st=st; }
   a.nodes.forEach(n=>{ n.x=a.x0+n.ox; n.y=a.y0+n.oy; if(a.lv===0&&n.oy>GROUND.y0-30){ const q=gmap(n.x,n.y); n.x=q[0]; n.y=q[1]; } }); }); }
 const RAIDS = CFG.raids;
 /* 来袭:三只龙各带一种属性,最后巨龙本体 */
@@ -509,7 +510,8 @@ function ovPost(o){ const cur=nextTask().n, curLv=cur&&cur.lv>=1?cur.lv:-1, g=el
 function draw(){
   weather();
   if(M3D){ place(); G3.mark(); } else { svg=gsvg; BB=true; scene(); }
-  OV.forEach((o,i)=>{ svg=o; BB=false; scene(); ovPost(o); });
+  { const c0=nextTask().n; OVNEAR=c0&&c0.lv>=1&&c0.lv<MAXLV?c0.lv:-1; }
+  OV.forEach((o,i)=>{ svg=o; BB=false; scene(); ovPost(o); }); OVNEAR=-1; place();
   svg=gsvg; applyVB();
 }
 /* ---------- 美术:等轴测立体件(全部自己画的矢量图,不用表情符号) ---------- */
@@ -1162,7 +1164,7 @@ const G3=(function(){
   const WALL=STN, RF=THA, RF2=MOSS, ACC="#ffb703";       // 古国重建风:浅色石头做底、木头做梁、干草或青苔做顶,亮色只留金色
   function crest(p,x,y,z,s,c){ const g=grp(p,x,y,z,s), r=mesh(GEO.ring,c||CARV,6,1,6,0,0,0,g,false); r.rotation.x=Math.PI/2; r.receiveShadow=false; const d=mesh(GEO.box,c||CARV,2.8,2.8,.6,0,0,0,g,false); d.rotation.z=Math.PI/4; return g; }   // 自己设计的纹章:圆里套一颗菱形石头,刻痕不发光
   /* 属性岛的标志建筑(2026-12-09"不同地块相似度太高";地图专项"属性岛各有样子"):头目那一栋按属性换样子。水=喷泉晶塔,土=风车磨坊,电=雷塔,火=熔炉 */
-  function mMark(p,x,y,z,e,s){ const o=grp(p,x,y,z,s), g=grp(o,0,0,0,1.3), B=c=>new T.MeshBasicMaterial({color:c}), t0=performance.now();
+  function mMark(p,x,y,z,e,s){ const o=grp(p,x,y,z,s), g=grp(o,0,0,0,1.8), B=c=>new T.MeshBasicMaterial({color:c}), t0=performance.now();
     if(e===0){ mesh(GEO.cyl,"#cfd6dc",22,5,22,0,2.5,0,g); mesh(GEO.cyl,B("#5fc8ee"),19,1.2,19,0,5.2,0,g,false); mesh(GEO.cyl,"#cfd6dc",4,22,4,0,14,0,g); mesh(GEO.cyl,"#e3e9ee",11,2.4,11,0,25,0,g); mesh(GEO.cyl,B("#8fe0ff"),9,1,9,0,26.4,0,g,false);
       const c=mesh(GEO.gem,B("#7fe6ff"),5,9,5,0,37,0,g,false); const jets=[0,1,2,3].map(k=>mesh(GEO.cyl,new T.MeshBasicMaterial({color:"#bff0ff",transparent:true,opacity:.7}),1.1,20,1.1,Math.cos(k*1.571)*8,15,Math.sin(k*1.571)*8,g,false));
       anims.push(()=>{ const t=(performance.now()-t0)/1000; c.rotation.y=t*1.4; c.position.y=37+Math.sin(t*2)*1.5; jets.forEach((j,k)=>{ j.material.opacity=.45+.3*Math.sin(t*5+k); }); }); }
@@ -1686,7 +1688,7 @@ const G3=(function(){
       const lw=n.type!=="pal", boss=n.type==="boss", isTask=task.n&&task.n.id===n.id, hot=can&&!locked&&!done, y0=hy(n.y,n.x)+6+(lw&&done?7:0);
       if(lw&&!done&&!can&&!locked&&!boss) return;
       if(lw){
-        if(done){ if(n.id!=="L0m5"){ const bs=boss?1.15:.95, bk=(n.lv*3+n.k)%6, bd=dmg[n.id]?mWreck(dyn,n.x,y0,n.y+2,dmg[n.id],bk,bs):(boss&&n.lv>=1&&n.lv<MAXLV?mMark(dyn,n.x,y0,n.y+2,elOf(n.lv),bs):(THA=n.lv>=1&&n.lv<MAXLV?ELROOF[elOf(n.lv)]:"#c9a85a",mBld(dyn,n.x,y0,n.y+2,bk,bs))), gt=(THA="#c9a85a",GROW[n.id]), bAt=n.lv>=1&&!STILL&&PIECE[n.lv]?PIECE[n.lv]+2600+n.k*240:0, bOn=n.lv===0||(a.st==="mine"&&now>=bAt);   /* 先把浮岛拉过来,再在岛上一栋栋建房子 */
+        if(done){ if(n.id!=="L0m5"){ const bs=boss?1.15:.95, bk=(n.lv*3+n.k)%6, bd=dmg[n.id]?mWreck(dyn,n.x,y0,n.y+2,dmg[n.id],bk,bs):(boss&&n.lv>=1&&n.lv<MAXLV?((n.lv>=S.hq-2&&areas[n.lv].st==="mine"&&!(raidPending()&&bossDone(S.hq))?lab(`<span class="nm">${["喷泉晶塔","风车磨坊","雷塔","熔炉"][elOf(n.lv)]}</span>`,n.x,96,n.y+2):0),mMark(dyn,n.x,y0,n.y+2,elOf(n.lv),bs)):(THA=n.lv>=1&&n.lv<MAXLV?ELROOF[elOf(n.lv)]:"#c9a85a",mBld(dyn,n.x,y0,n.y+2,bk,bs))), gt=(THA="#c9a85a",GROW[n.id]), bAt=n.lv>=1&&!STILL&&PIECE[n.lv]?PIECE[n.lv]+2600+n.k*240:0, bOn=n.lv===0||(a.st==="mine"&&now>=bAt);   /* 先把浮岛拉过来,再在岛上一栋栋建房子 */
             if(!bOn){ bd.visible=false; if(a.st==="mine"&&bAt<BNEXT){ BNEXT=bAt; clearTimeout(BLDT); BLDT=setTimeout(()=>{ dirty=true; },Math.max(30,bAt-now+20)); } } else if(bAt&&now-bAt<900){ bd.scale.setScalar(.001); anims.push(()=>{ const v=Math.min(1,(performance.now()-bAt)/900); bd.scale.setScalar(Math.max(.001,bs*back(v))); }); }
             if(gt&&now-gt<GROWMS){ if(n.lv===0){ bd.scale.setScalar(.001); anims.push(()=>{ const v=Math.min(1,(performance.now()-gt)/GROWMS); bd.scale.setScalar(Math.max(.001,bs*back((v-.42)/.58))); }); }
             const pc=card(dyn,"pal",n.x,y0,n.y,boss?56:40,false); pc.material=pc.material.clone(); hops.splice(hops.indexOf(pc),1); if(pc.userData.halo) pc.userData.halo.visible=false; const dx=CX-n.x, dz=CY-n.y, dl=Math.hypot(dx,dz)||1;
@@ -2058,8 +2060,15 @@ var pieceCard=function(){ return false; };
 .cb.full{background:var(--c);animation:cBob .7s ease-in-out infinite}
 @keyframes cBob{50%{margin-top:-5px}}
 .cfly{position:absolute;font-size:18px;pointer-events:none;transition:left .55s cubic-bezier(.5,-.3,.6,1),top .55s cubic-bezier(.5,-.3,.6,1),opacity .55s;z-index:30}
-#cAll{position:absolute;right:8px;top:156px;display:none;font-size:12px;padding:5px 11px;border-radius:14px;background:linear-gradient(#ffd65a,#f29a1f);color:#3a2a00;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-#bAlb{position:absolute;right:8px;top:124px;font-size:11px;padding:4px 9px;border-radius:12px;background:rgba(14,22,34,.6);color:#bfeeff;border:1px solid #9fe6ff}
+#cAll{position:absolute;right:8px;bottom:124px;display:none;font-size:12px;padding:5px 11px;border-radius:14px;background:linear-gradient(#ffd65a,#f29a1f);color:#3a2a00;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#bMore{position:absolute;right:8px;top:58px;font-size:13px;padding:3px 11px;border-radius:12px;background:rgba(14,22,34,.6);color:#fff;border:1px solid rgba(255,255,255,.45)}
+#stage:not(.more) #v3d,#stage:not(.more) #bMur,#stage:not(.more) #bAlb{display:none!important}
+#stage.more #v3d{top:90px}
+#stage.more #bMur{top:122px}
+#stage.intro #bMore{top:10px}
+#stage.intro.more #v3d{top:42px}
+#stage.intro.more #bMur{top:74px}
+#bAlb{position:absolute;right:8px;top:154px;font-size:11px;padding:4px 9px;border-radius:12px;background:rgba(14,22,34,.6);color:#bfeeff;border:1px solid #9fe6ff}
 #stage.intro #cbs,#stage.intro #cAll,#stage.intro #bAlb{display:none!important}
 #pc{position:absolute;left:50%;top:112px;width:88%;transform:translate(-50%,-16px);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;background:linear-gradient(rgba(16,26,44,.96),rgba(24,40,66,.94));border:1.5px solid var(--c,#9fe6ff);border-radius:14px;padding:10px 12px;color:#fff;box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 18px var(--c,#9fe6ff);z-index:20}
 #pc.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
@@ -2160,6 +2169,8 @@ var pieceCard=function(){ return false; };
     const rows=[0,1,2,3].map(e=>{ const d=setDone(e); return `<div class="r${d?" done":""}" style="--c:${EC[e]}"><i class="e" style="background:${EC[e]}">${EN[e]}</i><b>${EN[e]}系碎片 ${gotEl(e)}/${ofEl(e).length}</b> <small>产${RI[e]}${RN[e]}</small>${shards(e)}<small>${ofEl(e).map(a=>bossDone(a.lv)?a.cf.name:"???").join(" · ")}</small><div style="margin-top:3px;${d?"color:#b06a00;font-weight:700":"color:#6b7686"}">${d?"✅ ":"🔒 "}${setTxt(e)}</div></div>`; }).join("");
     dialog(`<h3>碎片图鉴 · ${got}/${MAXLV+1}</h3><div class="alb"><div class="r"><b>出生的小碎片</b> ${bossDone(0)?"✅":"…"} · <b>云顶龙巢</b> ${bossDone(MAXLV)?"✅":"🔒 最后一块"}</div>${rows}<p style="color:#6b7686;font-size:11px;margin:6px 0 0">每块碎片归一系;拼回后岛上的帕萌开始产这一系的资源,一系凑齐整系加产。加成数是设想。</p></div><div class="row"><button class="g" onclick="muralBook()">壁画册</button><button onclick="closeDlg()">合上</button></div>`); }
   bAlb.onclick=album;
+  /* 右上角的按钮收成一个菜单(地图专项 2026-12-09:竖排 5 个按钮压在地图上) */
+  const bMore=document.createElement("button"); bMore.id="bMore"; bMore.className="g"; bMore.textContent="☰ 更多"; stage.insertBefore(bMore,$i("goal")); bMore.onclick=()=>{ stage.classList.toggle("more"); bMore.textContent=stage.classList.contains("more")?"✕ 收起":"☰ 更多"; };
   /* 帕萌上工表 */
   function palPanel(){ if(S.hq<1) return toast("先建起营地,帕萌才有地方干活"); const c=C(), ms=mine();
     const tot=[0,0,0,0]; ms.forEach(a=>{ tot[el(a.lv)]+=rate(a.lv); });
