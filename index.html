@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 04:31</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 04:34</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -510,7 +510,7 @@ function nextTask(){
 }
 function bossesDone(f,t){let c=0;for(let lv=f;lv<=t;lv++) if(bossDone(lv)) c++;return c;}
 function goalProgress(){
-  if(S.hq===0){const p=cnt(0,"pal"); if(p<3) return {title:"救帕萌",got:p,total:3}; if(p<4) return {title:"追上去救回同伴",got:0,total:1}; if(!bossDone(0)) return {title:"打下头目",got:0,total:1}; return {title:"建营地",got:0,total:1};}
+  if(S.hq===0){const p=cnt(0,"pal"); if(p<4) return {title:"救帕萌",got:p,total:4};   /* 顶上和战队槽都按 4 只算(走查:顶上 3、任务 4 对不上) */ if(!bossDone(0)) return {title:"打下头目",got:0,total:1}; return {title:"建营地",got:0,total:1};}
   { const a=areas[S.hq], m=ISLN(a,"mon"), nm=a.cf.name.replace(/碎片$/,"");   /* 顶上小目标:先是这座岛清了几只,再是打头目,岛拉回来后回到总数 */
     if(S.hq>=1&&S.hq<MAXLV&&!bossDone(S.hq)) return m[0]<m[1]?{title:"清"+nm,got:m[0],total:m[1]}:{title:"打下"+nm+"头目",got:0,total:1};
     return {title:"天空岛碎片",got:bossesDone(0,MAXLV),total:MAXLV+1}; }
@@ -1929,7 +1929,7 @@ const G3=(function(){
       if(fog&&!born0){ cloud(dyn,n.x-w*.2,y0+12,n.y-h*.1,w*1.2,h*.44,lock?1:0); cloud(dyn,n.x+w*.22,y0+11,n.y+h*.16,w*1.05,h*.4,lock?1:0);   // 薄雾贴着地,底下隐约露出荒地
         const k=(n.lv*5+n.k*3)%3, BR="#6b5a4a"; if(k===0){ mesh(GEO.cyl,BR,1.5,20,1.5,n.x+4,y0+14,n.y-3,dyn); bone(dyn,[n.x+4,y0+17,n.y-3],[n.x+12,y0+27,n.y-1],.9,BR); bone(dyn,[n.x+4,y0+20,n.y-3],[n.x-3,y0+29,n.y-6],.8,BR); }
         else if(k===1){ box(dyn,n.x-6,n.y+2,13,4,16,"#9a958a",y0+4); box(dyn,n.x+5,n.y+4,8,4,9,"#8b867c",y0+4); } else mRock(dyn,n.x-3,y0+9,n.y+2,9,"#8f8a80"); }
-      { const su=SUR(n); if(su>=0&&!done&&!born0){ const sx=n.x+w*.27, sz=n.y-h*.25, sy=y0+4, cA=fog?"#6d7686":null;   /* 云里藏的东西:雾里是灰影子加问号,雾散了看清,打赢拿走 */
+      { const su=SUR(n); if(su>=0&&!done&&!born0){ const sx=n.x+w*.27, sz=n.y-h*.25, sy=y0+(fog?12:4), cA=fog?"#4f5a70":null;   /* 云里藏的东西:雾里是灰影子加问号,雾散了看清,打赢拿走 */
         if(su===0){ box(dyn,sx,sz,14,10,8,cA||"#a8662a",sy); box(dyn,sx,sz,15,11,3,cA||"#ffcf4a",sy+8); box(dyn,sx,sz+5.2,3,1,4,cA||"#fff3c4",sy+6,false); }
         else if(su===1){ if(fog){ mesh(GEO.cone,cA,9,15,9,sx,sy+7.5,sz,dyn,false); mesh(GEO.cone,cA,3,7,3,sx-3,sy+17,sz,dyn,false); mesh(GEO.cone,cA,3,7,3,sx+3,sy+17,sz,dyn,false); } else { card(dyn,"pal",sx,sy-2,sz,26,false); mesh(GEO.disc,new T.MeshBasicMaterial({color:"#fff3a8"}),13,1,13,sx,sy+.6,sz,dyn,false); } }
         else { box(dyn,sx-7,sz,4,4,18,cA||"#d8d0bc",sy); box(dyn,sx+7,sz,4,4,14,cA||"#cfc6b0",sy); box(dyn,sx-1,sz,17,5,3,cA||"#e6dfcc",sy+17); }
@@ -2507,9 +2507,9 @@ var pieceCard=function(){ return false; };
   bAll.onclick=()=>{ const sum=[0,0,0,0]; ready().forEach(a=>{ sum[el(a.lv)]+=collect(a.lv,bub[a.lv]); }); const t=sum.map((v,i)=>v?`${RI[i]}+${fmt(v)}`:"").filter(Boolean).join("  "); if(t) toast("帕萌们交上来:"+t); };
   $i("hRes").onclick=()=>palPanel();
   /* 开场三句话:你是谁、出了什么事、现在干什么;不挡点击,做完第一件事或 9 秒后收起 */
-  { const st=document.createElement("style"); st.textContent="#story{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:84%;pointer-events:none;background:rgba(14,22,34,.78);border:1px solid rgba(255,217,120,.7);border-radius:14px;padding:10px 12px;color:#fff;font-size:13px;line-height:1.75;opacity:0;transition:opacity .5s;z-index:6}#story.on{opacity:1}#story b{color:#ffe08a}#story i{font-style:normal;display:inline-block;width:22px}"; document.head.appendChild(st);
-    const d=document.createElement("div"); d.id="story"; d.innerHTML="<div><i>🐉</i>巨龙打碎了天空岛</div><div><i>🐾</i>帕萌被困住了</div><div><i>👉</i>点<b>黄色按钮</b>去救</div>"; stage.appendChild(d); }
-  let storyT0=0; const storyTick=()=>{ const d=$i("story"); if(!d) return; const fresh0=S.hq===0&&!Object.keys(S.done).length&&!STILLQ&&!quiet(); if(!fresh0){ storyT0=0; d.classList.remove("on"); return; } if(!storyT0) storyT0=performance.now(); const e=performance.now()-storyT0; d.classList.toggle("on",e>3800&&e<13000);   /* 等主角摔下来、站起来以后再出说明 */ };
+  { const st=document.createElement("style"); st.textContent="#story{position:absolute;left:50%;top:64px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:rgba(14,22,34,.78);border:1px solid rgba(255,217,120,.7);border-radius:14px;padding:10px 12px;color:#fff;font-size:13px;line-height:1.75;opacity:0;transition:opacity .5s;z-index:6}#story.on{opacity:1}#story b{color:#ffe08a}#story i{font-style:normal;display:inline-block;width:22px}"; document.head.appendChild(st);
+    const d=document.createElement("div"); d.id="story"; d.innerHTML="<div><i>🐉</i>巨龙打碎了天空岛,帕萌被困住了</div>";   /* 开局第一屏不挡远景(2026-12-10):三行收成一行,停留缩短 */ stage.appendChild(d); }
+  let storyT0=0; const storyTick=()=>{ const d=$i("story"); if(!d) return; const fresh0=S.hq===0&&!Object.keys(S.done).length&&!STILLQ&&!quiet(); if(!fresh0){ storyT0=0; d.classList.remove("on"); return; } if(!storyT0) storyT0=performance.now(); const e=performance.now()-storyT0; d.classList.toggle("on",e>3800&&e<9000);   /* 等主角摔下来、站起来以后再出说明 */ };
   setInterval(()=>{ if(typeof S==="undefined"||!S) return; tick(); storyTick(); if(typeof teamTick==="function") teamTick(); },250);
   (function loop(){ if(typeof S!=="undefined"&&S) place(); requestAnimationFrame(loop); })();
 
