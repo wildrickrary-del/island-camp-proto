@@ -66,7 +66,9 @@ td .old{color:#8a94a3}
 #task .l{font-size:11px;color:#6b7686}
 #task .x{font-size:14px;font-weight:600}
 #ctl{display:flex;gap:8px}
-#stage.intro #hud,#stage.intro #hqMark,#stage.intro #goal,#stage.intro #drgCd,#stage.intro #task,#stage.intro #nav{display:none}
+#stage.intro #hud,#stage.intro #hqMark,#stage.intro #drgCd,#stage.intro #nav{display:none}
+#stage.intro #task{bottom:12px}
+#stage.intro #goal{top:10px}
 #pop{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:30px;font-weight:900;color:#ffe45c;text-shadow:0 2px 0 #7a4a00,0 0 12px rgba(0,0,0,.6);pointer-events:none;opacity:0}
 #pop.on{animation:pop 1.3s ease-out}
 @keyframes pop{0%{opacity:0;transform:translateY(20px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
@@ -228,7 +230,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:28</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:34</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -2031,6 +2033,19 @@ var pieceCard=function(){ return false; };
 #stage #hud #hRes b{display:inline;font-size:12px;font-weight:600}
 #stage #hud #hRes span.hit{animation:cHit .45s}
 @keyframes cHit{30%{transform:scale(1.22);background:#fff;color:#16324f}}
+#team{position:absolute;left:8px;bottom:74px;display:none;align-items:center;gap:5px;background:rgba(14,22,34,.6);border:1px solid rgba(255,255,255,.4);border-radius:18px;padding:4px 10px 4px 5px;color:#fff;font-size:12px;backdrop-filter:blur(3px)}
+#stage.intro #team{display:flex}
+#team i{font-style:normal;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14);border:1.5px dashed rgba(255,255,255,.5);text-align:center;line-height:25px;font-size:15px;filter:grayscale(1);opacity:.55}
+#team i.on{background:radial-gradient(circle at 35% 30%,#fff7c8,#ffd24a);border:2px solid #fff;filter:none;opacity:1}
+#team i.new{animation:tNew .7s ease-out}
+#team i.gone{background:#d1493f;border:2px solid #fff;filter:none;opacity:1;animation:cBob .8s ease-in-out infinite}
+#team b{color:#ffe9a8;font-size:14px;margin-left:2px}
+@keyframes tNew{0%{transform:scale(2.2)}60%{transform:scale(.85)}100%{transform:scale(1)}}
+.jfx{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-weight:900;font-size:20px;color:#ffe45c;text-shadow:0 2px 0 #7a4a00,0 0 10px rgba(0,0,0,.6);animation:jUp 1.3s ease-out forwards;z-index:25;white-space:nowrap}
+.jfx.m{color:#d9c8ff;font-size:16px;text-shadow:0 2px 0 #3a2a5a}
+@keyframes jUp{0%{opacity:0;margin-top:10px;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}100%{opacity:0;margin-top:-70px;transform:translate(-50%,-50%) scale(1)}}
+.jring{position:absolute;width:20px;height:20px;border-radius:50%;border:4px solid #ffe45c;transform:translate(-50%,-50%);pointer-events:none;animation:jRing .8s ease-out forwards;z-index:24}
+@keyframes jRing{to{width:130px;height:130px;opacity:0;border-width:1px}}
 #cbs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .cb{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;background:#fff;border:2px solid var(--c);border-radius:16px 16px 16px 4px;padding:2px 8px 2px 5px;font-size:13px;font-weight:700;color:#1c2530;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.35);animation:cBob 1.6s ease-in-out infinite}
 .cb small{font-weight:500;font-size:10px;color:#6b7686;margin-left:3px}
@@ -2107,9 +2122,22 @@ var pieceCard=function(){ return false; };
   function collect(lv,from){ const c=C(), amt=Math.floor(c.store[lv]||0); if(amt<1) return 0; const e=el(lv); c.store[lv]=0; c.res[e]+=amt; fly(e,from); return amt; }
   bAll.onclick=()=>{ const sum=[0,0,0,0]; ready().forEach(a=>{ sum[el(a.lv)]+=collect(a.lv,bub[a.lv]); }); const t=sum.map((v,i)=>v?`${RI[i]}+${fmt(v)}`:"").filter(Boolean).join("  "); if(t) toast("帕萌们交上来:"+t); };
   $i("hRes").onclick=()=>palPanel();
-  setInterval(()=>{ if(typeof S==="undefined"||!S) return; tick(); },250);
+  setInterval(()=>{ if(typeof S==="undefined"||!S) return; tick(); if(typeof teamTick==="function") teamTick(); },250);
   (function loop(){ if(typeof S!=="undefined"&&S) place(); requestAnimationFrame(loop); })();
 
+  /* 出生岛的目标和反馈:任务提示上面一排战队头像,救一只亮一只;被龙抓走的那个位变红;
+     救下帕萌的位置冒一圈光和"入队!",头像飞进战队条;打掉邪恶帕萌冒"清醒了!" */
+  const team=document.createElement("div"); team.id="team"; stage.insertBefore(team,$i("task"));
+  let seenDone=null, teamH="";
+  function at(n){ const sr=stage.getBoundingClientRect(); if(typeof M3D!=="undefined"&&M3D&&G3.project){ const q=G3.project(n.x,22,n.y); return q.front?[q.u*sr.width,q.v*sr.height]:null; } return [sr.width/2,sr.height*.45]; }
+  function fx0(n,pal,slot){ const p=at(n); if(!p) return; const t=document.createElement("div"); t.className="jfx"+(pal?"":" m"); t.textContent=pal?"入队!":"清醒了!"; t.style.left=p[0]+"px"; t.style.top=(p[1]-20)+"px"; stage.appendChild(t); setTimeout(()=>t.remove(),1400);
+    const r=document.createElement("div"); r.className="jring"; r.style.left=p[0]+"px"; r.style.top=p[1]+"px"; if(!pal) r.style.borderColor="#b98ad6"; stage.appendChild(r); setTimeout(()=>r.remove(),850);
+    if(pal&&slot){ const sr=stage.getBoundingClientRect(), tr=slot.getBoundingClientRect(), f=document.createElement("div"); f.className="cfly"; f.textContent=slot.textContent; f.style.fontSize="24px"; f.style.left=(p[0]-12)+"px"; f.style.top=(p[1]-12)+"px"; stage.appendChild(f); setTimeout(()=>{ f.style.left=(tr.left-sr.left+3)+"px"; f.style.top=(tr.top-sr.top)+"px"; },250); setTimeout(()=>f.remove(),900); } }
+  var teamTick=function(){ if(S.hq!==0){ seenDone=null; return; } const n=cnt(0,"pal"), gone=S.seenDragon&&n<4, ic=["🐲","🐥","🐤","🐣"];
+    const h=ic.map((c,i)=>`<i class="${i<n?"on":(i===3&&gone?"gone":"")}">${i===3&&gone?"🆘":c}</i>`).join("")+`<span>战队 ${n}/4 · 战力</span><b>${power()}</b>`; const isNew=h!==teamH;
+    if(seenDone&&!hidden0()){ areas[0].nodes.forEach(nd=>{ if(S.done[nd.id]&&!seenDone[nd.id]){ const pal=nd.type==="pal"; if(isNew){ team.innerHTML=h; teamH=h; } const sl=pal?team.children[Math.max(0,n-1)]:null; if(sl){ sl.classList.add("new"); } fx0(nd,pal,sl); } }); }
+    if(h!==teamH){ team.innerHTML=h; teamH=h; } seenDone=Object.assign({},S.done); };
+  const hidden0=()=>STILLQ||quiet();
   /* 碎片:一共 17 块属性碎片 + 龙巢;按元素分四系 */
   const shards=(e,nw)=>`<div class="shards" style="--c:${EC[e]}">${ofEl(e).map(a=>`<u class="${bossDone(a.lv)?"on":""}${a.lv===nw?" new":""}" title="${a.cf.name}"></u>`).join("")}</div>`;
   const setTxt=e=>`${EN[e]}系集齐:${RN[e]}产量 +${SETB*100}%`;
