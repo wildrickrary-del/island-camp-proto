@@ -221,7 +221,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 13:56</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 14:00</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -253,7 +253,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
       <div class="ct">③ 操控:选一个阶段</div>
       <div id="stages"></div>
       <div id="ctl"><button id="bAuto">自动走一遍</button><button class="g" id="bReset">重来</button></div>
-      <label id="fOn"><input type="checkbox" id="cFight" checked>打怪时进战斗试玩(第一场是 5 只电系帕萌打怪物,之后是 5 只抓帕萌);不勾就直接算打赢</label>
+      <label id="fOn"><input type="checkbox" id="cFight">打怪时进战斗试玩(第一场是 5 只电系帕萌打怪物,之后是 5 只抓帕萌);不勾就直接算打赢</label>
     </div>
     <div id="side"></div>
   </div>
@@ -310,7 +310,7 @@ L.forEach(cf=>{ const lv=cf.lv, a={lv,cf,nodes:[],dir:lv%2===0?1:-1,w:G-28,h:CH-
 function areaState(a){ return a.lv===0?"mine":(S.hq<a.lv?(a.lv===S.hq+1?"next":"far"):(bossDone(a.lv)?"mine":"open")); }
 function place(){ areas.forEach(a=>{
   if(a.lv===0){ const q=gmap(GROUND.x0+GROUND.w/2,GROUND.y0+GROUND.h/2); a.x0=0; a.y0=0; a.cx=q[0]; a.cy=q[1]; a.st="mine"; }
-  else { const [i,j]=SLOT[a.lv], st=areaState(a); let f=a.lv===MAXLV||st==="mine"?0:(S.hq===0?(i===0&&j>0?3.7:FAR0+1.6*hsh(a.lv)):(st==="open"?NEARF:FARF+2.2*hsh(a.lv)));   // 七步流程:没建营地时四周没有岛;升级把轮到的岛吸到边上隔一道缝;解放后并上 // 地块连成一片,不再飘在远处
+  else { const [i,j]=SLOT[a.lv], st=areaState(a); let f=a.lv===MAXLV||st==="mine"?0:(S.hq===0?(i===0&&j>0?3.7:FAR0+1.6*hsh(a.lv)):(FARF+2.2*hsh(a.lv)));   /* 轮到的岛也留在远处:先飞过去清完怪,天空之心才把它拉过来 */   // 七步流程:没建营地时四周没有岛;升级把轮到的岛吸到边上隔一道缝;解放后并上 // 地块连成一片,不再飘在远处
     if(i===0&&j===1&&f>1) f=1;
     a.cx=CAMPX+(i+Math.sign(i)*f)*G+Math.sign(i)*EX; a.cy=CAMPY+(j+Math.sign(j)*f)*CH+Math.sign(j)*EY;
     if(f>NEARF+.01&&a.lv!==MAXLV&&!(S.hq===0&&i===0&&j>0)){ a.cx+=(hsh(a.lv*3+1)-.5)*G*.8; a.cy+=(hsh(a.lv*5+2)-.5)*CH*.6; }   /* 没轮到的岛远近不一、左右错开 */ a.x0=a.cx-a.w/2; a.y0=a.cy-a.h/2; a.st=st; }
@@ -345,7 +345,7 @@ const cycleOf = lv => GU.find(g=>lv>=g.from&&lv<=g.to);
 ["天空之心更亮,拉得动第一圈剩下的 4 块碎片","天空之心更亮,拉得动第二圈的碎片","天空之心更亮,拉得动第二圈外侧的碎片","天空之心全亮,照得到云顶的龙巢"].forEach((t,i)=>GU[i].unlock=t);
 L.forEach(c=>{ const g=GU.find(g=>c.lv>=g.from&&c.lv<=g.to);
   c.world = c.lv===0 ? "你被巨龙打下来,摔在一块小碎片上;救下会飞的帕萌,它带你飞到连着天空之心的那块岛,打下占岛的邪恶帕萌头目,建起营地"
-    : (c.lv===MAXLV ? "打上云顶龙巢,把巨龙叫醒,拼全天空岛" : `骑飞龙去${c.name},打下邪恶帕萌头目解放它,它并上营地、给天空之心供能量`+(g?`;进化石 ${c.lv-g.from+1}/4`:"")+(CFG.raids.includes(c.lv)?`;伙伴帕萌进化成${g.name},巨龙第 ${CFG.raids.indexOf(c.lv)+1} 次来袭,打三波守住主营地`:"")); });
+    : (c.lv===MAXLV ? "打上云顶龙巢,把巨龙叫醒,拼全天空岛" : `骑飞龙飞去${c.name},清完岛上的邪恶帕萌,天空之心把它拉过来并上营地、多一份能量`+(g?`;进化石 ${c.lv-g.from+1}/4`:"")+(CFG.raids.includes(c.lv)?`;伙伴帕萌进化成${g.name},巨龙第 ${CFG.raids.indexOf(c.lv)+1} 次来袭,打三波守住主营地`:"")); });
 const formNow = () => raidsWon()? GU[raidsWon()-1].name : "幼崽形态";
 function playerGoal(lv){let t="打邪恶帕萌,开地块,捉帕萌"; if(lv>=2)t+=";凑够帕萌打邪恶帕萌头目"; if(lv>=4)t+=";练帕萌提战力"; if(lv>=7)t+=";升大本"; return t;}
 const lvName = lv => lv===0?"建营地前":lv+" 级";
@@ -406,7 +406,7 @@ function nextTask(){
   if(mon) return {kind:"mon",n:mon,text:mon.type==="boss"?(S.hq===MAXLV?"打败龙巢里的巨龙":`骑飞龙去打下${a.cf.name}上的邪恶帕萌头目,解放这座浮岛`):`打邪恶帕萌,开 ${mon.tiles} 格地`};
   if(raidPending()) return {kind:"raid",text:`进化石凑齐,${drgAt(S.hq).name}来袭(${drgAt(S.hq).el}属性):回营地迎战,伙伴帕萌临阵进化`};
   if(S.hq===0) return {kind:"hq",text:"在天空之心旁建起自己和帕萌的营地"};
-  if(S.hq<MAXLV) return {kind:"hq",text:`能量够了:升大本到 ${S.hq+1} 级,天空之心把${areas[S.hq+1].cf.name}吸过来`};
+  if(S.hq<MAXLV) return {kind:"hq",text:`能量够了:升大本到 ${S.hq+1} 级,天空之心能照到更远的${areas[S.hq+1].cf.name}`};
   return {kind:"end",text:"巨龙醒了,天空岛拼全了:往后待定"};
 }
 function bossesDone(f,t){let c=0;for(let lv=f;lv<=t;lv++) if(bossDone(lv)) c++;return c;}
@@ -834,7 +834,7 @@ function clickNode(n,won){
     const got=bossesDone(0,MAXLV), tot=MAXLV+1;
     if(n.lv===MAXLV) toast(`巨龙醒了!它变回金色的守护龙,天空之心全亮 · 天空岛碎片 ${got}/${tot},拼全了 · 可是云下的黑暗还在……`);
     else if(n.lv===0) toast(`打赢占着这座天空岛的邪恶帕萌头目,它清醒过来加入了你!可以在天空之心旁建营地了`);
-    else toast(`打赢邪恶帕萌头目,它清醒过来加入战队!${a.cf.name}解放了,并上营地,能量流向天空之心,岛上露出一块壁画(点右上“壁画册”看) · 天空岛碎片 ${got}/${tot} · ${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"能量够了,大本可以升级"}`);
+    else toast(`打赢邪恶帕萌头目,它清醒过来加入战队!${a.cf.name}解放了,天空之心把它拉过来并上营地,能量流向天空之心,岛上露出一块壁画(点右上“壁画册”看) · 天空岛碎片 ${got}/${tot} · ${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"能量够了,大本可以升级"}`);
   } else toast(`打赢!黑烟散了,它变回原样加入战队 · 开 ${n.tiles} 格地,露出下一只${a.nodes.some(x=>x.type==="pal"&&x.parent===n.id)?"和一处帕萌栖息点":""}`);
   draw(); seeTask();
 }
@@ -920,10 +920,10 @@ function upgradeHQ(){
 }
 function finishUp(){
   S.waiting=false; S.hq++; const c=areas[S.hq].cf;
-  const tmsg=(`${S.hq===1?"营地建成,大本 1 级":"大本 "+S.hq+" 级:天空之心更亮,帕萌等级上限提高"},出战战力 +100 · 天空之心把${c.name}吸到了营地外,清完岛上的邪恶帕萌它才会并进营地:${c.tiles} 格、${c.monsters} 只怪、${c.pals} 只帕萌、${c.slots} 个建筑位`); const late=S.hq===1&&!quiet()&&M3D&&G3.found&&!/[?&]still=1/.test(location.search); if(!late) toast(tmsg);   /* 建营地的画面播完再出提示 */
+  const tmsg=(`${S.hq===1?"营地建成,大本 1 级":"大本 "+S.hq+" 级:天空之心更亮,帕萌等级上限提高"},出战战力 +100 · 天空之心照到了远处的${c.name}:骑小飞龙飞过去,清完岛上的邪恶帕萌,天空之心才把它拉过来并进营地:${c.tiles} 格、${c.monsters} 只怪、${c.pals} 只帕萌、${c.slots} 个建筑位`); const late=S.hq===1&&!quiet()&&M3D&&G3.found&&!/[?&]still=1/.test(location.search); if(!late) toast(tmsg);   /* 建营地的画面播完再出提示 */
   draw(); camera(); pop("战力 +100");
-  if(S.hq===1&&!quiet()){ DOCKWAIT=!/[?&]still=1/.test(location.search); } if(S.hq===1&&!quiet()){ const dl=()=>dialog(`<h3>💠 营地建成 · 大本 1 级</h3><p>天空之心亮了。往远处看:整片天空散着被邪恶帕萌占着的浮岛。天空之心有能量把它们一座座吸过来——先拉上来的是你掉下去的那块小岛,接着是最近的一座浮岛。骑上小飞龙去解放它,它的能量会让天空之心升级,再吸来更多的岛。</p><p>伙伴帕萌碰了一下营地正中那块发光的石头,石头一下亮了起来——是天空之心。伙伴帕萌:"它认得我……天空岛原来是一整块,被巨龙打碎了。我们把散在云里的碎片一块块拼回来,总有一天打上云顶龙巢,把被抢走的同伴救回来。"</p>
-    <div class="opt first"><span>下一步:打下${c.name}上的邪恶帕萌头目,把它拼回来</span><button onclick="closeDlg()">出发</button></div>`); if(M3D&&G3.found&&DOCKWAIT) G3.found(()=>{ toast(tmsg); dl(); }); else { foundFlat(); dl(); } }
+  if(S.hq===1&&!quiet()){ DOCKWAIT=!/[?&]still=1/.test(location.search); } if(S.hq===1&&!quiet()){ const dl=()=>dialog(`<h3>💠 营地建成 · 大本 1 级</h3><p>天空之心亮了。往远处看:整片天空散着被邪恶帕萌占着的浮岛。天空之心先把你掉下去的那块小岛拉了上来。别的浮岛还被邪恶帕萌占着,拉不动:要骑上小飞龙飞过去,清掉岛上的邪恶帕萌,天空之心才能把它拉过来并进营地。每拉回一座,天空之心就多一份能量,大本升级后能照到更远的岛。</p><p>伙伴帕萌碰了一下营地正中那块发光的石头,石头一下亮了起来——是天空之心。伙伴帕萌:"它认得我……天空岛原来是一整块,被巨龙打碎了。我们把散在云里的碎片一块块拼回来,总有一天打上云顶龙巢,把被抢走的同伴救回来。"</p>
+    <div class="opt first"><span>下一步:骑小飞龙飞去${c.name},清掉邪恶帕萌,把它拉回来</span><button onclick="closeDlg()">出发</button></div>`); if(M3D&&G3.found&&DOCKWAIT) G3.found(()=>{ toast(tmsg); dl(); }); else { foundFlat(); dl(); } }
   if(raidPending()) S.cdEnd=Date.now()+CD_MS;
   if(S.hq===10&&!quiet()) dialog(`<h3>🌙 伙伴帕萌做了个梦</h3><p>夜里伙伴帕萌一直在发抖。新拼回的这块碎片上,壁画里第一次出现了一条龙的影子——金色的,守在天空之心旁边。</p><p>伙伴帕萌:"壁画上的龙……我好像见过它。"</p>
     <div class="opt first"><span>继续拼回碎片</span><button onclick="closeDlg()">知道了</button></div>`);
@@ -1299,7 +1299,7 @@ const G3=(function(){
 
   /* 不随进度变的部分:远处地面、云海、远处的小浮岛、地面的海 */
   const GY=-200;                                             // 开局那座海岛比天空岛低一截
-  let TERZ=-1e9; const TER=20, hy=(y,x)=>{ if(S.hq>=1&&!docking()){ if(x!=null&&Math.abs(x-DOCKC.x)<GROUND.w*DOCKS/2+6&&Math.abs(y-DOCKC.y)<GROUND.h*DOCKS/2+6) return 2+(y<DOCKC.y+(TERZ-(GROUND.y0+GROUND.h/2))*DOCKS?TER*DOCKS:0); return 0; } return y>GROUND.y0-30?GY+(y<TERZ?TER:0):0; }; let DOCKT=0, RIDER=null; const PREVPOS={}, PULL={}, PULLING={}; const docking=()=>(typeof DOCKWAIT!=="undefined"&&DOCKWAIT)||(DOCKT&&performance.now()-DOCKT<2600);      // 出生岛后半块是高出一截的台地
+  let TERZ=-1e9; const TER=20, hy=(y,x)=>{ if(S.hq>=1&&!docking()){ if(x!=null&&Math.abs(x-DOCKC.x)<GROUND.w*DOCKS/2+6&&Math.abs(y-DOCKC.y)<GROUND.h*DOCKS/2+6) return 2+(y<DOCKC.y+(TERZ-(GROUND.y0+GROUND.h/2))*DOCKS?TER*DOCKS:0); return 0; } return y>GROUND.y0-30?GY+(y<TERZ?TER:0):0; }; let DOCKT=0, RIDER=null; const PREVPOS={}, PULL={}, PULLING={}, LIBFROM={}; const docking=()=>(typeof DOCKWAIT!=="undefined"&&DOCKWAIT)||(DOCKT&&performance.now()-DOCKT<2600);      // 出生岛后半块是高出一截的台地
   const born=()=>{ if(S.hq!==0) return false; const t=nextTask(); return !!(t.n&&t.n.y>GROUND.y0-30); };     // 任务还在出生岛上
   const GM=["L0m0","L0m1","L0m2"], GP=["L0p0","L0p1","L0p2"], gstage=()=>GM.concat(GP).filter(id=>S.done[id]).length;
   let PAD=null, yawAdd=0, BT=null, FLY=null, WASBORN=false, HERO=null, SEEN={}, T0=0, SWOOP=0, LASTV=null;
@@ -1390,7 +1390,8 @@ const G3=(function(){
     const has=(d,i,j)=>lands.some(o=>o!==d&&Math.abs(o.x-(d.x+i*G))<G*.6&&Math.abs(o.z-(d.z+j*CH))<CH*.6);
     lands.forEach(d=>{ const far=d.st==="far"&&!d.dark, W=d.w+28, H=d.h+28, lg=new T.Group(), FH=far?(fx(d.lv*11)-.5)*260:0; lg.position.y=FH; dyn.add(lg);      // 没轮到的岛高低不一
       { const pv=PREVPOS[d.lv], wait=typeof DOCKWAIT!=="undefined"&&DOCKWAIT, calm=STILL||(typeof quiet!=="undefined"&&quiet());        // 升级那一刻:轮到的岛从远处被吸到营地边上
-        if(pv&&d.st==="open"&&!calm&&Math.hypot(pv.x-d.x,pv.z-d.z)>8){ if(wait){ lg.position.set(pv.x-d.x,0,pv.z-d.z); PULLING[d.lv]=1; } else { PULL[d.lv]={t:now+(S.hq===1?2500:150),dx:pv.x-d.x,dz:pv.z-d.z}; PREVPOS[d.lv]={x:d.x,z:d.z}; } }
+        if(pv&&d.st==="mine"&&d.lv>=1&&!calm&&Math.hypot(pv.x-d.x,pv.z-d.z)>8) LIBFROM[d.lv]={dx:pv.x-d.x,dz:pv.z-d.z};   /* 清完怪的那一刻:记下岛在远处的位置,从那里被拉过来(先飞过去清怪、再拉过来) */
+        if(false&&pv&&d.st==="open"&&!calm&&Math.hypot(pv.x-d.x,pv.z-d.z)>8){ if(wait){ lg.position.set(pv.x-d.x,0,pv.z-d.z); PULLING[d.lv]=1; } else { PULL[d.lv]={t:now+(S.hq===1?2500:150),dx:pv.x-d.x,dz:pv.z-d.z}; PREVPOS[d.lv]={x:d.x,z:d.z}; } }
         else if(!wait||!pv) PREVPOS[d.lv]={x:d.x,z:d.z};
         const pl=PULL[d.lv]; if(pl&&now<pl.t+1700){ PULLING[d.lv]=1; setTimeout(()=>{ dirty=true; },Math.max(30,pl.t+1750-now));
           const bm=new T.MeshBasicMaterial({color:HEARTC,transparent:true,opacity:0,depthWrite:false}), beam=mesh(GEO.box,bm,5,3,1,0,0,0,dyn,false); beam.receiveShadow=false;
@@ -1409,7 +1410,7 @@ const G3=(function(){
           const gm=new T.MeshBasicMaterial({color:"#d6f4ff",transparent:true,opacity:.75,depthWrite:false}), gh=mesh(GEO.box,gm,W,12,H,d.x,6,d.z,lg,false); gh.receiveShadow=false;
           const sm=new T.MeshBasicMaterial({color:HEARTC,transparent:true,opacity:0,depthWrite:false}); [[0,-1],[0,1],[-1,0],[1,0]].forEach(q=>{ const o=mesh(GEO.box,sm,q[0]?5:W+6,3,q[0]?H+6:5,d.x+q[0]*W/2,6,d.z+q[1]*H/2,lg,false); o.receiveShadow=false; });
           st.scale.y=.001; anims.push(()=>{ const e=performance.now()-pt, v=Math.min(1,e/1300), u=1-Math.pow(1-v,3);
-            { const q=SLOT[d.lv], ox=Math.sign(q[0])*NEARF*G, oz=Math.sign(q[1])*NEARF*CH; lg.position.set(ox*(1-u),-26*(1-u)+(v<1?Math.sin(v*Math.PI)*10:0),oz*(1-u)); } gm.opacity=v<1?.75:Math.max(0,.75-(e-1300)/500);
+            { const q=SLOT[d.lv], lf=LIBFROM[d.lv], ox=lf?lf.dx:Math.sign(q[0])*NEARF*G, oz=lf?lf.dz:Math.sign(q[1])*NEARF*CH, u=(w=>w*w*(3-2*w))(Math.min(1,e/2400)); lg.position.set(ox*(1-u),-26*(1-u)+(v<1?Math.sin(v*Math.PI)*10:0),oz*(1-u)); } gm.opacity=v<1?.75:Math.max(0,.75-(e-1300)/500);
             sm.opacity=e<1300?0:Math.max(0,1-(e-1300)/1900)*(.75+.25*Math.sin(e/60)); st.scale.y=Math.max(.001,15*Math.min(1,Math.max(0,(e-1500)/700))); st.position.y=5+st.scale.y/2;
             if(e>=1300&&PIECESH!==pt){ PIECESH=pt; try{ const ph=$("dcard").parentNode; ph.classList.remove("shake"); void ph.offsetWidth; ph.classList.add("shake"); setTimeout(()=>ph.classList.remove("shake"),650); }catch(er){} } }); } }
       const top=d.st==="camp"?(S.hq>=1&&!(FOUND&&now-FOUND.t0<5700)?"#e6dfcc":"#a9b78c"):(d.dark?(d.st==="mine"?"#a9c98c":"#8b7488"):(d.st==="mine"?"#a9c98c":(d.st==="open"?"#a9a2b4":(far?"#d3e3ec":"#cfcabd"))));
