@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 03:21</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 03:42</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -497,7 +497,7 @@ function nextTask(){
   const pal=a.nodes.find(n=>n.type==="pal"&&avail(n)); if(pal) return {kind:"pal",n:pal,text:S.hq===0?(T0P[pal.id]||"救下被困的帕萌"):`救下${a.cf.name}上被困的帕萌(${ISLN(a,"pal")[0]+1}/${ISLN(a,"pal")[1]}),带回营地`};
   const mon=(S.hq===3&&S.r3==="cut"&&a.nodes.find(n=>n.type==="boss"&&avail(n)))||a.nodes.find(n=>n.type!=="pal"&&avail(n));
   if(mon) return {kind:"mon",n:mon,text:S.hq===0&&T0M[mon.id]?T0M[mon.id]:mon.type==="boss"?(S.hq===MAXLV?"打败龙巢里的巨龙":`打下${a.cf.name}的头目,把这座岛拉回营地盖房子`):(ISLN(a,"mon")[0]===0&&S.hq>=1?`骑小飞龙去${a.cf.name},清掉邪恶帕萌(1/${ISLN(a,"mon")[1]})`:`清掉${a.cf.name}上的邪恶帕萌(${ISLN(a,"mon")[0]+1}/${ISLN(a,"mon")[1]}),开 ${mon.tiles} 格地`)};
-  if(raidPending()) return {kind:"raid",text:`进化石凑齐,${drgAt(S.hq).name}来袭(${drgAt(S.hq).el}属性):回营地迎战,伙伴帕萌临阵进化`};
+  if(raidPending()) return {kind:"raid",text:`${drgAt(S.hq).name}来袭(${drgAt(S.hq).el}属性):回营地迎战`};
   if(S.hq===0) return {kind:"hq",text:"在天空之心旁建起自己和帕萌的营地"};
   if(S.hq<MAXLV) return {kind:"hq",text:`能量够了:升大本到 ${S.hq+1} 级,天空之心能照到更远的${areas[S.hq+1].cf.name}`};
   return {kind:"end",text:"巨龙醒了,天空岛拼全了。之后是赛季岛(设想)"};
@@ -544,6 +544,7 @@ function focusBox(lv){ place(); const t=nextTask(), z=ZW/ZOOM;
   if(LIBSEE){ const k=S.hq+"|"+Object.keys(S.done).length; if(LIBSEE.k==null) LIBSEE.k=k; if(LIBSEE.k!==k||Date.now()-LIBSEE.t>=5600) LIBSEE=null; }   /* 玩家已经点了下一步就不再等 */
   if(LIBSEE&&areas[LIBSEE.lv]){ const a=areas[LIBSEE.lv], [ax,ay]=rot(a.cx,a.cy), w=z*1.25; return [ax-w/2,ay-VW/2,w,VW]; }   // 一块地约占屏宽三分之一;大本出了画面由屏幕边的大本标记指着
   if(t.n&&t.n.lv===MAXLV&&areas[MAXLV]){ const a=areas[MAXLV], [ax,ay]=rot(a.cx,a.cy), w=z*1.75; return [ax-w/2,ay-VW/2,w,VW]; }   /* 打上龙巢:镜头拉远,整只巨龙和龙巢都在画面里 */
+  if(t.kind==="raid"){ const [hx,hy]=rot(CX,CY), w=z*1.7; return [hx-w/2,hy-VW/2,w,VW]; }   /* 龙来袭:镜头拉远,整只龙和营地都在画面里 */
   const [tx,ty]=t.n?(S.hq===0&&t.n.lv===0&&t.n.y>GROUND.y0-30?rot(GROUND.x0+GROUND.w/2,GROUND.y0+GROUND.h/2):rot(t.n.x,t.n.y)):rot(CX,CY); return [tx-z/2,ty-VW/2,z,VW]; }   // 开局那块小碎片整块摆在画面正中
 function safeBox(b){ // 任务目标不能被上面的目标牌、下面的任务条挡住,也不能在屏幕外
   if(LIBSEE&&Date.now()-LIBSEE.t<5600&&LIBSEE.k===S.hq+"|"+Object.keys(S.done).length) return b;
@@ -905,9 +906,9 @@ function side(){
   <li><b>镜头贴着眼前的事。</b>一块地约占屏宽三分之一;大本出了画面,屏幕边上挂一个"大本 N 级"标记,点一下回去;一块碎片拼回后,镜头自己回到大本。想看别处自己拖。</li>
   <li><b>每 4 级一个大场面。</b>给伙伴帕萌凑进化石 → 龙降落、打三波(它想抢走天空之心)→ 伙伴帕萌临阵进化,天空之心更亮,拉得动更远一圈的碎片。</li>
   <li><b>点击式,不走路;采集交给救下的帕萌。</b>救下的帕萌住进营地后自己干活,每座岛按属性产一种资源(泉水、粮食、雷晶、熔石),攒够了冒气泡,点一下收(设想)。点怪就打、点帕萌就救;底下的任务按钮点一下直接做。</li></ul>`;
-  h+=`</details><details ${DS} ${side.o2?"open":""} ontoggle="side.o2=this.open"><summary ${SS}>展开:每一级大本的目标(设想)</summary><table><tr><th>大本</th><th style="text-align:left">世界观目标</th><th style="text-align:left">大本情况</th></tr>`;
+  h+=`</details><h2>每一级大本的目标<span class="tag">设想</span></h2><table><tr><th>大本</th><th style="text-align:left">世界观目标</th><th style="text-align:left">大本情况</th></tr>`;
   L.forEach(c=>{h+=`<tr class="${c.lv===S.hq?"cur":""}"><td style="white-space:nowrap">${c.lv===0?"没有":c.lv+" 级"}</td><td class="l">${c.world}</td><td class="l">${c.base}</td></tr>`;});
-  h+=`</table><p style="color:#6b7686;margin:4px 0">玩家主目标每一级都是打邪恶帕萌、开地块、捉帕萌;2 级起要凑够帕萌打邪恶帕萌头目,4 级起要练帕萌,7 级起升大本成了主要的事。</p></details>`;
+  h+=`</table><p style="color:#6b7686;margin:4px 0">玩家主目标每一级都是打邪恶帕萌、开地块、捉帕萌;2 级起要凑够帕萌打邪恶帕萌头目,4 级起要练帕萌,7 级起升大本成了主要的事。</p>`;
   const sd=$("side"); sd.innerHTML=h; syncStage();
   if(side.last!==S.hq){ side.last=S.hq; const r=sd.querySelector("tr.cur"); if(r){ const A=sd.getBoundingClientRect(), B=r.getBoundingClientRect(), k=(A.height/sd.offsetHeight)||1, top=(B.top-A.top)/k, bh=B.height/k; if(top<30||top+bh>sd.clientHeight-10) sd.scrollTop+=top-sd.clientHeight*.4; } }   /* 当前这一级滚到看得见 */
 }
@@ -1034,7 +1035,7 @@ window.memPlay=memPlay; window.endCard=endCard;
 function raidShow(){
   const q=raidNeed(), st=RD.step, wv=`<div class="waves">${[1,2,3].map(i=>`<span class="${i===st?"on":""}">第 ${i} 波</span>`).join("")}</div>`;
   const vs=(l,a,r,b)=>`<div class="vs"><div>${l}<b>${a}</b></div><div>对</div><div>${r}<b>${b}</b></div></div>`;
-  if(st===1) dialog(`<h3>🐲 ${q.d.name} · ${q.d.title} 降落</h3>${wv}<p>${q.d.cls==="all"?"巨龙本体第一次亲自降落,":"巨龙派来的第 "+q.no+" 只龙,"}<b>${q.d.el}属性</b>,${q.d.did};${q.d.brk}。带<b>${q.d.need}帕萌</b>打它最有效。</p><p><b>它带来的邪恶帕萌扑向主营地。</b>所有救回的帕萌都上场,不只出战的那几只。</p>${vs("救回的帕萌(只)",q.mine1,"扑来的邪恶帕萌(只)",q.foe1)}
+  if(st===1) dialog(`<h3>🐲 ${q.d.name} · ${q.d.title} 降落</h3>${wv}<p>${q.d.cls==="all"?"巨龙本体亲自降落,":"巨龙派来的第 "+q.no+" 只龙,"}<b>${q.d.el}属性</b>,带<b>${q.d.need}帕萌</b>打最有效。</p><p>第 1 波比数量:救回的帕萌全员上场。</p>${vs("救回的帕萌(只)",q.mine1,"扑来的邪恶帕萌(只)",q.foe1)}
     <div class="row"><button class="g" onclick="raidRetreat()">先撤</button><button onclick="raidNext()">全员迎战</button></div>`);
   else if(st===2) dialog(`<h3>🐲 ${q.d.name}落在营地上空</h3>${wv}<p><b>${q.d.name}本体。</b>比的是出战战力,这片的帕萌捉齐才够。</p>${vs("我方出战战力",q.mine2,q.d.name,q.foe2)}
     <div class="row"><button onclick="raidNext()">迎战${q.d.name}</button></div>`);
@@ -1085,9 +1086,9 @@ function upgradeHQ(){
 const CHG_S=24;
 function chargeDlg(){ const p=Math.floor(S.charge||0), nx=areas[S.hq+1]?areas[S.hq+1].cf.name:"下一块碎片";
   if(p>=100) return dialog(`<h3>✨ 天空之心蓄满了</h3><div class="chgbar"><i style="width:100%"></i></div><p>光够亮了,照得到${nx}。</p><div class="opt first"><span>升大本到 ${S.hq+1} 级</span><button onclick="upgradeHQ()">升大本</button></div>`);
-  dialog(`<h3>✨ 天空之心正在蓄光 <span id="chgPct">${p}</span>%</h3><div class="chgbar"><i id="chgFill" style="width:${p}%"></i></div><p>拼回的碎片越多,要照到下一块(${nx})就得蓄越久的光。正式游戏里这一段是大本升级时间(几小时),原型压成约 ${CHG_S} 秒。</p><p><b>等的时候能做的事:</b></p>
-      <div class="opt first"><span>🎈 从云港飞去大世界:采资源、讨伐、探遗迹,每办成一趟蓄光 +34%</span><button onclick="openWorld()">去大世界</button></div>
-      <div class="opt"><span>🐾 回营地:收岛上的资源、给岛升级,等光自己蓄满</span><button class="g" onclick="closeDlg()">回营地</button></div>
+  dialog(`<h3>✨ 天空之心正在蓄光 <span id="chgPct">${p}</span>%</h3><div class="chgbar"><i id="chgFill" style="width:${p}%"></i></div><p>照到下一块(${nx})要先蓄光。正式游戏里是几小时,原型压成约 ${CHG_S} 秒。</p>
+      <div class="opt first"><span>🎈 去大世界办事,每办成一趟蓄光 +34%</span><button onclick="openWorld()">去大世界</button></div>
+      <div class="opt"><span>🐾 回营地收资源,等它自己蓄满</span><button class="g" onclick="closeDlg()">回营地</button></div>
       <div class="row"><button class="g" onclick="chargeFull()">不等了,直接蓄满(只在原型里有)</button></div>`); }
 function chargeFull(){ if(S.waiting){ S.charge=100; chargeShow(); } }
 function chargeShow(){ const e=$("chg"); if(!e||!S) return; const on=!!S.waiting; e.classList.toggle("on",on); if(!on) return;
@@ -1106,7 +1107,7 @@ function finishUp(){
   if(raidPending()) S.cdEnd=Date.now()+CD_MS;
   if(S.hq===10&&!quiet()) dialog(`<h3>🌙 伙伴帕萌做了个梦</h3><p>夜里伙伴帕萌一直在发抖。新拼回的这块碎片上,壁画里第一次出现了一条龙的影子——金色的,守在天空之心旁边。</p><p>伙伴帕萌:"壁画上的龙……我好像见过它。"</p>
     <div class="opt first"><span>继续拼回碎片</span><button onclick="closeDlg()">知道了</button></div>`);
-  if(raidPending()&&!quiet()) dialog(`<h3>🐲 ${drgAt(S.hq).name}快到了 · 备战</h3><p>天色暗下来了。伙伴帕萌的进化石还差最后 1 块,${drgAt(S.hq).name}(${drgAt(S.hq).el}属性,带${drgAt(S.hq).need}帕萌)离营地只剩 1 块碎片(屏幕左上的倒计时)。凑齐的那一刻它就降落,要打三波守住营地,伙伴帕萌会临阵进化成${cycleOf(S.hq).name}。</p>
+  if(raidPending()&&!quiet()) dialog(`<h3>🐲 ${drgAt(S.hq).name}快到了 · 备战</h3><p>${drgAt(S.hq).name}(${drgAt(S.hq).el}属性)快到了,左上有倒计时。凑齐最后 1 块进化石它就来袭,要打三波;带${drgAt(S.hq).need}帕萌最有效。</p>
     <div class="opt first"><span>备战:拼回${c.name}拿最后 1 块进化石,把这片的 ${c.pals} 只帕萌捉齐</span><button onclick="closeDlg()">去备战</button></div>`);
 }
 function doTask(){
