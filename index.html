@@ -230,7 +230,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 18:27</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 18:37</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -1488,7 +1488,7 @@ const G3=(function(){
       const a1=new T.Mesh(slabGeo(Math.round(lw+18),Math.round(lh+18),22,40),[mat("#e9eeeb"),mat(ROCK)]); a1.position.set(lx,ly,lz); a1.castShadow=true; a1.receiveShadow=true; GST.add(a1);
       const a2=new T.Mesh(slabGeo(Math.round(lw),Math.round(lh),18,2),[mat(i%2?GRS:"#9bdc72"),mat(GRS2)]); a2.position.set(lx,ly+2,lz); a2.receiveShadow=true; GST.add(a2);
       const k=mesh(SPK[i%5],ROCK2,lw*.5,150+i*30,lh*.5,lx,ly-40-(150+i*30)/2,lz,GST,false); k.receiveShadow=false; if(i!==4) mTree(GST,lx+lw*.18,ly+2,lz-lh*.1,1+i*.12,false,1+i%2); else mPillar(GST,lx,ly+4,lz,2.3); });
-    [[-.7,-.2,34,-26,.12],[.72,.5,28,-40,-.15],[.05,.78,40,-30,.1],[-.62,.6,24,-52,.2],[.75,-.25,22,-20,-.1]].forEach((q,i)=>{ const g2=grp(GST,gx+W*q[0],GY+q[3],gz+H*q[1]); g2.rotation.set(q[4],i*.9,q[4]*.7);
+    [[-.7,-.2,34,-26,.12],[.72,.5,28,-40,-.15]].forEach((q,i)=>{ const g2=grp(GST,gx+W*q[0],GY+q[3],gz+H*q[1]); g2.rotation.set(q[4],i*.9,q[4]*.7);
       const c1=new T.Mesh(slabGeo(q[2]+8,Math.round(q[2]*.8)+8,10,18),[mat("#e9eeeb"),mat(ROCK)]); c1.castShadow=true; g2.add(c1); const c2=new T.Mesh(slabGeo(q[2],Math.round(q[2]*.8),8,2),[mat(GRS),mat(GRS2)]); c2.position.y=2; g2.add(c2);
       const k=mesh(SPK[(i+2)%5],ROCK2,q[2]*.5,60,q[2]*.4,0,-18-30,0,g2,false); k.receiveShadow=false; });
     // 台地:后半块高出一截,正面是一道石崖,石板路上有台阶
@@ -1500,27 +1500,27 @@ const G3=(function(){
       [[-.26,.2,.3,.6],[.25,-.2,.27,.5],[.1,.28,.2,.42]].forEach((q,i)=>{ const k=mesh(SPK[(i+3)%5],i%2?"#55616e":"#6a5545",W*q[2],360*q[3],H*q[2],gx+W*q[0],GY-120-180*q[3],gz+H*q[1],GST,false); k.receiveShadow=false; }); }
     // 碎裂的边:贴边的石块、掉下去一半的石板、飘在外面的碎块
     [[1,0],[-1,0],[0,1],[0,-1]].forEach((q,si)=>{ const ex=gx+q[0]*(W+26)/2, ez=gz+q[1]*(H+26)/2, len=q[0]?H:W;
-      for(let i=0;i<7;i++){ const t=(fx(si*5+i*3+1)-.5)*.9*len, s=8+fx(si+i*7)*13; mRock(GST,ex+(q[0]?q[0]*3:t),GY-4-fx(i+si*2)*16,ez+(q[1]?q[1]*3:t),s,i%3?"#d4dad8":"#aab3b3"); }
-      for(let i=0;i<3;i++){ const t=(fx(si*9+i*5)-.5)*.8*len, off=40+fx(si*3+i)*90, s=9+fx(si+i*4)*12; const r=mRock(GST,ex+(q[0]?q[0]*off:t),GY-30-fx(si*2+i)*110,ez+(q[1]?q[1]*off:t),s,"#8e9aa0");
+      for(let i=0;i<3;i++){ const t=(fx(si*5+i*3+1)-.5)*.9*len, s=8+fx(si+i*7)*13; mRock(GST,ex+(q[0]?q[0]*3:t),GY-4-fx(i+si*2)*16,ez+(q[1]?q[1]*3:t),s,i%3?"#d4dad8":"#aab3b3"); }
+      for(let i=0;i<1;i++){ const t=(fx(si*9+i*5)-.5)*.8*len, off=40+fx(si*3+i)*90, s=9+fx(si+i*4)*12; const r=mRock(GST,ex+(q[0]?q[0]*off:t),GY-30-fx(si*2+i)*110,ez+(q[1]?q[1]*off:t),s,"#8e9aa0");
         if(i===0){ const g2=grp(GST,r.position.x,r.position.y+s*.4,r.position.z); mesh(GEO.cyl,"#a9c98c",s*.7,1.6,s*.7,0,0,0,g2,false); } }
       const t=(fx(si*17+2)-.5)*.5*len, b=box(GST,ex+(q[0]?q[0]*8:t),ez+(q[1]?q[1]*8:t),q[0]?16:30,q[0]?30:16,5,"#e9e1cb",GY-12,false); b.rotation.set(q[1]*.5,.3,-q[0]*.5); });
-    mIslet(GST,gx-W*.78,GY-40,gz-H*.25,.9,true); mIslet(GST,gx+W*.8,GY-90,gz+H*.3,.7,false); mIslet(GST,gx+W*.55,GY+10,gz-H*.72,.6,true);
+    mIslet(GST,gx+W*.8,GY-90,gz+H*.3,.7,false);
     // 草地深浅斑块
-    for(let i=0;i<22;i++){ const x=gx+(fx(i*3+2)-.5)*(W-50), z=gz+(fx(i*5+7)-.5)*(H-50), r=16+fx(i*7)*26; if(Math.abs(z-TERZ)<r*.75) continue; const o=mesh(GEO.disc,i%3?"#a5e07c":"#6fbf57",r,1,r*.7,x,TZ(z)+.1+i*.004,z,GST,false); o.rotation.y=fx(i)*3; }
+    for(let i=0;i<8;i++){ const x=gx+(fx(i*3+2)-.5)*(W-50), z=gz+(fx(i*5+7)-.5)*(H-50), r=16+fx(i*7)*26; if(Math.abs(z-TERZ)<r*.75) continue; const o=mesh(GEO.disc,i%3?"#a5e07c":"#6fbf57",r,1,r*.7,x,TZ(z)+.1+i*.004,z,GST,false); o.rotation.y=fx(i)*3; }
     // 石板小路:一块块不齐的石板,缝里长草
     { const z0=gz-H/2+22, z1=gz+H/2-18, n=Math.floor((z1-z0)/17); for(let i=0;i<=n;i++){ const z=z0+(z1-z0)*i/n, w=22+fx(i*3)*9, o=box(GST,gx+(fx(i*7)-.5)*7,z,w,12+fx(i)*3,1.3,i%4===2?"#dfe5e2":"#eef1ee",TZ(z)-.2,false); if(Math.abs(z-TERZ-6)<14) o.visible=false; o.rotation.y=(fx(i*5)-.5)*.35;
         if(i%2) mesh(GEO.cone,"#6cc257",1.5,4,1.5,gx+(i%4===1?-1:1)*(w/2+2),TZ(z+5)+2,z+5,GST,false); } }
     // 花、草丛、小石头
     const FL=["#ffffff","#ffe27a","#fff6da","#e9f4fb"]; let fc=0;
-    for(let i=0;i<160&&fc<70;i++){ const x=gx+(fx(i*1.7+3)-.5)*(W-26), z=gz+(fx(i*2.3+9)-.5)*(H-26); if(busy(x,z,4)||Math.abs(z-TERZ)<7) continue; fc++; const TOP=TZ(z);
+    for(let i=0;i<160&&fc<26;i++){ const x=gx+(fx(i*1.7+3)-.5)*(W-26), z=gz+(fx(i*2.3+9)-.5)*(H-26); if(busy(x,z,4)||Math.abs(z-TERZ)<7) continue; fc++; const TOP=TZ(z);
       if(fc%3===0){ mesh(GEO.cyl,"#6f9a52",.4,3,.4,x,TOP+1.5,z,GST,false); mesh(GEO.sph,FL[fc%4],1.5,1.1,1.5,x,TOP+3.3,z,GST,false); }
       else if(fc%3===1){ for(let k=0;k<3;k++){ const o=mesh(GEO.cone,k%2?"#5fb04e":"#8fdc6a",1.3,4.5+k,1.3,x+(k-1)*1.8,TOP+2.2+k*.5,z+(k%2)*1.4,GST,false); o.rotation.z=(k-1)*.28; } }
       else mRock(GST,x,TOP+1,z,2.2+fx(i)*2.4,"#dfe4e1"); }
     // 遗迹:断柱、倒下的柱子、半截石拱(自己设计的样子)
-    const ruin=[[-.36,-.36,2.1],[.38,-.3,1.7],[-.4,.34,1.6],[.36,.38,1.9]]; ruin.forEach((q,i)=>{ const x=gx+W*q[0], z=gz+H*q[1]; if(!busy(x,z,14)) mPillar(GST,x,TZ(z),z,q[2]); });
-    { const x=gx+W*.3, z=gz-H*.42; if(!busy(x,z,20)){ const g=grp(GST,x,TZ(z),z,2.6); g.rotation.y=.5; box(g,-13,0,7,7,26,"#ece4cb"); box(g,13,0,7,7,17,"#e2d9bf"); const l=box(g,-3,0,24,7,6,"#d6cdb2",25); l.rotation.z=-.22; box(g,20,6,13,6,5,"#d6cdb2"); mesh(GEO.box,glow,3,1.2,3,-13,26.6,0,g,false); } }
+    const ruin=[[-.36,-.36,2.1]]; ruin.forEach((q,i)=>{ const x=gx+W*q[0], z=gz+H*q[1]; if(!busy(x,z,14)) mPillar(GST,x,TZ(z),z,q[2]); });
+    { const x=gx+W*.3, z=gz-H*.42; if(false){ const g=grp(GST,x,TZ(z),z,2.6); g.rotation.y=.5; box(g,-13,0,7,7,26,"#ece4cb"); box(g,13,0,7,7,17,"#e2d9bf"); const l=box(g,-3,0,24,7,6,"#d6cdb2",25); l.rotation.z=-.22; box(g,20,6,13,6,5,"#d6cdb2"); mesh(GEO.box,glow,3,1.2,3,-13,26.6,0,g,false); } }
     // 更立体:岛后沿几座石峰、台地上一棵大树、起飞的石台
-    [[-.4,-.47,34,120],[-.16,-.5,26,84],[.14,-.5,30,150],[.4,-.46,24,96],[.5,-.3,20,70]].forEach((q,i)=>{ const x=gx+W*q[0], z=gz+H*q[1], y=TZ(z); mesh(GEO.cone,i%2?"#96a1a5":ROCK,q[2],q[3],q[2]*.9,x,y+q[3]/2-4,z,GST); mesh(SPK[i%5],ROCK2,q[2]*.8,q[3]*.5,q[2]*.8,x+q[2]*.5,y+q[3]*.25-4,z+8,GST).rotation.x=Math.PI; mesh(GEO.ball,"#6cc257",q[2]*.42,q[2]*.2,q[2]*.42,x+3,y+q[3]*.3,z+q[2]*.4,GST,false); });
+    [[-.4,-.47,34,120],[.14,-.5,30,150]].forEach((q,i)=>{ const x=gx+W*q[0], z=gz+H*q[1], y=TZ(z); mesh(GEO.cone,i%2?"#96a1a5":ROCK,q[2],q[3],q[2]*.9,x,y+q[3]/2-4,z,GST); mesh(SPK[i%5],ROCK2,q[2]*.8,q[3]*.5,q[2]*.8,x+q[2]*.5,y+q[3]*.25-4,z+8,GST).rotation.x=Math.PI; mesh(GEO.ball,"#6cc257",q[2]*.42,q[2]*.2,q[2]*.42,x+3,y+q[3]*.3,z+q[2]*.4,GST,false); });
     { const x=gx-W*.3, z=gz-H*.3; if(!busy(x,z,26)) mTree(GST,x,TZ(z)-2,z,3.3,false,2); }
     { const x=gx+W*.3, z=gz-H*.34, y=TZ(z); if(!busy(x,z,20)){ PAD={x:x,z:z}; mesh(GEO.cyl,"#e6dfcc",26,5,26,x,y+2.5,z,GST); mesh(GEO.cyl,"#cfc6b0",20,2,20,x,y+6,z,GST); { const dm=mesh(GEO.box,"#e0b84a",9,.5,9,x,y+7.2,z,GST,false); dm.rotation.y=Math.PI/4; } const r=mesh(GEO.ring,"#e0b84a",17,1,17,x,y+7.3,z,GST,false); r.receiveShadow=false; [0,1,2].forEach(k=>mPillar(GST,x+Math.cos(k*2.1+1)*27,y,z+Math.sin(k*2.1+1)*27,1.5)); } }
     // 水池和落下去的水
@@ -1534,21 +1534,21 @@ const G3=(function(){
     /* 看得出是被巨龙打碎掉下来的:地裂透光、烧焦的拖痕、断口外飘着的碎块、成组的古国残迹、远处暗淡的天空之心和龙影 */
     { let cx=gx+W*.22, cz=gz+H*.3; if(busy(cx,cz,16)){ cx=gx-W*.2; cz=gz-H*.3; } const dkM=mat("#4d5450"), scM=new T.MeshBasicMaterial({color:"#33352f",transparent:true,opacity:.8,depthWrite:false});
       const crack=(x0,z0,ang,len,w)=>{ const n=Math.max(2,Math.round(len/22)); let x=x0, z=z0, a=ang; for(let i=0;i<n;i++){ const l=len/n, nx=x+Math.cos(a)*l, nz=z+Math.sin(a)*l, mx=(x+nx)/2, mz=(z+nz)/2, y=TZ(mz); if(Math.abs(mx-gx)<W/2-6&&Math.abs(mz-gz)<H/2-6&&Math.abs(mz-TERZ)>6){ const k=1-i/n*.6; const d=mesh(GEO.box,dkM,l+2,.5,w*2.4*k,mx,y+.35,mz,GST,false); d.rotation.y=-a; const g=mesh(GEO.box,glow,l+1,.5,w*k,mx,y+.6,mz,GST,false); g.rotation.y=-a; } x=nx; z=nz; a+=(fx(i*7.7+len)-.5)*.9; } };
-      crack(cx,cz,-2.5,W*.5,4.2); crack(cx,cz,-1.2,H*.42,3.8); crack(cx,cz,2.6,W*.34,3.4); crack(cx-W*.2,cz-H*.16,-1.9,H*.22,2.6); crack(cx,cz,.5,W*.24,3.4);
-      for(let k=0;k<5;k++){ const x=cx+W*.07*k+10, z=cz+H*.05*k+8; if(Math.abs(x-gx)>W/2-10||Math.abs(z-gz)>H/2-10) break; const d=mesh(GEO.disc,scM,30-k*3.4,1,15-k*1.6,x,TZ(z)+.45,z,GST,false); d.rotation.y=-.55; d.receiveShadow=false;
-        if(k%2===0){ const f=new T.Sprite(fireM); f.position.set(x+4,TZ(z)+7,z); f.scale.set(11,15,1); GST.add(f); const sm=puff(GST,x+2,TZ(z)+26+k*5,z-4,40,30,2); sm.material=sm.material.clone(); sm.material.opacity=.4; sm.material.color.set("#8b8f8a"); } }
+      crack(cx,cz,-2.5,W*.5,4.2); crack(cx,cz,-1.2,H*.42,3.8);
+      for(let k=0;k<3;k++){ const x=cx+W*.07*k+10, z=cz+H*.05*k+8; if(Math.abs(x-gx)>W/2-10||Math.abs(z-gz)>H/2-10) break; const d=mesh(GEO.disc,scM,30-k*3.4,1,15-k*1.6,x,TZ(z)+.45,z,GST,false); d.rotation.y=-.55; d.receiveShadow=false;
+        if(k===0){ const f=new T.Sprite(fireM); f.position.set(x+4,TZ(z)+7,z); f.scale.set(11,15,1); GST.add(f); const sm=puff(GST,x+2,TZ(z)+26+k*5,z-4,40,30,2); sm.material=sm.material.clone(); sm.material.opacity=.4; sm.material.color.set("#8b8f8a"); } }
       /* 断口外飘着的碎块:左前和右前各几块,带草皮,歪着 */
-      [[-.5,.3,-46,-18,26,20],[-.5,.44,-78,-52,18,15],[-.5,.1,-70,-34,14,12],[-.3,.5,-10,-40,20,16,1],[.18,.5,30,-26,24,17,1],[.42,.5,6,-64,15,13,1],[.5,.2,54,-30,18,15,2]].forEach((q,i)=>{ const sd=q[6]||0, x=gx+W*q[0]+(sd===1?q[2]:(sd===2?q[2]:q[2])), z=gz+H*q[1]+(sd===1?44+i*6:0), g=grp(GST,x,GY+q[3],z); g.rotation.set((fx(i*3)-.5)*.5,fx(i)*3,(fx(i*5)-.5)*.5);
+      [[-.5,.3,-46,-18,26,20],[-.3,.5,-10,-40,20,16,1],[.5,.2,54,-30,18,15,2]].forEach((q,i)=>{ const sd=q[6]||0, x=gx+W*q[0]+(sd===1?q[2]:(sd===2?q[2]:q[2])), z=gz+H*q[1]+(sd===1?44+i*6:0), g=grp(GST,x,GY+q[3],z); g.rotation.set((fx(i*3)-.5)*.5,fx(i)*3,(fx(i*5)-.5)*.5);
         mesh(GEO.box,ROCK,q[4],12,q[5],0,-6,0,g); mesh(GEO.box,GRS,q[4]+1,2.4,q[5]+1,0,1.2,0,g); mesh(SPK[i%5],ROCK2,q[4]*.5,q[4]*.9,q[5]*.5,0,-12,0,g,false).rotation.x=Math.PI; if(i%2===0) mesh(GEO.box,"#e6dfcc",4,9,4,q[4]*.2,6,0,g); });
-      [[-.5,.36],[-.5,.22],[-.5,.02],[.5,.12],[.5,.3],[.1,.5],[-.24,.5]].forEach((q,i)=>mRock(GST,gx+W*q[0]+(q[0]<0?-6:(q[0]>.4?6:0)),TOP-2+fx(i)*5,gz+H*q[1]+(q[1]>=.5?6:0),9+fx(i*2)*8,i%2?ROCK:ROCK2));
+      [[-.5,.36],[.5,.12],[.1,.5]].forEach((q,i)=>mRock(GST,gx+W*q[0]+(q[0]<0?-6:(q[0]>.4?6:0)),TOP-2+fx(i)*5,gz+H*q[1]+(q[1]>=.5?6:0),9+fx(i*2)*8,i%2?ROCK:ROCK2));
       /* 古国残迹成组:残墙 + 半拱 + 断柱;一面墙上还留着壁画的残块 */
-      [[-.08,-.36,1.7,.3],[.06,.4,1.5,-.4],[-.34,.16,1.4,1.2]].forEach((q,i)=>{ const x=gx+W*q[0], z=gz+H*q[1]; if(busy(x,z,26)||Math.abs(z-TERZ)<26) return; const y=TZ(z), g=grp(GST,x,y,z,q[2]); g.rotation.y=q[3]; mRuin(g,0,0,0,1); mArch(g,34,0,6,.9); mPillar(g,-26,0,10,1.1); mPillar(g,-18,0,-16,.8); mRock(g,20,3,-14,6,"#cfc6b0");
+      [[-.08,-.36,1.7,.3]].forEach((q,i)=>{ const x=gx+W*q[0], z=gz+H*q[1]; if(busy(x,z,26)||Math.abs(z-TERZ)<26) return; const y=TZ(z), g=grp(GST,x,y,z,q[2]); g.rotation.y=q[3]; mRuin(g,0,0,0,1); mArch(g,34,0,6,.9); mPillar(g,-26,0,10,1.1); mPillar(g,-18,0,-16,.8); mRock(g,20,3,-14,6,"#cfc6b0");
         if(i===0){ box(g,0,-30,58,6,24,"#e6dfcc"); box(g,-22,-30,14,6.4,9,"#d6cdb2",24); box(g,16,-30,18,6.4,5,"#d6cdb2",24); [["#5fb7e8",-18,13],["#ffd84a",-6,15],["#ff8a3c",6,12],["#c9a877",17,14],["#7af0d0",-12,5],["#e0b84a",2,5],["#b98ad6",13,5]].forEach(m=>mesh(GEO.box,new T.MeshBasicMaterial({color:m[0]}),8,6,.6,m[1],m[2],-26.8,g,false)); } });
       /* 远处:暗淡的天空之心、几块正在飘散的碎片、盘着的巨龙远影 */
       { const fxp=gx-W*2.0, fzp=gz-W*1.5, fy=GY-330; const hh=new T.Sprite(heartDimM); hh.position.set(fxp,fy+60,fzp); hh.scale.set(260,260,1); GST.add(hh); const hc=new T.Sprite(heartHaloM); hc.position.set(fxp,fy+60,fzp); hc.scale.set(240,300,1); GST.add(hc); { const g=mesh(GEO.gem,new T.MeshBasicMaterial({color:"#8fb8c8"}),16,28,16,fxp,fy+52,fzp,GST,false); g.receiveShadow=false; }
-        mIslet(GST,fxp,fy,fzp,3.2); mIslet(GST,fxp-190,fy-70,fzp+60,1.7); mIslet(GST,fxp+210,fy-40,fzp+30,2); mIslet(GST,fxp+90,fy-150,fzp+160,1.2); mIslet(GST,fxp-300,fy+40,fzp-80,1.4);
+        mIslet(GST,fxp,fy,fzp,3.2); mIslet(GST,fxp+210,fy-40,fzp+30,2);
         const dg=mDragon(GST,fxp-170,fy+70,fzp+120,.55,-1.1,3); dg.traverse(o=>{ if(o.isMesh){ o.castShadow=false; } }); } }
-    let tc=0; for(let i=0;i<40&&tc<7;i++){ const x=gx+(fx(i*4.1+1)-.5)*(W-60), z=gz+(fx(i*6.3+2)-.5)*(H-60); if(busy(x,z,22)||Math.abs(z-TERZ)<16) continue; mTree(GST,x,TZ(z)-2,z,1.25+fx(i)*.7,tc===2,tc===2?0:1+tc%2); tc++; } }
+    let tc=0; for(let i=0;i<40&&tc<4;i++){ const x=gx+(fx(i*4.1+1)-.5)*(W-60), z=gz+(fx(i*6.3+2)-.5)*(H-60); if(busy(x,z,22)||Math.abs(z-TERZ)<16) continue; mTree(GST,x,TZ(z)-2,z,1.25+fx(i)*.7,tc===2,tc===2?0:1+tc%2); tc++; } }
 
   /* 随进度重画的部分 */
   const dyn=new T.Group(); scene.add(dyn);
@@ -1643,7 +1643,7 @@ const G3=(function(){
             if(e>=2000&&!hit){ hit=true; try{ const ph=$("dcard").parentNode; ph.classList.remove("shake"); void ph.offsetWidth; ph.classList.add("shake"); setTimeout(()=>ph.classList.remove("shake"),650); }catch(er){} } }); }
       else setG(1); }
     const HIDE={}; GM.forEach((id,i)=>{ const m=NB(id), q=NB(GP[i]); if(!m||!q) return; const vis=!!S.done[id]||(avail(m)&&(i===0||!!S.done[GP[i-1]])); if(!vis){ HIDE[id]=1; HIDE[GP[i]]=1; } else { if(S.done[GP[i]]) HIDE[GP[i]]=1; [id,GP[i]].forEach(k=>{ if(!SEEN[k]) SEEN[k]=STILL||!T0?1:now; }); } });
-    if(!T0){ T0=now; if(S.hq===0&&!S.done.L0m0) low(4400,5,true); }
+    if(!T0){ T0=now; }   /* 开场不再贴在主角背后看天:直接是平时的斜俯视 */
     if(bossDone(MAXLV)&&!ENDED){ ENDED=1; low(3800,9); }
     areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; a.nodes.forEach(n=>{ if(n.type==="pal"||HIDE[n.id]) return; if(DKING&&n.lv===0&&n.oy>GROUND.y0-30) return; if(PULLING[n.lv]||(n.lv>=1&&!STILL&&PIECE[n.lv]&&now-PIECE[n.lv]<2450)) return;
       const done=!!S.done[n.id], lock=n.lv>S.hq, w=n.cw-6, h=n.ch-6, y0=hy(n.y,n.x)+2, fog=!done&&!avail(n);
@@ -1673,7 +1673,7 @@ const G3=(function(){
     // 码头
     if(!docking()){ const g0=GD(), GY=S.hq>=1?-4:-200, dx=g0.x0+(S.hq>=1?-22:56), dz=g0.y0+g0.h+(S.hq>=1?-40:30), dockOn=S.hq>=CFG.dock_from_lv;
       box(dyn,dx,dz,50,34,5,dockOn?"#e6dfcc":"#b9c3c4",GY-2); box(dyn,dx,dz+22,24,14,3,"#cfc6b0",GY-1); [-18,18].forEach(u=>{ box(dyn,dx+u,dz+12,6,6,20,"#e6dfcc",GY-4); crest(dyn,dx+u,GY+9,dz+15.2,.36); }); box(dyn,dx-18,dz+12,4,4,4,"#ffcf5a",GY+16,false); roof(dyn,dx-18,dz+12,7,7,GY+20,3,"#cfc6b0");
-      lab(`<span class="pl${S.waiting?" bob":""}">云港</span>`,dx,GY+26,dz);
+      if(S.hq>=1) lab(`<span class="pl${S.waiting?" bob":""}">云港</span>`,dx,GY+26,dz);   /* 出生岛阶段用不到云港,不挂字 */
       pickBox(dx,GY-2,dz,56,24,40,{id:"dock",fn:()=>dockOn&&typeof openWorld==="function"?openWorld():toast(`云港在大本 ${CFG.dock_from_lv} 级开放`)}); }
     if(S.hq===0){ mOldDais(dyn,CX,6,CY+4,1.95); HQLV=0;
       /* 没建营地时这座岛不空着:断柱、塌了的石屋、碎石、枯草,避开怪、帕萌、主角站位和正中的旧石台 */
@@ -1897,7 +1897,7 @@ const G3=(function(){
     pulses.forEach(p=>{ const s=64*(1+.07*Math.sin(t/180)); p.scale.set(s,1,s); });
     syncCam(); R.render(scene,cam); placeLabs(); }
   requestAnimationFrame(loop);
-  return {ok:true, intro(){ low(4400,5,true); }, terr:G3TERR, mark(){ dirty=true; }, say(t,ms){ SAYB={t:t,t0:performance.now(),ms:ms||4600}; dirty=true; setTimeout(()=>{ dirty=true; },(ms||4600)+60); }, sinE:Math.sin(E0), low:low, wide:WIDE, setView(x,y,w){ if(typeof RD!=="undefined"&&RD){ x=CX; y=CY+4; } LASTV={x:x,y:y,w:w}; { const b=document.getElementById("bRot"); if(b) b.style.display=born()?"none":""; } if(born()){ const c=bornCam(); WASBORN=true; yawAdd=STILL?0:c.yaw; w=320; if(STILL||!BT){ BT={x:c.x,y:c.y}; x=c.x; y=c.y; } else { BT={x:c.x,y:c.y}; view.w=w*WIDE; return; } }   /* 出生岛:每一步一个设定好的机位,玩家拖不动 */
+  return {ok:true, intro(){}, terr:G3TERR, mark(){ dirty=true; }, say(t,ms){ SAYB={t:t,t0:performance.now(),ms:ms||4600}; dirty=true; setTimeout(()=>{ dirty=true; },(ms||4600)+60); }, sinE:Math.sin(E0), low:low, wide:WIDE, setView(x,y,w){ if(typeof RD!=="undefined"&&RD){ x=CX; y=CY+4; } LASTV={x:x,y:y,w:w}; { const b=document.getElementById("bRot"); if(b) b.style.display=born()?"none":""; } if(born()){ const c=bornCam(); WASBORN=true; yawAdd=STILL?0:c.yaw; w=320; if(STILL||!BT){ BT={x:c.x,y:c.y}; x=c.x; y=c.y; } else { BT={x:c.x,y:c.y}; view.w=w*WIDE; return; } }   /* 出生岛:每一步一个设定好的机位,玩家拖不动 */
       else { yawAdd=0; BT=null; if(WASBORN&&!STILL&&S.hq===0){ WASBORN=false; FLY={t0:performance.now(),x0:view.x,y0:view.y}; dirty=true; } WASBORN=false; if(FLY){ view.w=w*WIDE; return; } }      /* 来袭三波进行时镜头对准天空之心 */ if(view.x!==x||view.y!==y||view.w!==w*WIDE) stale=true; view.x=x; view.y=y; view.w=w*WIDE; }, project(x,y,z){ syncCam(); return project(x,y,z); },
     dock(){ if(STILL) return; if(HOLD){ HOLD=false; DOCKFROM={x:CX,y:CY+4,p:pullC}; } DOCKT=performance.now(); low(5600,11); dirty=true; }, click, check, resize, turn(){ if(born()) return; yaw++; }, yaw:()=>yaw, yawCur:()=>yawCur,
     spin(){ yawCur=yaw-4; stale=true; }, found(cb){ if(STILL||(typeof quiet!=="undefined"&&quiet())){ if(cb) cb(); return; } FOUND={t0:performance.now(),cb:cb}; dirty=true; }, swoop(){ SWOOP=performance.now(); dirty=true; }, raidAct(step){ RACT={step:step,t0:performance.now()}; dirty=true; }, setOn(b){ on=b; cv.style.display=b?"block":"none"; labBox.style.display=b?"block":"none"; if(b){ resize(); dirty=true; } } };
@@ -2145,7 +2145,11 @@ var pieceCard=function(){ return false; };
   function collect(lv,from){ const c=C(), amt=Math.floor(c.store[lv]||0); if(amt<1) return 0; const e=el(lv); c.store[lv]=0; c.res[e]+=amt; fly(e,from); return amt; }
   bAll.onclick=()=>{ const sum=[0,0,0,0]; ready().forEach(a=>{ sum[el(a.lv)]+=collect(a.lv,bub[a.lv]); }); const t=sum.map((v,i)=>v?`${RI[i]}+${fmt(v)}`:"").filter(Boolean).join("  "); if(t) toast("帕萌们交上来:"+t); };
   $i("hRes").onclick=()=>palPanel();
-  setInterval(()=>{ if(typeof S==="undefined"||!S) return; tick(); if(typeof teamTick==="function") teamTick(); },250);
+  /* 开场三句话:你是谁、出了什么事、现在干什么;不挡点击,做完第一件事或 9 秒后收起 */
+  { const st=document.createElement("style"); st.textContent="#story{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:84%;pointer-events:none;background:rgba(14,22,34,.78);border:1px solid rgba(255,217,120,.7);border-radius:14px;padding:10px 12px;color:#fff;font-size:13px;line-height:1.75;opacity:0;transition:opacity .5s;z-index:6}#story.on{opacity:1}#story b{color:#ffe08a}#story i{font-style:normal;display:inline-block;width:22px}"; document.head.appendChild(st);
+    const d=document.createElement("div"); d.id="story"; d.innerHTML="<div><i>🐉</i>巨龙打碎了天空岛,<b>你摔在一块小碎片上</b></div><div><i>🐾</i>岛上的帕萌被邪恶帕萌困住了</div><div><i>👉</i>点下面的<b>去做</b>:打掉邪恶帕萌,救出 3 只帕萌</div>"; stage.appendChild(d); }
+  let storyT0=0; const storyTick=()=>{ const d=$i("story"); if(!d) return; const fresh0=S.hq===0&&!Object.keys(S.done).length&&!STILLQ&&!quiet(); if(!fresh0){ storyT0=0; d.classList.remove("on"); return; } if(!storyT0) storyT0=performance.now(); const e=performance.now()-storyT0; d.classList.toggle("on",e>1800&&e<11000); };
+  setInterval(()=>{ if(typeof S==="undefined"||!S) return; tick(); storyTick(); if(typeof teamTick==="function") teamTick(); },250);
   (function loop(){ if(typeof S!=="undefined"&&S) place(); requestAnimationFrame(loop); })();
 
   /* 出生岛的目标和反馈:任务提示上面一排战队头像,救一只亮一只;被龙抓走的那个位变红;
