@@ -228,7 +228,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 16:56</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:05</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -871,7 +871,7 @@ function clickNode(n,won){ if(STAYHQ){ STAYHQ=false; }
     const got=bossesDone(0,MAXLV), tot=MAXLV+1;
     if(n.lv===MAXLV) toast(`巨龙醒了!它变回金色的守护龙,天空之心全亮 · 天空岛碎片 ${got}/${tot},拼全了 · 可是云下的黑暗还在……`);
     else if(n.lv===0) toast(`打赢趴在天空之心上的头目,它清醒过来加入了你!可以在天空之心旁建营地了`);
-    else toast(`打赢邪恶帕萌头目,它清醒过来加入战队!${a.cf.name}解放了,天空之心把它拉过来并上营地,帕萌们在岛上盖起房子,能量流向天空之心,岛上露出一块壁画(点右上“壁画册”看) · 天空岛碎片 ${got}/${tot} · ${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"能量够了,大本可以升级"}`);
+    else { const ex=`${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"能量够了,大本可以升级"}`; if(!(typeof pieceCard==="function"&&pieceCard(n.lv,"头目清醒过来加入战队 · "+ex))) toast(`打赢邪恶帕萌头目,它清醒过来加入战队!${a.cf.name}解放了,天空之心把它拉过来并上营地,帕萌们在岛上盖起房子,能量流向天空之心,岛上露出一块壁画(点右上“壁画册”看) · 天空岛碎片 ${got}/${tot} · ${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"能量够了,大本可以升级"}`); }
   } else toast(`打赢!黑烟散了,它变回原样加入战队 · 开 ${n.tiles} 格地,露出下一只${a.nodes.some(x=>x.type==="pal"&&x.parent===n.id)?"和一处帕萌栖息点":""}`);
   draw(); seeTask();
 }
@@ -1945,6 +1945,141 @@ var openWorld=function(){};
   W.querySelector("#wBack").onclick=close; W.querySelector("#wHome").onclick=()=>{ VWd=560; center(ME.x,ME.y-60); };
   openWorld=function(){ W.classList.add("on"); VWd=560; center(ME.x,ME.y-60); W.querySelector("#wHint").style.display=""; };
   window.__world={open:()=>openWorld(),close:close,items:items,show:show};
+})();
+
+/* 营地经营与碎片收集("岛屿的拼接搜集还是感觉很平淡""希望营地有一种养成收集的快感""也希望突出帕萌经营营地的作用""顶部界面按 SLG 通行摆法"):
+   1. 顶部界面按 SLG 通行摆法重排:左上头像(大本等级)+ 战力,右边一排四种资源。
+   2. 每座拼回的岛按元素产一种资源(水=泉水、土=粮食、电=雷晶、火=熔石),岛上救下的帕萌在干活;攒够了岛上冒气泡,点一下收,资源飞到顶栏。
+   3. 拼回一块碎片弹一张收集卡:第几块、哪一系、这一系凑到几块;一系凑齐给整系加成。
+   4. "帕萌"按钮打开上工表:每座岛几只帕萌在干活、每小时产多少、花资源升岛的等级。
+   产量、花费、加成全是设想,不是游戏里的数。 */
+var pieceCard=function(){ return false; };
+(function(){
+  const stage=document.getElementById("stage"); if(!stage||typeof areas==="undefined") return;
+  const STILLQ=/[?&]still=1/.test(location.search);
+  const RN=["泉水","粮食","雷晶","熔石"], RI=["💧","🌾","⚡","🔥"], EN=["水","土","电","火"], EC=["#5fb7e8","#c9a877","#ffd84a","#ff8a3c"];
+  const PER=120, SETB=.2, SPEED=120;            /* 每只帕萌每小时产 120;一系凑齐 +20%;原型里 1 秒当 2 分钟(全是设想) */
+  const css=`
+#stage #hud{gap:5px;align-items:stretch;height:46px}
+#stage #hud>div{flex:none;background:none;border:0;padding:0;box-shadow:none;backdrop-filter:none;color:#fff}
+#stage #hud #hAv{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff3ff,#3aa6e8 55%,#1d4f9c);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);position:relative;text-align:center;font-size:22px;line-height:40px}
+#stage #hud #hAv b{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);display:block;font-size:10px;line-height:1.3;font-weight:700;background:#16324f;border:1px solid #9fe6ff;border-radius:8px;padding:0 6px;white-space:nowrap;color:#fff;-webkit-background-clip:border-box;background-clip:border-box}
+#stage #hud #hMid{width:auto;min-width:96px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+#stage #hud #hMid .pw{background:linear-gradient(90deg,rgba(14,22,34,.78),rgba(14,22,34,.25));border-radius:10px;padding:1px 8px;font-size:11px;white-space:nowrap}
+#stage #hud #hMid .pw b{display:inline;font-size:15px;font-weight:700;color:#ffe9a8}
+#stage #hud #hMid .sub{font-size:10px;padding-left:8px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#stage #hud #hMid .sub b{display:inline;font-size:11px;font-weight:600}
+#stage #hud #hRes{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3px 4px;align-content:center}
+#stage #hud #hRes span{background:rgba(14,22,34,.66);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:0 6px 0 3px;font-size:12px;line-height:19px;display:flex;justify-content:space-between;white-space:nowrap;cursor:pointer}
+#stage #hud #hRes b{display:inline;font-size:12px;font-weight:600}
+#stage #hud #hRes span.hit{animation:cHit .45s}
+@keyframes cHit{30%{transform:scale(1.22);background:#fff;color:#16324f}}
+#cbs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cb{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;background:#fff;border:2px solid var(--c);border-radius:16px 16px 16px 4px;padding:2px 8px 2px 5px;font-size:13px;font-weight:700;color:#1c2530;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.35);animation:cBob 1.6s ease-in-out infinite}
+.cb small{font-weight:500;font-size:10px;color:#6b7686;margin-left:3px}
+.cb.full{background:var(--c);animation:cBob .7s ease-in-out infinite}
+@keyframes cBob{50%{margin-top:-5px}}
+.cfly{position:absolute;font-size:18px;pointer-events:none;transition:left .55s cubic-bezier(.5,-.3,.6,1),top .55s cubic-bezier(.5,-.3,.6,1),opacity .55s;z-index:30}
+#cAll{position:absolute;right:8px;top:156px;display:none;font-size:12px;padding:5px 11px;border-radius:14px;background:linear-gradient(#ffd65a,#f29a1f);color:#3a2a00;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#bAlb{position:absolute;right:8px;top:124px;font-size:11px;padding:4px 9px;border-radius:12px;background:rgba(14,22,34,.6);color:#bfeeff;border:1px solid #9fe6ff}
+#stage.intro #cbs,#stage.intro #cAll,#stage.intro #bAlb{display:none!important}
+#pc{position:absolute;left:50%;top:112px;width:88%;transform:translate(-50%,-16px);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;background:linear-gradient(rgba(16,26,44,.96),rgba(24,40,66,.94));border:1.5px solid var(--c,#9fe6ff);border-radius:14px;padding:10px 12px;color:#fff;box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 18px var(--c,#9fe6ff);z-index:20}
+#pc.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
+#pc h4{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+#pc h4 em{font-style:normal;font-size:12px;font-weight:500;color:#cfe0f2}
+#pc .nm{font-size:13px;margin:2px 0 6px}
+#pc .nm i,.alb i.e{font-style:normal;display:inline-block;min-width:20px;text-align:center;border-radius:10px;padding:0 6px;font-weight:700;color:#1c2530;margin-right:5px}
+#pc .ln{font-size:12px;line-height:1.6;color:#e6eef8}
+#pc .ln b{color:#ffe9a8}
+#pc .set{margin-top:5px;padding:4px 8px;border-radius:8px;background:rgba(255,217,120,.18);border:1px solid #ffd978;font-size:12px;color:#ffe9a8;font-weight:700}
+.shards{display:flex;gap:3px;flex-wrap:wrap;margin:4px 0}
+.shards u{text-decoration:none;width:15px;height:17px;clip-path:polygon(50% 0,100% 35%,80% 100%,20% 100%,0 35%);background:rgba(255,255,255,.16)}
+.shards u.on{background:var(--c)}
+.shards u.new{animation:cNew 1s ease-out 2}
+@keyframes cNew{0%{transform:scale(2.6) rotate(-40deg);filter:brightness(2.2)}60%{transform:scale(.9)}100%{transform:scale(1)}}
+.alb{text-align:left;max-height:360px;overflow-y:auto;overflow-x:hidden}
+.alb .r{border:1px solid #dfe4ea;border-radius:10px;padding:7px 9px;margin:6px 0;font-size:12px}
+.alb .r.done{border-color:#f2b63a;background:#fff8e2}
+.alb .r .shards u{background:#dde3ea}
+.alb .r .shards u.on{background:var(--c)}
+.alb .r small{color:#6b7686}
+.alb table{width:100%;border-collapse:collapse;font-size:12px}
+.alb td,.alb th{padding:4px 3px;border-bottom:1px solid #eef1f5;text-align:left;white-space:nowrap}
+.alb td button{font-size:11px;padding:3px 8px}
+.alb .sum{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:6px 0}
+.alb .sum span{background:#f3f6fa;border-radius:8px;padding:4px 8px;font-size:12px}
+`;
+  const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
+  const $i=id=>document.getElementById(id);
+  /* 顶部界面:头像 + 战力 + 四种资源。原来四格里的 id 都留着,别处照常往里写 */
+  $i("hud").innerHTML=`<div id="hAv">💠<b id="hHq"></b></div><div id="hMid"><div class="pw">⚔ 战力 <b id="hPw"></b></div><div class="sub">🐾 帕萌 <b id="hPal"></b> · 地块 <b id="hTile"></b></div></div><div id="hRes">${RI.map((ic,i)=>`<span data-r="${i}" title="${RN[i]}">${ic}<b>0</b></span>`).join("")}</div>`;
+  const cbs=document.createElement("div"); cbs.id="cbs"; stage.insertBefore(cbs,$i("hud"));
+  const pc=document.createElement("div"); pc.id="pc"; stage.insertBefore(pc,$i("toast"));
+  const bAll=document.createElement("button"); bAll.id="cAll"; bAll.textContent="全部收取"; stage.insertBefore(bAll,$i("goal"));
+  const bAlb=document.createElement("button"); bAlb.id="bAlb"; bAlb.className="g"; bAlb.textContent="碎片图鉴"; stage.insertBefore(bAlb,$i("goal"));
+
+  const C=()=>S.camp||(S.camp={res:[0,0,0,0],store:{},lvl:{},seen:{},t:performance.now()});
+  const el=lv=>elemIdx(lv), isles=()=>areas.filter(a=>a.lv>=1&&a.lv<MAXLV), mine=()=>isles().filter(a=>bossDone(a.lv));
+  const ofEl=e=>isles().filter(a=>el(a.lv)===e), gotEl=e=>ofEl(e).filter(a=>bossDone(a.lv)).length, setDone=e=>gotEl(e)===ofEl(e).length;
+  const workers=lv=>1+cnt(lv,"pal");                                     /* 清醒过来的头目也留在岛上干活 */
+  const ilv=lv=>C().lvl[lv]||1;
+  const rate=lv=>Math.round(PER*workers(lv)*(1+.25*(ilv(lv)-1))*(setDone(el(lv))?1+SETB:1));   /* 每小时 */
+  const cap=lv=>rate(lv)*2;                                              /* 岛上最多攒 2 小时的量 */
+  const fmt=n=>n>=10000?(n/1000).toFixed(n>=100000?0:1)+"K":String(Math.floor(n));
+  const upCost=lv=>300*ilv(lv)*ilv(lv);
+  let shown=[0,0,0,0];
+  function hudRes(){ const c=C(); RI.forEach((_,i)=>{ const b=$i("hRes").children[i].lastChild; if(shown[i]!==c.res[i]){ const d=c.res[i]-shown[i]; shown[i]+=Math.abs(d)<3?d:d*.25; if(Math.abs(c.res[i]-shown[i])<1) shown[i]=c.res[i]; } b.textContent=fmt(shown[i]); });
+    const np=$i("nPal"); if(np){ const t="帕萌 "+palsAll(); if(np.textContent!==t) np.textContent=t; } }
+  function tick(){ const c=C(), now=performance.now(), dt=Math.min(5,(now-c.t)/1000); c.t=now;
+    mine().forEach(a=>{ if(c.seen[a.lv]==null){ c.seen[a.lv]=1; c.store[a.lv]=cap(a.lv)*.5; }       /* 刚拼回就有一半可收,当场点得到 */
+      c.store[a.lv]=Math.min(cap(a.lv),(c.store[a.lv]||0)+rate(a.lv)/3600*SPEED*dt); }); }
+  const hidden=()=>STILLQ||S.hq<1||quiet()||$i("mask").classList.contains("on")||$i("lock").classList.contains("on")||(($i("world")||{}).className||"").includes("on")||(raidPending()&&bossDone(S.hq));
+  const ready=()=>mine().filter(a=>(C().store[a.lv]||0)>=cap(a.lv)*.15);
+  const bub={};
+  function place(){ const hid=hidden(), rd=hid?[]:ready(), use3=typeof M3D!=="undefined"&&M3D&&typeof G3!=="undefined"&&G3.project; const live={};
+    if(use3) rd.forEach(a=>{ const q=G3.project(a.cx,34,a.cy); if(!q.front||q.u<.06||q.u>.94||q.v<.2||q.v>.78) return; live[a.lv]=1;
+      let b=bub[a.lv]; if(!b){ b=bub[a.lv]=document.createElement("div"); b.className="cb"; b.onclick=ev=>{ ev.stopPropagation(); collect(a.lv,b); }; cbs.appendChild(b); }
+      const e=el(a.lv), amt=Math.floor(C().store[a.lv]), full=amt>=cap(a.lv)-1; b.style.setProperty("--c",EC[e]); b.style.left=(q.u*100)+"%"; b.style.top=(q.v*100)+"%"; b.classList.toggle("full",full);
+      const h=`${RI[e]} ${fmt(amt)}<small>${full?"满了":"🐾"+workers(a.lv)}</small>`; if(b._h!==h){ b._h=h; b.innerHTML=h; } });
+    for(const k in bub) if(!live[k]){ bub[k].remove(); delete bub[k]; }
+    bAll.style.display=!hid&&rd.length>=(use3?3:1)?"block":"none"; bAlb.style.display=S.hq>=1?"":"none"; hudRes(); }
+  function fly(e,from){ const sr=stage.getBoundingClientRect(), tr=$i("hRes").children[e].getBoundingClientRect(), fr=from?from.getBoundingClientRect():{left:sr.left+sr.width/2,top:sr.top+sr.height/2,width:0,height:0};
+    for(let i=0;i<5;i++){ const f=document.createElement("div"); f.className="cfly"; f.textContent=RI[e]; f.style.left=(fr.left-sr.left+fr.width/2-9+(Math.random()-.5)*36)+"px"; f.style.top=(fr.top-sr.top+(Math.random()-.5)*26)+"px"; stage.appendChild(f);
+      setTimeout(()=>{ f.style.left=(tr.left-sr.left+2)+"px"; f.style.top=(tr.top-sr.top)+"px"; f.style.opacity=".3"; },30+i*55); setTimeout(()=>f.remove(),700+i*55); }
+    setTimeout(()=>{ const s=$i("hRes").children[e]; s.classList.remove("hit"); void s.offsetWidth; s.classList.add("hit"); },560); }
+  function collect(lv,from){ const c=C(), amt=Math.floor(c.store[lv]||0); if(amt<1) return 0; const e=el(lv); c.store[lv]=0; c.res[e]+=amt; fly(e,from); return amt; }
+  bAll.onclick=()=>{ const sum=[0,0,0,0]; ready().forEach(a=>{ sum[el(a.lv)]+=collect(a.lv,bub[a.lv]); }); const t=sum.map((v,i)=>v?`${RI[i]}+${fmt(v)}`:"").filter(Boolean).join("  "); if(t) toast("帕萌们交上来:"+t); };
+  $i("hRes").onclick=()=>palPanel();
+  setInterval(()=>{ if(typeof S==="undefined"||!S) return; tick(); },250);
+  (function loop(){ if(typeof S!=="undefined"&&S) place(); requestAnimationFrame(loop); })();
+
+  /* 碎片:一共 17 块属性碎片 + 龙巢;按元素分四系 */
+  const shards=(e,nw)=>`<div class="shards" style="--c:${EC[e]}">${ofEl(e).map(a=>`<u class="${bossDone(a.lv)?"on":""}${a.lv===nw?" new":""}" title="${a.cf.name}"></u>`).join("")}</div>`;
+  const setTxt=e=>`${EN[e]}系集齐:${RN[e]}产量 +${SETB*100}%`;
+  let pcT=0;
+  pieceCard=function(lv,extra){ if(quiet()||STILLQ||lv<1||lv>=MAXLV) return false; const e=el(lv), a=areas[lv];
+    clearTimeout(pcT); pcT=setTimeout(()=>{ const got=bossesDone(0,MAXLV), all=setDone(e);
+      pc.style.setProperty("--c",EC[e]);
+      pc.innerHTML=`<h4>✨ 碎片拼回 ${got}/${MAXLV+1}<em>点开看图鉴 ›</em></h4><div class="nm"><i style="background:${EC[e]}">${EN[e]}</i><b>${a.cf.name}</b> · ${EN[e]}系碎片 ${gotEl(e)}/${ofEl(e).length}</div>${shards(e,lv)}
+        <div class="ln">${RI[e]} 这座岛开始产<b>${RN[e]}</b>:<b>${workers(lv)}</b> 只帕萌留下干活,每小时 <b>+${rate(lv)}</b></div><div class="ln">${extra||""}</div>${all?`<div class="set">🎉 ${setTxt(e)}</div>`:`<div class="ln" style="opacity:.75">再拼回 ${ofEl(e).length-gotEl(e)} 块${EN[e]}系碎片:${RN[e]}产量 +${SETB*100}%</div>`}`;
+      pc.classList.add("on"); if(all&&typeof pop==="function") pop(EN[e]+"系集齐!"); clearTimeout(pcT); pcT=setTimeout(()=>pc.classList.remove("on"),7000); },2500);
+    return true; };
+  pc.onclick=()=>{ pc.classList.remove("on"); album(); };
+  function album(){ const got=bossesDone(0,MAXLV);
+    const rows=[0,1,2,3].map(e=>{ const d=setDone(e); return `<div class="r${d?" done":""}" style="--c:${EC[e]}"><i class="e" style="background:${EC[e]}">${EN[e]}</i><b>${EN[e]}系碎片 ${gotEl(e)}/${ofEl(e).length}</b> <small>产${RI[e]}${RN[e]}</small>${shards(e)}<small>${ofEl(e).map(a=>bossDone(a.lv)?a.cf.name:"???").join(" · ")}</small><div style="margin-top:3px;${d?"color:#b06a00;font-weight:700":"color:#6b7686"}">${d?"✅ ":"🔒 "}${setTxt(e)}</div></div>`; }).join("");
+    dialog(`<h3>碎片图鉴 · ${got}/${MAXLV+1}</h3><div class="alb"><div class="r"><b>出生的小碎片</b> ${bossDone(0)?"✅":"…"} · <b>云顶龙巢</b> ${bossDone(MAXLV)?"✅":"🔒 最后一块"}</div>${rows}<p style="color:#6b7686;font-size:11px;margin:6px 0 0">每块碎片归一系;拼回后岛上的帕萌开始产这一系的资源,一系凑齐整系加产。加成数是设想。</p></div><div class="row"><button class="g" onclick="muralBook()">壁画册</button><button onclick="closeDlg()">合上</button></div>`); }
+  bAlb.onclick=album;
+  /* 帕萌上工表 */
+  function palPanel(){ if(S.hq<1) return toast("先建起营地,帕萌才有地方干活"); const c=C(), ms=mine();
+    const tot=[0,0,0,0]; ms.forEach(a=>{ tot[el(a.lv)]+=rate(a.lv); });
+    const rows=ms.map(a=>{ const e=el(a.lv), k=upCost(a.lv), ok=c.res[e]>=k; return `<tr><td><i class="e" style="background:${EC[e]};font-style:normal;border-radius:8px;padding:0 5px">${EN[e]}</i> ${a.cf.name.replace("碎片","")} <small style="color:#6b7686">${ilv(a.lv)}级</small></td><td>🐾${workers(a.lv)} ${RI[e]}+${rate(a.lv)}</td><td style="text-align:right"><button ${ok?"":"disabled"} onclick="__camp.up(${a.lv})">升级 ${fmt(k)}</button></td></tr>`; }).join("");
+    dialog(`<h3>🐾 帕萌上工 · ${palsAll()} 只</h3><div class="alb"><p style="margin:2px 0 4px;font-size:12px">你只管打邪恶帕萌、救帕萌;救下的帕萌留在拼回的岛上干活,资源自己攒,回营地点气泡收。岛上帕萌越多、岛的等级越高,产得越快。</p>
+      <div class="sum">${RI.map((ic,i)=>`<span>${ic} ${RN[i]} <b>${fmt(c.res[i])}</b> · +${tot[i]}/时${setDone(i)?" 🎉":""}</span>`).join("")}</div>
+      ${ms.length?`<table><tr><th>岛</th><th>帕萌 · 每小时</th><th style="text-align:right">花本岛资源</th></tr>${rows}</table>`:`<p style="color:#6b7686;font-size:12px">还没有拼回的岛。拼回第一块碎片,岛上的帕萌就开始干活。</p>`}
+      <p style="color:#6b7686;font-size:11px;margin:6px 0 0">产量、升级花费全是设想,不是游戏里的数。</p></div><div class="row"><button class="g" onclick="__camp.album()">碎片图鉴</button><button onclick="closeDlg()">关上</button></div>`); }
+  $i("nPal").onclick=palPanel;
+  window.__camp={ state:C, album:album, panel:palPanel, rate:rate, ready:ready, collect:collect,
+    up(lv){ const c=C(), e=el(lv), k=upCost(lv); if(c.res[e]<k) return; c.res[e]-=k; c.lvl[lv]=ilv(lv)+1; if(typeof pop==="function") pop(areas[lv].cf.name+" "+ilv(lv)+" 级"); palPanel(); } };
 })();
 
 let M3D=false;
