@@ -13,6 +13,12 @@ html,body{overflow:hidden;background:#101a26}
 #colOver{flex:none;width:600px;display:flex;flex-direction:column;background:#0f3d5c;padding:8px 10px 0}
 .ttl{display:flex;align-items:center;gap:8px;color:#fff;font-size:14px;font-weight:700;padding:2px 2px 8px;min-height:38px}
 .ttl span{font-weight:400;opacity:.75;font-size:12px}
+.phOnly{display:none}
+body.ph .phOnly{display:inline-block;font-size:14px;padding:6px 12px;border-radius:9px}
+body.ph #pAuto{margin-left:auto;background:#ff8a00;color:#fff}
+body.ph #pAuto.run{background:#e5484d}
+body.ph .ttl span{display:none}
+body.ph #colOver,body.ph #colCtl{visibility:hidden}
 #stages{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
 #stages button{font-size:11px;line-height:1.25;padding:6px 0 6px;border-radius:8px;background:#eef1f5;color:#1f2a37;text-align:center;white-space:nowrap;box-shadow:none}
 #stages button b{display:block;font-size:18px;line-height:1.15}
@@ -267,7 +273,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 21:36</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 21:41</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -508,8 +514,10 @@ function applyVB(){ // 手机竖屏 + 斜着看;镜头只在升大本时自己�
   document.querySelectorAll("#overs .cam").forEach(c=>{c.setAttribute("x",x);c.setAttribute("width",w);c.setAttribute("y",y);c.setAttribute("height",h);c.setAttribute("transform",`rotate(-45 ${CAMPX} ${CAMPY})`+(M3D&&G3.yaw()?` rotate(${90*G3.yaw()} ${x+w/2} ${y+h*.6})`:""));});
 }
 function fit(){ // 整页按 1600×900 设计,整体缩放到窗口大小,任何窗口和缩放比例下排版都一样
-  const k=Math.min(innerWidth/1600,innerHeight/900), a=$("app");
-  a.style.transform=`scale(${k})`; a.style.left=Math.max(0,(innerWidth-1600*k)/2)+"px"; a.style.top=Math.max(0,(innerHeight-900*k)/2)+"px";
+  /* 手机竖着拿:只放大左边那块"手机游玩画面"占满屏,俯视图和操控区在电脑上看;顶上留两个小按钮(自动走、重来) */
+  const ph=innerWidth<700&&innerWidth<innerHeight*.8, a=$("app"), k=ph?innerWidth/410:Math.min(innerWidth/1600,innerHeight/900);
+  document.body.classList.toggle("ph",ph); window.__fitK=k;
+  a.style.transform=`scale(${k})`; a.style.height=ph?Math.max(560,innerHeight/k)+"px":""; a.style.left=(ph?0:Math.max(0,(innerWidth-1600*k)/2))+"px"; a.style.top=(ph?0:Math.max(0,(innerHeight-900*k)/2))+"px";
 }
 window.addEventListener("resize",()=>{fit();if(M3D)G3.resize();applyVB();});
 function setVB(t,instant){vbTarget=t; cancelAnimationFrame(vbAnim); if(instant){vb=t.slice();applyVB();return;}
@@ -1122,10 +1130,10 @@ $("hHq").parentNode.style.cursor="pointer"; $("hHq").parentNode.onclick=()=>upgr
 $("lock").onclick=()=>toast(S.hq===1?"营地正在建起来,稍等一下":"大本升级中,稍等一下");
 $("bReset").onclick=()=>{unlockUI();closeFight();raidEnd();stopAuto();S=fresh();follow=true;closeDlg();draw();camera(true); if(M3D&&G3.intro) G3.intro();};   /* 重来时再放一遍开场一眼 */
 let capT=0; function capShow(h){ const e=$("cap"); clearTimeout(capT); e.innerHTML=h; e.className=h?"on":""; if(h) capT=setTimeout(()=>{ e.className=""; },4200); }
-function stopAuto(){clearTimeout(autoTimer);autoTimer=null;capShow("");$("bAuto").textContent="自动走一遍";$("bAuto").classList.remove("run");}
+function stopAuto(){clearTimeout(autoTimer);autoTimer=null;capShow("");$("pAuto").textContent="▶ 自动走";$("pAuto").classList.remove("run");$("bAuto").textContent="自动走一遍";$("bAuto").classList.remove("run");}
 $("bAuto").onclick=()=>{
   if(autoTimer) return stopAuto();
-  closeDlg(); $("bAuto").textContent="停(点这里,或点一下手机画面)"; $("bAuto").classList.add("run");
+  closeDlg(); $("bAuto").textContent="停(点这里,或点一下手机画面)"; $("bAuto").classList.add("run"); $("pAuto").textContent="■ 停"; $("pAuto").classList.add("run");
   /* 一步做完再排下一步(原来是固定间隔:画面算得慢的设备上一步接一步,点"停"排不进去) */
   /* 每升一级大本停两秒、配一行字说这一级发生什么(原来 30 秒冲到 18 级,中途看不清);走完出结局卡 */
   const step=()=>{ if(!autoTimer) return; if(nextTask().kind==="end"){ stopAuto(); capShow(""); return endCard(); } const h0=S.hq; let d=260;
@@ -2061,7 +2069,7 @@ const G3=(function(){
       if(q.u>0&&q.u<1){ const c=l.e.firstChild; if(!l.w&&c){ l.w=c.offsetWidth||0; l.left=c.className==="cl"; }   /* 岛在画面里时,名字不被屏幕左右边切掉 */
         if(l.w){ const w=l.w*k, x0=l.left?px:px-w/2, x1=Math.max(6,Math.min(W-w-6,x0)); px+=x1-x0; } }
       l.e.style.transform=`translate(${px.toFixed(1)}px,${(q.v*H).toFixed(1)}px) scale(${k.toFixed(3)})`; }); }
-  function resize(){ const W=cv.clientWidth||386, H=cv.clientHeight||760, k=Math.min(innerWidth/1600,innerHeight/900)||1;
+  function resize(){ const W=cv.clientWidth||386, H=cv.clientHeight||760, k=window.__fitK||Math.min(innerWidth/1600,innerHeight/900)||1;
     R.setPixelRatio(Math.max(.75,Math.min(2.5,(window.devicePixelRatio||1)*k))); R.setSize(W,H,false); stale=true; if(on&&!dirty){ try{ syncCam(); R.render(scene,cam); }catch(e){} } }
   const ray=new T.Raycaster(), v2=new T.Vector2();
   function ensure(){ if(dirty) rebuild(); yawCur=yaw; syncCam(); }
