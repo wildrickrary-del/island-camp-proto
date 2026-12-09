@@ -1390,6 +1390,13 @@ const G3=(function(){
       const gd=new T.Mesh(GEO.disc,new T.MeshBasicMaterial({color:"#ffd65a",transparent:true,opacity:.38,depthWrite:false})); const cs=1.25+S.hq*.025, ch=176*cs; gd.scale.set(74*Math.max(1,cs*.86),1,74*Math.max(1,cs*.86)); gd.position.set(CX,7.2,CY+4); dyn.add(gd);
       const rg=new T.Mesh(GEO.ring,new T.MeshBasicMaterial({color:raidNow?"#d1493f":"#ffb300",transparent:true,opacity:.95,depthWrite:false})); rg.scale.set(64*Math.max(1,cs*.86),1,64*Math.max(1,cs*.86)); rg.position.set(CX,7.6,CY+4); dyn.add(rg); if(act) pulses.push(rg);
       const cg=mCastle(dyn,CX,6,CY+4,cs,raidNow&&RI>=2); pickBox(CX,6,CY+4,66*cs,ch*.8,96*cs,{id:"hq",main:true,hot:act});
+      // 来袭预兆:龙还没到,龙影先掠过营地,吼声一圈圈荡开,帕萌挤在天空之心旁边发抖
+      if(raid&&!raidNow){ const hx=CX+62*cs, hz=CY+34, hp=[0,1,2,3,4].map(i=>{ const c=card(dyn,"pal",hx+(i%3)*13-13,8,hz+Math.floor(i/3)*12,26,false); c.userData.x0=c.position.x; return c; }); lab(`<span class="sos">好怕…</span>`,hx,46,hz);
+        const sh=new T.Mesh(GEO.disc,blobM); sh.scale.set(170,1,90); sh.rotation.y=.8; sh.visible=false; dyn.add(sh);
+        const rp=[0,1].map(()=>{ const o=new T.Mesh(GEO.ring,new T.MeshBasicMaterial({color:"#d1493f",transparent:true,opacity:0,depthWrite:false})); o.position.set(CX,8.6,CY+4); dyn.add(o); return o; });
+        if(!STILL) anims.push(t=>{ const k=(t%7)/7, near=k<.5; hp.forEach((c,i)=>{ c.position.x=c.userData.x0+Math.sin(t*(near?46:20)+i*2)*(near?1.5:.5); if(c.userData.halo) c.userData.halo.position.x=c.position.x; });
+          if(k<.28){ const u=k/.28; sh.visible=true; sh.position.set(CX-760+1520*u,9.4,CY+560-1120*u); } else sh.visible=false;
+          rp.forEach((o,i)=>{ const w=(k-.26-i*.07)/.24; if(w>0&&w<1){ o.material.opacity=.65*(1-w); o.scale.setScalar(90+w*560); } else o.material.opacity=0; }); }); }
       lab(`<span class="lv">大本 ${S.hq} 级</span>`+(raidsWon()?`<br><span class="st">🐾${"★".repeat(raidsWon())}</span>`:""),CX+34,10,CY+56);
       if(canUp) lab(`<span class="up bob">▲ 可升级</span>`,CX,ch+16,CY+4);
       if(raid&&raidNow){ const ds=[1.5,2.6,3.8,5.4][RI], off=70+ds*34; mDragon(dyn,CX-off,150+ds*(RI===3?40:52),CY-off,ds,null,RI); const dgm=dyn.children[dyn.children.length-1], DX=CX-off, DY=150+ds*(RI===3?40:52), DZ=CY-off;
