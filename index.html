@@ -261,7 +261,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 20:27</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 20:31</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -295,7 +295,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
     <div id="ctlBox">
       <div class="ct">③ 操控</div>
       <div id="ctl"><button id="bAuto">自动走一遍</button><button class="g" id="bReset">↺ 从头重来</button></div>
-      <div class="cs">想直接看某一段,点下面的数字(整局 8 段,亮的是现在这一段):</div>
+      <div class="cs">刷新页面会自动走一遍,点橙色按钮随时停。想直接看某一段,点下面的数字(亮的是现在这一段):</div>
       <div id="stages"></div>
       <div id="stgNow"></div>
       <label id="fOn"><input type="checkbox" id="cFight"><i class="sw"></i><span id="fTxt"></span></label>
@@ -2442,6 +2442,9 @@ function setMode(b){ M3D=!!b&&G3.ok; if(G3.ok) G3.setOn(M3D); gsvg.style.visibil
 $("b3d").onclick=()=>{ setMode(!M3D); draw(); };
 $("bRot").onclick=()=>{ G3.turn(); applyVB(); setTimeout(applyVB,700); };
 fit(); S=fresh(); setMode(!/[?&]flat=1/.test(location.search)); draw(); camera(true);
+/* 每次打开或刷新页面,开场摔落播完就自动走一遍;这之前点过画面或按钮就不自动走,再点一下橙色按钮随时能停。走查用的 still=1 / flat=1 和 auto=0 不自动走 */
+if(!/[?&](still=1|flat=1|auto=0)/.test(location.search)){ let touched=false; const mk=()=>{ touched=true; }; document.getElementById("app").addEventListener("pointerdown",mk,true);
+  setTimeout(()=>{ document.getElementById("app").removeEventListener("pointerdown",mk,true); if(!touched&&!autoTimer) $("bAuto").click(); },5200); }
 </script>
 </body>
 </html>
