@@ -116,6 +116,7 @@ button.g{background:#fff;color:#1f2a37;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 #toast{position:absolute;left:50%;top:150px;width:86%;transform:translateX(-50%);background:rgba(20,30,45,.9);color:#fff;padding:8px 14px;border-radius:9px;font-size:13px;max-width:70%;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
 #toast.on{opacity:1}
+#toast{font-size:12.5px;line-height:1.45;padding:6px 12px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 #hqMark{position:absolute;transform:translate(-50%,-50%);display:none;background:linear-gradient(#4a9cf0,#1f5fc0);color:#fff;border:2px solid #fff;border-radius:14px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 #mem{position:absolute;inset:0;z-index:45;display:none;background:#14100a;color:#f3e6c4;flex-direction:column;align-items:center;justify-content:center;padding:26px 22px;text-align:center}
 #mem.on{display:flex}
@@ -261,7 +262,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 20:31</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 20:43</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -889,7 +890,8 @@ function side(){
 
 /* ---------- 交互 ---------- */
 let toastT=null;
-function toast(msg){if(QUIET)return;const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600);}
+function toast(msg){if(QUIET||autoTimer)return;   /* 自动走的时候不弹提示:原来一步一条,提示一直盖在画面上 */
+  const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600);}
 function muralBook(hl){ const got=m=>m["碎片"]<areas.length&&bossDone(m["碎片"]);     // 壁画册:拼回的碎片才看得到,没拼回的是 ???
   const rows=MURAL.map(m=>{ const lv=m["碎片"], ok=got(m); return `<div style="padding:7px 6px;border-bottom:1px solid rgba(0,0,0,.08);${hl===lv?"background:#fff6d8;border-radius:6px;":""}"><b style="color:${ok?"#333":"#aaa"}">${lv+1} · ${ok?(areas[lv]?areas[lv].cf.name:m["名字"]):"???"}</b>${ok&&hl===lv?' <span style="color:#c9861a;font-size:11px">新露出</span>':""}<div style="font-size:12.5px;line-height:1.5;color:${ok?"#444":"#bbb"}">${ok?m["壁画"]:"这块碎片还没拼回来"}</div></div>`; }).join("");
   dialog(`<h3>壁画册 · ${MURAL.filter(got).length}/${MURAL.length}</h3><div style="max-height:340px;overflow:auto;text-align:left">${rows}</div><div class="row"><button onclick="closeDlg()">合上</button></div>`); }
@@ -2318,7 +2320,7 @@ var pieceCard=function(){ return false; };
 #stage.intro.more #bMur{top:74px}
 #bAlb{position:absolute;right:8px;top:154px;font-size:11px;padding:4px 9px;border-radius:12px;background:rgba(14,22,34,.6);color:#bfeeff;border:1px solid #9fe6ff}
 #stage.intro #cbs,#stage.intro #cAll,#stage.intro #bAlb{display:none!important}
-#pc{position:absolute;left:50%;top:112px;width:88%;transform:translate(-50%,-16px);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;background:linear-gradient(rgba(16,26,44,.96),rgba(24,40,66,.94));border:1.5px solid var(--c,#9fe6ff);border-radius:14px;padding:10px 12px;color:#fff;box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 18px var(--c,#9fe6ff);z-index:20}
+#pc{position:absolute;left:50%;bottom:150px;width:88%;transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;background:linear-gradient(rgba(16,26,44,.96),rgba(24,40,66,.94));border:1.5px solid var(--c,#9fe6ff);border-radius:14px;padding:6px 10px;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:20}
 #pc.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
 #pc h4{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
 #pc h4 em{font-style:normal;font-size:12px;font-weight:500;color:#cfe0f2}
@@ -2412,9 +2414,9 @@ var pieceCard=function(){ return false; };
   pieceCard=function(lv,extra){ if(quiet()||STILLQ||lv<1||lv>=MAXLV) return false; const e=el(lv), a=areas[lv];
     clearTimeout(pcT); pcT=setTimeout(()=>{ const got=bossesDone(0,MAXLV), all=setDone(e);
       pc.style.setProperty("--c",EC[e]);
-      pc.innerHTML=`<h4>✨ 碎片拼回 ${got}/${MAXLV+1}<em>点开看图鉴 ›</em></h4><div class="nm"><i style="background:${EC[e]}">${EN[e]}</i><b>${a.cf.name}</b> · ${EN[e]}系碎片 ${gotEl(e)}/${ofEl(e).length}</div>${shards(e,lv)}
-        <div class="ln">${RI[e]} 这座岛开始产<b>${RN[e]}</b>:<b>${workers(lv)}</b> 只帕萌留下干活,每小时 <b>+${rate(lv)}</b></div><div class="ln">${extra||""}</div>${all?`<div class="set">🎉 ${setTxt(e)}</div>`:`<div class="ln" style="opacity:.75">再拼回 ${ofEl(e).length-gotEl(e)} 块${EN[e]}系碎片:${RN[e]}产量 +${SETB*100}%</div>`}`;
-      pc.classList.add("on"); if(all&&typeof pop==="function") pop(EN[e]+"系集齐!"); clearTimeout(pcT); pcT=setTimeout(()=>pc.classList.remove("on"),7000); },2500);
+      /* 拼回卡收成两行、放在任务条上方、3 秒自己收;细节点开图鉴看 */
+      pc.innerHTML=`<h4 style="font-size:13.5px;margin:0 0 2px">✨ 碎片拼回 ${got}/${MAXLV+1} · <i style="font-style:normal;background:${EC[e]};color:#1c2530;border-radius:8px;padding:0 5px;margin:0 4px">${EN[e]}</i>${a.cf.name}<em>图鉴 ›</em></h4><div class="ln">${all?"🎉 "+setTxt(e):RI[e]+" 开始产<b>"+RN[e]+"</b> 每小时 <b>+"+rate(lv)+"</b> · "+EN[e]+"系 "+gotEl(e)+"/"+ofEl(e).length}</div>`;
+      pc.classList.add("on"); if(all&&typeof pop==="function") pop(EN[e]+"系集齐!"); clearTimeout(pcT); pcT=setTimeout(()=>pc.classList.remove("on"),3200); },2500);
     return true; };
   pc.onclick=()=>{ pc.classList.remove("on"); album(); };
   function album(){ const got=bossesDone(0,MAXLV);
