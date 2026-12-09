@@ -95,6 +95,8 @@ td .old{color:#8a94a3}
 @keyframes pop{0%{opacity:0;transform:translateY(20px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
 #bAuto{flex:1;font-size:18px;font-weight:700;padding:14px 16px;background:#ff8a00;box-shadow:0 3px 10px rgba(255,138,0,.55)}
 #bAuto::before{content:"▶ "}
+#bAuto.run{background:#e5484d;box-shadow:0 3px 10px rgba(229,72,77,.55)}
+#bAuto.run::before{content:"■ "}
 #bReset{font-size:16px;padding:14px 20px}
 #fOn{padding:8px 10px;border:1px solid #c9d3e2;border-radius:8px;background:#f4f7fb;font-weight:500;line-height:1.4}
 #fOn input{position:absolute;opacity:0;width:0;height:0}
@@ -262,7 +264,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 20:46</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 21:12</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -296,7 +298,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
     <div id="ctlBox">
       <div class="ct">③ 操控</div>
       <div id="ctl"><button id="bAuto">自动走一遍</button><button class="g" id="bReset">↺ 从头重来</button></div>
-      <div class="cs">刷新页面会自动走一遍,点橙色按钮随时停。想直接看某一段,点下面的数字(亮的是现在这一段):</div>
+      <div class="cs">刷新页面会自动走一遍;走的时候按钮变红,点红色按钮或点一下手机画面就停。想直接看某一段,点下面的数字(亮的是现在这一段):</div>
       <div id="stages"></div>
       <div id="stgNow"></div>
       <label id="fOn"><input type="checkbox" id="cFight"><i class="sw"></i><span id="fTxt"></span></label>
@@ -1116,12 +1118,16 @@ $("nPal").onclick=()=>toast("帕萌界面:原型不展开"); $("nWorld").onclick
 $("hHq").parentNode.style.cursor="pointer"; $("hHq").parentNode.onclick=()=>upgradeHQ();
 $("lock").onclick=()=>toast(S.hq===1?"营地正在建起来,稍等一下":"大本升级中,稍等一下");
 $("bReset").onclick=()=>{unlockUI();closeFight();raidEnd();stopAuto();S=fresh();follow=true;closeDlg();draw();camera(true); if(M3D&&G3.intro) G3.intro();};   /* 重来时再放一遍开场一眼 */
-function stopAuto(){clearInterval(autoTimer);autoTimer=null;$("bAuto").textContent="自动走一遍";}
+function stopAuto(){clearTimeout(autoTimer);autoTimer=null;$("bAuto").textContent="自动走一遍";$("bAuto").classList.remove("run");}
 $("bAuto").onclick=()=>{
   if(autoTimer) return stopAuto();
-  closeDlg(); $("bAuto").textContent="停";
-  autoTimer=setInterval(()=>{ if(nextTask().kind==="end") return stopAuto(); doTask(); },260);
+  closeDlg(); $("bAuto").textContent="停(点这里,或点一下手机画面)"; $("bAuto").classList.add("run");
+  /* 一步做完再排下一步(原来是固定间隔:画面算得慢的设备上一步接一步,点"停"排不进去) */
+  const step=()=>{ if(!autoTimer) return; if(nextTask().kind==="end") return stopAuto(); try{ doTask(); }finally{ if(autoTimer) autoTimer=setTimeout(step,260); } };
+  autoTimer=setTimeout(step,260);
 };
+/* 自动走的时候,点一下手机画面就停下、交给自己玩 */
+$("stage").addEventListener("pointerdown",e=>{ if(autoTimer&&e.isTrusted) stopAuto(); },true);
 $("mask").onclick=e=>{if(e.target.id==="mask")closeDlg();};
 window.closeDlg=closeDlg;window.goHQ=goHQ;window.goPal=goPal;window.finishUp=finishUp;window.toast=toast;window.raidNext=raidNext;
 window.__proto={mode:()=>M3D?"3d":"flat",check3d:id=>G3.check(id),state:()=>S,power,nextTask,doTask,clickNode,nodeById,areas,upgradeHQ,finishUp,raidFight,raidNext,raidNeed};
