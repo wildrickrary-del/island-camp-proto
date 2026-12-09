@@ -230,7 +230,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 18:01</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 18:27</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -453,10 +453,10 @@ function applyVB(){ // 手机竖屏 + 斜着看;镜头只在升大本时自己�
   gsvg.setAttribute("viewBox",[x,y,w,h].join(" "));
   if(M3D){ const U=x+w/2-CAMPX, V=y+h*.6-CAMPY, k=Math.SQRT1_2; G3.setView(CAMPX+(U+V)*k,CAMPY+(V-U)*k,w); }   // 3D:同一个取景框,换成透视镜头
   { const g=gsvg.querySelector("#hqG"), k=Math.max(1,Math.min(2.4,w/ZW*.85)); if(g) g.setAttribute("transform",`translate(${CX} ${CY}) rotate(-45) scale(${k} ${k/TILT}) translate(${-CX} ${-CY})`); }
-  { const m=$("hqMark"); if(m){ const [hx,hy]=rot(CX,CY), q3=M3D?G3.project(CX,30,CY):null, u=q3?q3.u:(hx-x)/w, v=q3?q3.v:(hy-y)/h, out=!!S&&S.hq>=1&&(u<.04||u>.96||v<.14||v>.80);
+  window.__hqm=()=>{ const m=$("hqMark"); if(m){ const [hx,hy]=rot(CX,CY), q3=M3D?G3.project(CX,30,CY):null, u=q3?q3.u:(hx-x)/w, v=q3?q3.v:(hy-y)/h, q4=M3D?G3.project(CX,230,CY):null, oo=(a,b)=>a<.04||a>.96||b<.14||b>.80, out=!!S&&S.hq>=1&&oo(u,v)&&(!q4||oo(q4.u,q4.v));   /* 大本的底和顶都出了画面才挂边上的标记:大本就在眼前时不再多一个标 */
       m.style.display=out?"block":"none";
       if(out){ const ang=Math.atan2(v-.5,u-.5), arw="→↘↓↙←↖↑↗"[(Math.round(ang/(Math.PI/4))+8)%8];
-        m.style.left=Math.max(15,Math.min(85,u*100))+"%"; m.style.top=Math.max(21,Math.min(74,v*100))+"%"; m.textContent="🏰 大本 "+S.hq+" 级 "+arw; } } }
+        m.style.left=Math.max(15,Math.min(85,u*100))+"%"; m.style.top=Math.max(21,Math.min(74,v*100))+"%"; m.textContent="🏰 大本 "+S.hq+" 级 "+arw; } } }; window.__hqm(); if(!window.__hqmT) window.__hqmT=setInterval(()=>{ if(M3D&&window.__hqm) window.__hqm(); },400);   /* 镜头是慢慢移过去的,边标隔一会儿重算一次,不停在移动前的位置 */
   document.querySelectorAll("#overs .cam").forEach(c=>{c.setAttribute("x",x);c.setAttribute("width",w);c.setAttribute("y",y);c.setAttribute("height",h);c.setAttribute("transform",`rotate(-45 ${CAMPX} ${CAMPY})`+(M3D&&G3.yaw()?` rotate(${90*G3.yaw()} ${x+w/2} ${y+h*.6})`:""));});
 }
 function fit(){ // 整页按 1600×900 设计,整体缩放到窗口大小,任何窗口和缩放比例下排版都一样
@@ -1179,7 +1179,7 @@ const G3=(function(){
   /* 普通房子按属性一种外形:一座岛上的房子长一个样,看外形就知道是哪一系。水=蓝圆顶屋,土=草顶谷仓,电=黄顶细塔,火=红顶矮石屋带烟囱 */
   function mHouse(p,x,y,z,e,s){ const o=grp(p,x,y,z,s), g=grp(o,0,0,0,1.25), B=c=>new T.MeshBasicMaterial({color:c});
     if(e===0){ mesh(GEO.cyl,STN,15,13,15,0,6.5,0,g); mesh(GEO.sph,"#4f9fd0",15.6,10,15.6,0,13,0,g); mesh(GEO.ball,"#e9f4fb",2,2,2,0,23.6,0,g,false); box(g,0,14.6,6,1.4,8,DOOR); }
-    else if(e===1){ box(g,0,0,24,26,14,STN); roof(g,0,0,29,31,14,15,"#c79a3c"); box(g,0,13.2,7,1.4,9,DOOR); }
+    else if(e===1){ box(g,0,0,24,26,14,STN); roof(g,0,0,29,31,14,15,"#a9743a"); box(g,0,13.2,7,1.4,9,DOOR); }
     else if(e===2){ mesh(GEO.cyl,"#dcd8cc",9,30,9,0,15,0,g); mesh(GEO.cone,"#e6b820",13,11,13,0,35.5,0,g); mesh(GEO.gem,B("#fff27a"),2.6,4,2.6,0,44,0,g,false); box(g,0,8.6,5,1.4,8,DOOR); }
     else { box(g,0,0,28,24,11,"#d2c4b6"); box(g,0,0,31,27,3,"#d2603c",11); mesh(GEO.cyl,"#5a4a44",5,15,5,8,18,-5,g); box(g,0,12.2,7,1.4,7,DOOR); }
     return o; }
@@ -1367,7 +1367,7 @@ const G3=(function(){
   function mTidy(g,w,h,dk,big){ box(g,0,2,w*.6,h*.56,.8,"#ece5d2",0,false); box(g,0,h*.39,w*.16,h*.2,.8,"#ece5d2",0,false);
     { const c1=box(g,w*.3-2,2+h*.28-2,5,5,.86,dk%2?"#b9c98f":"#a9c98c",0,false); c1.rotation.y=.6; if(dk%3===0){ const c2=box(g,-w*.08+1,h*.49,3.6,3.6,.86,"#a9c98c",0,false); c2.rotation.y=.4; } }      /* 旧石板缺角:角上露出草 */
     box(g,0,-h/2+4,w-12,3,3.2,"#cfc6b0",0); box(g,-w/2+4,0,3,h-12,3.2,"#cfc6b0",0); box(g,w/2-4,-h*.14,3,h*.62,3.2,"#cfc6b0",0);
-    if(big){ mTree(g,-w*.37,0,-h*.31,.9,false); mTree(g,w*.36,0,-h*.33,.75,false);
+    if(big){ if(dk%2===0) mTree(g,-w*.37,0,-h*.31,.9,false);   /* 太杂:整洁地块上的树从两棵减到隔一块一棵 */
       [["#fff6da",-.36,.36],["#ffd65a",-.28,.4],["#ffffff",-.4,.28],["#fff6da",.34,.38],["#e9f4fb",.4,.3]].forEach(q=>mesh(GEO.ball,q[0],2.6,2.2,2.6,w*q[1],1.6,h*q[2],g,false));
       mesh(GEO.cyl,"#cfc6b0",.9,13,.9,w*.2,6.5,h*.4,g); mesh(GEO.ball,"#8fae6a",2.6,1.8,2.6,-w*.2,3.6,-h/2+4,g,false); mesh(GEO.ball,"#96bd72",2.2,1.6,2.2,w/2-4,3.6,h*.08,g,false); mesh(GEO.ball,glowY,2,2,2,w*.2,14,h*.4,g,false); } }
   function mIslet(p,x,y,z,s,gold){ const g=grp(p,x,y,z,s); const c=mesh(SPK[Math.floor(fx(x)*5)],"#7a6250",38,74,34,0,-37-4,0,g,false); c.receiveShadow=false;
