@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 06:40</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 06:47</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -382,8 +382,9 @@ const ELI=[1,1,2,0,0,3,0,2,0,3,1,2,1,0,2,2,3], ELN=["水","土","电","火"], EL
 function areaState(a){ return a.lv===0?"mine":(S.hq<a.lv?(a.lv===S.hq+1?"next":"far"):(bossDone(a.lv)?"mine":"open")); }
 /* 还没拉回来的岛停在哪:一次算好、之后不变。每座岛顺着自己的方向往外推,直到不压着营地最后的范围、龙巢和巨龙、别的远处的岛;正北那一列偏到两侧,不挡在龙巢前面 */
 const FARP={};
+const NESTF=1.5;   /* 龙巢离主营地远远的、永远不拉过来 */
 function farPos(lv){ if(FARP[1]) return FARP[lv]; const R=[], M=46, hit=(x,y,w,h)=>R.some(r=>Math.abs(r[0]-x)<(r[2]+w)/2+M&&Math.abs(r[1]-y)<(r[3]+h)/2+M);
-  R.push([CAMPX,CAMPY,5*G+2*EX+40,5*CH+2*EY+40]); { const [ni,nj]=SLOT[MAXLV]; R.push([CAMPX+ni*G,CAMPY+nj*CH,G*1.5+420,CH+260]); }
+  R.push([CAMPX,CAMPY,5*G+2*EX+40,5*CH+2*EY+40]); { const [ni,nj]=SLOT[MAXLV]; R.push([CAMPX+(ni+Math.sign(ni)*NESTF)*G,CAMPY+(nj+Math.sign(nj)*NESTF)*CH,G*1.5+900,CH+760]); }
   for(let k=1;k<MAXLV;k++){ const a=areas[k], [i,j]=SLOT[k]; let dx=Math.sign(i), dy=Math.sign(j); if(i===0&&j<0) dx=(k%2?1:-1)*1.15;
     const jx=(hsh(k*3+1)-.5)*G*.8, jy=(hsh(k*5+2)-.5)*CH*.6; let cx=0, cy=0;
     for(let f=FARF+2.2*hsh(k), n=0;n<80;n++,f+=.12){ cx=CAMPX+(i+dx*f)*G+Math.sign(i)*EX+jx; cy=CAMPY+(j+dy*f)*CH+Math.sign(j)*EY+jy; if(!hit(cx,cy,a.w,a.h)) break; }
@@ -392,7 +393,7 @@ function farPos(lv){ if(FARP[1]) return FARP[lv]; const R=[], M=46, hit=(x,y,w,h
 let OVNEAR=-1;
 function place(){ areas.forEach(a=>{
   if(a.lv===0){ const q=gmap(GROUND.x0+GROUND.w/2,GROUND.y0+GROUND.h/2); a.x0=0; a.y0=0; a.cx=q[0]; a.cy=q[1]; a.st="mine"; }
-  else { const [i,j]=SLOT[a.lv], st=areaState(a); let f=a.lv===MAXLV||st==="mine"?0:(S.hq===0?(i===0&&j>0?3.7:FAR0+1.6*hsh(a.lv)):(FARF+2.2*hsh(a.lv)));   /* 轮到的岛也留在远处:先飞过去清完怪,天空之心才把它拉过来 */   // 七步流程:没建营地时四周没有岛;升级把轮到的岛吸到边上隔一道缝;解放后并上 // 地块连成一片,不再飘在远处
+  else { const [i,j]=SLOT[a.lv], st=areaState(a); let f=a.lv===MAXLV?NESTF:st==="mine"?0:(S.hq===0?(i===0&&j>0?3.7:FAR0+1.6*hsh(a.lv)):(FARF+2.2*hsh(a.lv)));   /* 轮到的岛也留在远处:先飞过去清完怪,天空之心才把它拉过来 */   // 七步流程:没建营地时四周没有岛;升级把轮到的岛吸到边上隔一道缝;解放后并上 // 地块连成一片,不再飘在远处
     if(i===0&&j===1&&f>1) f=1;
     a.cx=CAMPX+(i+Math.sign(i)*f)*G+Math.sign(i)*EX; a.cy=CAMPY+(j+Math.sign(j)*f)*CH+Math.sign(j)*EY;
     if(f>NEARF+.01&&a.lv!==MAXLV&&!(S.hq===0&&i===0&&j>0)){ a.cx+=(hsh(a.lv*3+1)-.5)*G*.8; a.cy+=(hsh(a.lv*5+2)-.5)*CH*.6; }   /* 没轮到的岛远近不一、左右错开 */ if(S.hq>=1&&st!=="mine"&&a.lv!==MAXLV){ const q=farPos(a.lv); a.cx=q[0]; a.cy=q[1]; if(OVNEAR===a.lv){ a.cx=CAMPX+(i+Math.sign(i)*.62)*G+Math.sign(i)*EX; a.cy=CAMPY+(j+Math.sign(j)*.62)*CH+Math.sign(j)*EY; } }   /* 俯视图里正在打的岛画在它要拼上的位置外侧,不按真实距离(地图专项 2026-12-09) */ a.x0=a.cx-a.w/2; a.y0=a.cy-a.h/2; a.st=st; }
@@ -941,6 +942,7 @@ function routeDlg(){ dialog(`<h3>⛏ 矿洞口:两条路,选一条</h3><p>头目
 function routePick(r){ S.r3=r; closeDlg(); draw(); seeTask(); toast(r==="pal"?"走「先救帕萌」:笼子就在前面,点黄色按钮去救":"走「先清守卫」:打掉洞口这只守卫,矿道捷径就通了"); }
 function clickNode(n,won){ if(STAYHQ){ STAYHQ=false; }
   if(n.lv===3&&S.hq===3&&!S.r3&&!won&&!quiet()&&!areas[3].nodes.some(x=>S.done[x.id])){ S.r3="ask"; return routeDlg(); }   /* 只问一次;不选就关掉 = 照原来一条路一只只打 */
+  if(n.lv===MAXLV&&S.hq>=1&&!won&&(LK(n)||S.done[n.id])) return trainDlg();   /* 龙巢平时是帕萌练兵场:18 级前、打完巨龙后点它都是去练兵 */
   if(S.done[n.id]){ if(n.type!=="pal"&&n.lv>=1&&n.lv<=S.hq&&window.__camp&&bossDone(n.lv)){ const e=Math.max(0,elemIdx(n.lv)), amt=window.__camp.collect(n.lv); if(amt>0) return pop(["💧","🌾","⚡","🔥"][e]+" +"+amt); return pop(["💧","🌾","⚡","🔥"][e]+" 还在长"); }   /* 点拼回的地块有反应:收这座岛攒下的资源(2026-12-10"有趣") */
     return toast(n.type==="pal"?"这里的帕萌已经抓到了":"这块地已经开了"); }
   const a=areas[n.lv];
@@ -1008,6 +1010,13 @@ addEventListener("message",ev=>{ const d=ev.data; if(!d||!d.pmFight||!FN) return
 $("fBack").onclick=closeFight; $("fSkip").onclick=fightDone;
 function seeNode(n){ const a=areas[n.lv], [ax,ay]=rot(a.cx,a.cy), w=ZW/ZOOM*1.25; setVB([ax-w/2,ay-VW/2,w,VW]); }
 function goPre(){ const a=areas[S.hq+1]; if(!a||!S.waiting) return; const n=a.nodes.find(x=>x.type==="pal"&&avail(x))||a.nodes.find(avail); if(!n) return toast("前两处已经清完,等蓄光满"); dragged=true; seeNode(n); toast("点发亮的那一处"); }
+/* 龙巢 = 帕萌练兵场 */
+function trainDlg(){ const cd=Math.max(0,Math.ceil(((S.trainT||0)+20000-Date.now())/1000));
+  dialog(`<h3>🐲 龙巢 · 帕萌练兵场</h3><p>龙巢离营地很远,拉不过来。带帕萌飞过去和守巢的小龙对练。</p>
+    <div class="opt first"><span>练一场:战力 +10 · 已练 ${S.trainN||0} 场(设想)</span><button onclick="trainGo()" ${cd?"disabled":""}>${cd?cd+" 秒后再练":"去练兵"}</button></div>
+    <div class="row"><button class="g" onclick="closeDlg()">回营地</button></div>`); }
+function trainGo(){ S.trainT=Date.now(); S.trainN=(S.trainN||0)+1; S.wpow=(S.wpow||0)+10; closeDlg(); dragged=true; seeNode(areas[MAXLV].nodes[0]); draw(); pop("练兵 · 战力 +10"); }
+window.trainGo=trainGo;
 function goHQ(){ if(nextTask().kind==="hq") upgradeHQ(); }
 function goPal(){const a=areas[S.hq];const p=a.nodes.find(x=>x.type==="pal"&&avail(x)); if(p) clickNode(p);}
 let RD=null;
@@ -1955,7 +1964,7 @@ const G3=(function(){
     { const d=areas[MAXLV]; if(!bossDone(MAXLV)){ const top=d.y0;
       const nb=d.nodes.find(n=>n.type==="boss");
       const hpN=RAIDS.length+1, left=hpN-raidsWon(); let hp=""; for(let i=0;i<hpN;i++) hp+=`<i class="${i<left?"on":""}"></i>`;
-      lab(`<span class="hp">${hp}</span><br><span class="big">云顶龙巢</span>`,nb.x,300,nb.y);
+      lab(`<span class="hp">${hp}</span><br><span class="big">云顶龙巢 · 练兵场</span>`,nb.x,300,nb.y);
       const g=cycleOf(S.hq); if(g&&!S.raid[g.to]){ const tot=g.to-g.from+1, got=bossesDone(g.from,g.to);
         if(got>0&&got<tot){ const u=got/tot, x=d.cx+(CX-d.cx)*u, z=top-40+(CY-120-(top-40))*u;
           { const ri=Math.max(0,RAIDS.indexOf(g.to)); mDragon(dyn,x,470+ri*50,z,[1.6,2.3,3,4.2][ri],null,ri); } lab(`<span class="rd">${DRG[Math.max(0,RAIDS.indexOf(g.to))].name}还有 ${tot-got} 片到</span>`,x,360,z);   /* 飞来的龙抬高,不压在要去的岛上 */ } } } }
