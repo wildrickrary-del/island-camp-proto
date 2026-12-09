@@ -228,7 +228,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:23</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:28</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -1519,6 +1519,23 @@ const G3=(function(){
     { let cx=gx+W*.22, cz=gz+H*.3; if(busy(cx,cz,16)){ cx=gx-W*.2; cz=gz-H*.3; } if(!busy(cx,cz,12)){ const TOP=TZ(cz); mesh(GEO.disc,"#8a8f86",17,1,13,cx,TOP+.3,cz,GST,false); mesh(GEO.disc,"#6c726c",10,1,7.5,cx,TOP+.5,cz,GST,false);
         for(let k=0;k<5;k++){ const a=k*1.26, o=mesh(GEO.cone,glow,1.6,5+k%2*3,1.6,cx+Math.cos(a)*(5+k),TOP+2.5,cz+Math.sin(a)*(4+k*.7),GST,false); o.rotation.set(.5*Math.cos(a),0,.5*Math.sin(a)); }
         const h=new T.Sprite(haloM); h.position.set(cx,TOP+8,cz); h.scale.set(60,44,1); GST.add(h); } }
+    /* 看得出是被巨龙打碎掉下来的:地裂透光、烧焦的拖痕、断口外飘着的碎块、成组的古国残迹、远处暗淡的天空之心和龙影 */
+    { let cx=gx+W*.22, cz=gz+H*.3; if(busy(cx,cz,16)){ cx=gx-W*.2; cz=gz-H*.3; } const dkM=mat("#4d5450"), scM=new T.MeshBasicMaterial({color:"#33352f",transparent:true,opacity:.8,depthWrite:false});
+      const crack=(x0,z0,ang,len,w)=>{ const n=Math.max(2,Math.round(len/22)); let x=x0, z=z0, a=ang; for(let i=0;i<n;i++){ const l=len/n, nx=x+Math.cos(a)*l, nz=z+Math.sin(a)*l, mx=(x+nx)/2, mz=(z+nz)/2, y=TZ(mz); if(Math.abs(mx-gx)<W/2-6&&Math.abs(mz-gz)<H/2-6&&Math.abs(mz-TERZ)>6){ const k=1-i/n*.6; const d=mesh(GEO.box,dkM,l+2,.5,w*2.4*k,mx,y+.35,mz,GST,false); d.rotation.y=-a; const g=mesh(GEO.box,glow,l+1,.5,w*k,mx,y+.6,mz,GST,false); g.rotation.y=-a; } x=nx; z=nz; a+=(fx(i*7.7+len)-.5)*.9; } };
+      crack(cx,cz,-2.5,W*.5,4.2); crack(cx,cz,-1.2,H*.42,3.8); crack(cx,cz,2.6,W*.34,3.4); crack(cx-W*.2,cz-H*.16,-1.9,H*.22,2.6); crack(cx,cz,.5,W*.24,3.4);
+      for(let k=0;k<5;k++){ const x=cx+W*.07*k+10, z=cz+H*.05*k+8; if(Math.abs(x-gx)>W/2-10||Math.abs(z-gz)>H/2-10) break; const d=mesh(GEO.disc,scM,30-k*3.4,1,15-k*1.6,x,TZ(z)+.45,z,GST,false); d.rotation.y=-.55; d.receiveShadow=false;
+        if(k%2===0){ const f=new T.Sprite(fireM); f.position.set(x+4,TZ(z)+7,z); f.scale.set(11,15,1); GST.add(f); const sm=puff(GST,x+2,TZ(z)+26+k*5,z-4,40,30,2); sm.material=sm.material.clone(); sm.material.opacity=.4; sm.material.color.set("#8b8f8a"); } }
+      /* 断口外飘着的碎块:左前和右前各几块,带草皮,歪着 */
+      [[-.5,.3,-46,-18,26,20],[-.5,.44,-78,-52,18,15],[-.5,.1,-70,-34,14,12],[-.3,.5,-10,-40,20,16,1],[.18,.5,30,-26,24,17,1],[.42,.5,6,-64,15,13,1],[.5,.2,54,-30,18,15,2]].forEach((q,i)=>{ const sd=q[6]||0, x=gx+W*q[0]+(sd===1?q[2]:(sd===2?q[2]:q[2])), z=gz+H*q[1]+(sd===1?44+i*6:0), g=grp(GST,x,GY+q[3],z); g.rotation.set((fx(i*3)-.5)*.5,fx(i)*3,(fx(i*5)-.5)*.5);
+        mesh(GEO.box,ROCK,q[4],12,q[5],0,-6,0,g); mesh(GEO.box,GRS,q[4]+1,2.4,q[5]+1,0,1.2,0,g); mesh(SPK[i%5],ROCK2,q[4]*.5,q[4]*.9,q[5]*.5,0,-12,0,g,false).rotation.x=Math.PI; if(i%2===0) mesh(GEO.box,"#e6dfcc",4,9,4,q[4]*.2,6,0,g); });
+      [[-.5,.36],[-.5,.22],[-.5,.02],[.5,.12],[.5,.3],[.1,.5],[-.24,.5]].forEach((q,i)=>mRock(GST,gx+W*q[0]+(q[0]<0?-6:(q[0]>.4?6:0)),TOP-2+fx(i)*5,gz+H*q[1]+(q[1]>=.5?6:0),9+fx(i*2)*8,i%2?ROCK:ROCK2));
+      /* 古国残迹成组:残墙 + 半拱 + 断柱;一面墙上还留着壁画的残块 */
+      [[-.08,-.36,1.7,.3],[.06,.4,1.5,-.4],[-.34,.16,1.4,1.2]].forEach((q,i)=>{ const x=gx+W*q[0], z=gz+H*q[1]; if(busy(x,z,26)||Math.abs(z-TERZ)<26) return; const y=TZ(z), g=grp(GST,x,y,z,q[2]); g.rotation.y=q[3]; mRuin(g,0,0,0,1); mArch(g,34,0,6,.9); mPillar(g,-26,0,10,1.1); mPillar(g,-18,0,-16,.8); mRock(g,20,3,-14,6,"#cfc6b0");
+        if(i===0){ box(g,0,-30,58,6,24,"#e6dfcc"); box(g,-22,-30,14,6.4,9,"#d6cdb2",24); box(g,16,-30,18,6.4,5,"#d6cdb2",24); [["#5fb7e8",-18,13],["#ffd84a",-6,15],["#ff8a3c",6,12],["#c9a877",17,14],["#7af0d0",-12,5],["#e0b84a",2,5],["#b98ad6",13,5]].forEach(m=>mesh(GEO.box,new T.MeshBasicMaterial({color:m[0]}),8,6,.6,m[1],m[2],-26.8,g,false)); } });
+      /* 远处:暗淡的天空之心、几块正在飘散的碎片、盘着的巨龙远影 */
+      { const fxp=gx-W*2.0, fzp=gz-W*1.5, fy=GY-330; const hh=new T.Sprite(heartDimM); hh.position.set(fxp,fy+60,fzp); hh.scale.set(260,260,1); GST.add(hh); const hc=new T.Sprite(heartHaloM); hc.position.set(fxp,fy+60,fzp); hc.scale.set(240,300,1); GST.add(hc); { const g=mesh(GEO.gem,new T.MeshBasicMaterial({color:"#8fb8c8"}),16,28,16,fxp,fy+52,fzp,GST,false); g.receiveShadow=false; }
+        mIslet(GST,fxp,fy,fzp,3.2); mIslet(GST,fxp-190,fy-70,fzp+60,1.7); mIslet(GST,fxp+210,fy-40,fzp+30,2); mIslet(GST,fxp+90,fy-150,fzp+160,1.2); mIslet(GST,fxp-300,fy+40,fzp-80,1.4);
+        const dg=mDragon(GST,fxp-170,fy+70,fzp+120,.55,-1.1,3); dg.traverse(o=>{ if(o.isMesh){ o.castShadow=false; } }); } }
     let tc=0; for(let i=0;i<40&&tc<7;i++){ const x=gx+(fx(i*4.1+1)-.5)*(W-60), z=gz+(fx(i*6.3+2)-.5)*(H-60); if(busy(x,z,22)||Math.abs(z-TERZ)<16) continue; mTree(GST,x,TZ(z)-2,z,1.25+fx(i)*.7,tc===2,tc===2?0:1+tc%2); tc++; } }
 
   /* 随进度重画的部分 */
