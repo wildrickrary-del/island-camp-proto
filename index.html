@@ -230,7 +230,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 17:57</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 18:01</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -1324,13 +1324,13 @@ const G3=(function(){
     [0,1,2].forEach(k=>{ const o=new T.Mesh(HGEO,heartGemM); o.scale.set(R*.2,R*.42,R*.2); o.position.set(Math.cos(k*2.094)*R*2.15,0,Math.sin(k*2.094)*R*2.15); rBi.parent.add(o); });   /* 外圈细环上三片小晶片 */
     /* 拼碎片看得见:心外面一圈 18 个碎晶位,拼回一块亮一片(最新那片更大、会闪),没拼回的是暗灰小石片;光晕随拼回的块数变大 */
     const FRN=(typeof areas!=="undefined"&&typeof bossDone==="function")?areas.filter(a=>a.lv>=1&&a.lv<MAXLV&&bossDone(a.lv)).length:0, FRT=Math.max(1,MAXLV-1), frg=grp(top,0,gy,0), frs=[];
-    const FSH=Math.min(6,Math.ceil(FRN/3));   /* 太杂:碎晶每拼回 3 块才多一片,最多 6 片,没拼回的不画 */
-    for(let i=0;i<FSH;i++){ const on=true, a=i/Math.max(1,FSH)*6.2832, rr=R*2.3, o=new T.Mesh(HGEO,on?heartGemM:FRDIM); const sc=on?(i===FSH-1?R*.34:R*.24):R*.13; o.scale.set(sc,sc*2,sc); o.position.set(Math.cos(a)*rr,0,Math.sin(a)*rr); frg.add(o); if(on) frs.push(o); }
+    const FSH=Math.min(6,Math.ceil(FRN/3)), FNEW=R*.34*(.5+.25*((Math.max(1,FRN)-1)%3));   /* 最新那片每拼回一块长大一截,长满三块再出下一片:每块都有变化 */   /* 太杂:碎晶每拼回 3 块才多一片,最多 6 片,没拼回的不画 */
+    for(let i=0;i<FSH;i++){ const on=true, a=i/Math.max(1,FSH)*6.2832, rr=R*2.3, o=new T.Mesh(HGEO,on?heartGemM:FRDIM); const sc=on?(i===FSH-1?FNEW:R*.24):R*.13; o.scale.set(sc,sc*2,sc); o.position.set(Math.cos(a)*rr,0,Math.sin(a)*rr); frg.add(o); if(on) frs.push(o); }
     const FRK=FRN/FRT;
     const core=new T.Sprite(heartCoreM); core.scale.set(R*1.25,R*1.25,1); core.position.set(0,gy,0); core.renderOrder=5; top.add(core); const hl=new T.Sprite(heartHaloM); hl.scale.set(R*3,R*3,1); hl.position.set(0,gy,0); top.add(hl);   // 天空之心
     const sps=[0,1,2].map(i=>{ const o=new T.Sprite(heartSparkM.clone()); o.scale.set(R*.3,R*.3,1); top.add(o); return o; });   /* 几粒小光点慢慢往上飘 */
     anims.push(t=>{ const hk=(Math.sin(t*1.57)+1)/2; heartM.color.copy(HC1).lerp(HC2,hk); heartHaloM.color.copy(heartM.color); crestOn.color.copy(HC1).lerp(HC2,hk*.6); gem.rotation.y=t*.6; rA.rotation.y=t*.5; rB.rotation.y=-t*.36; const py=TR>0?gy+Math.sin(t*1.6)*1.2:gy; gem.position.y=py; core.position.y=py; hw.position.y=py; hl.position.y=py;
-      heartCoreM.opacity=.3+.28*(Math.sin(t*2.1)+1)/2; core.scale.setScalar(R*(1.1+.25*Math.sin(t*2.1))); hl.scale.setScalar(R*(2.7+FRK*2.2+Math.sin(t*2.2)*.2)); frg.rotation.y=-t*.22; frg.position.y=py; if(frs.length){ const o=frs[frs.length-1], b=1+.35*Math.abs(Math.sin(t*3.2)); o.scale.set(R*.34*b,R*.68*b,R*.34*b); }
+      heartCoreM.opacity=.3+.28*(Math.sin(t*2.1)+1)/2; core.scale.setScalar(R*(1.1+.25*Math.sin(t*2.1))); hl.scale.setScalar(R*(2.7+FRK*2.2+Math.sin(t*2.2)*.2)); frg.rotation.y=-t*.22; frg.position.y=py; if(frs.length){ const o=frs[frs.length-1], b=1+.35*Math.abs(Math.sin(t*3.2)); o.scale.set(FNEW*b,FNEW*2*b,FNEW*b); }
       sps.forEach((o,i)=>{ const u=((t*.22+i*.2)%1), a=i*1.9+t*.3; o.position.set(Math.cos(a)*R*1.45,py-R*1.2+u*R*3.6,Math.sin(a)*R*1.45); o.material.opacity=.8*Math.sin(u*Math.PI); }); });
     if(TR>=4){ [.25].forEach((tilt,i)=>{ const rr=(TR===5?38:30)-i*6, h=grp(top,0,gy-R*2.5-i*5,0), sp=grp(h,0,0,0); h.rotation.x=tilt; h.rotation.z=i?.5:0; mesh(GEO.tor,ST3,rr,rr,rr,0,0,0,sp);      // 飞起的石环,慢慢转
         [0,1,2].forEach(k=>mesh(GEO.box,GOLD,3.4,3.4,3.4,Math.cos(k*2.094)*rr,0,Math.sin(k*2.094)*rr,sp,false)); anims.push(t=>{ sp.rotation.y=t*(i?-.5:.4); }); }); }
@@ -2132,7 +2132,7 @@ var pieceCard=function(){ return false; };
   const ready=()=>mine().filter(a=>(C().store[a.lv]||0)>=cap(a.lv)*.15);
   const bub={};
   function place(){ const hid=hidden(), rd=hid?[]:ready(), use3=typeof M3D!=="undefined"&&M3D&&typeof G3!=="undefined"&&G3.project; const live={};
-    /* 同屏最多 3 个气泡(攒得最多的),其余走"全部收取",不盖住房子(地图专项 2026-12-09) */ if(use3) rd.map(a=>({a:a,q:G3.project(a.cx,34,a.cy)})).filter(o=>o.q.front&&o.q.u>=.06&&o.q.u<=.94&&o.q.v>=.2&&o.q.v<=.78).sort((x,y)=>(C().store[y.a.lv]||0)-(C().store[x.a.lv]||0)||x.a.lv-y.a.lv).slice(0,2).forEach(o=>{ const a=o.a, q=o.q; live[a.lv]=1;
+    /* 同屏最多 3 个气泡(攒得最多的),其余走"全部收取",不盖住房子(地图专项 2026-12-09) */ if(use3) rd.map(a=>({a:a,q:G3.project(a.cx+Math.sign(a.cx-CAMPX)*a.w*.28,34,a.cy+Math.sign(a.cy-CAMPY)*a.h*.28)}   /* 气泡挂在岛背着大本的那一角,不压在天空之心上 */)).filter(o=>o.q.front&&o.q.u>=.06&&o.q.u<=.94&&o.q.v>=.2&&o.q.v<=.78).sort((x,y)=>(C().store[y.a.lv]||0)-(C().store[x.a.lv]||0)||x.a.lv-y.a.lv).slice(0,2).forEach(o=>{ const a=o.a, q=o.q; live[a.lv]=1;
       let b=bub[a.lv]; if(!b){ b=bub[a.lv]=document.createElement("div"); b.className="cb"; b.onclick=ev=>{ ev.stopPropagation(); collect(a.lv,b); }; cbs.appendChild(b); }
       const e=el(a.lv), amt=Math.floor(C().store[a.lv]), full=amt>=cap(a.lv)-1; b.style.setProperty("--c",EC[e]); b.style.left=(q.u*100)+"%"; b.style.top=(q.v*100)+"%"; b.classList.toggle("full",full);
       const h=`${RI[e]} ${fmt(amt)}${full?"<small>满了</small>":""}`; if(b._h!==h){ b._h=h; b.innerHTML=h; } });
