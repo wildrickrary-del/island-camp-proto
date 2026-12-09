@@ -294,7 +294,7 @@ const CAMP = {x0:CAMPX-G/2, y0:CAMPY-CH/2, w:G, h:CH};
 const rot = (x,y) => { const k=Math.SQRT1_2, dx=x-CAMPX, dy=y-CAMPY; return [CAMPX+(dx-dy)*k, CAMPY+(dx+dy)*k]; }; // 手机画面照 Last War 斜 45 度看
 const GROUND = {x0:CAMPX-G*.75, y0:CAMPY+2.85*CH, w:G*1.5, h:CH*1.45};
 /* 营地是一座一座浮岛收拢起来的(用户 2026-12-09 定):没收回的岛往外推开一段,打下头目才滑过来并上;营地建成后出生岛缩到一格、并到营地正南 */
-const NEARF=.24, FARF=.5, DOCKS=.6, DOCKC={x:CAMPX,y:CAMPY+CH};
+const NEARF=.24, FARF=1.05, FAR0=1.9, DOCKS=.6, DOCKC={x:CAMPX,y:CAMPY+CH};
 const gmap=(x,y)=>S.hq>=1?[DOCKC.x+(x-(GROUND.x0+GROUND.w/2))*DOCKS, DOCKC.y+(y-(GROUND.y0+GROUND.h/2))*DOCKS]:[x,y];
 const GD=()=>{ const q=gmap(GROUND.x0,GROUND.y0), k=S.hq>=1?DOCKS:1; return {x0:q[0],y0:q[1],w:GROUND.w*k,h:GROUND.h*k}; };
 let DOCKWAIT=false;
@@ -305,7 +305,7 @@ L.forEach(cf=>{ const lv=cf.lv, a={lv,cf,nodes:[],dir:lv%2===0?1:-1,w:G-28,h:CH-
 function areaState(a){ return a.lv===0?"mine":(S.hq<a.lv?(a.lv===S.hq+1?"next":"far"):(bossDone(a.lv)?"mine":"open")); }
 function place(){ areas.forEach(a=>{
   if(a.lv===0){ const q=gmap(GROUND.x0+GROUND.w/2,GROUND.y0+GROUND.h/2); a.x0=0; a.y0=0; a.cx=q[0]; a.cy=q[1]; a.st="mine"; }
-  else { const [i,j]=SLOT[a.lv], st=areaState(a); let f=a.lv===MAXLV||st==="mine"?0:(st==="far"?FARF:NEARF); // 照 Last War:地块连成一片,不再飘在远处
+  else { const [i,j]=SLOT[a.lv], st=areaState(a); let f=a.lv===MAXLV||st==="mine"?0:(S.hq===0?(i===0&&j>0?3.7:FAR0):(st==="open"?NEARF:FARF));   // 七步流程(用户 2026-12-09 定):没建营地时四周没有岛;升级把轮到的岛吸到边上隔一道缝;解放后并上 // 照 Last War:地块连成一片,不再飘在远处
     if(i===0&&j===1&&f>1) f=1;
     a.cx=CAMPX+(i+Math.sign(i)*f)*G; a.cy=CAMPY+(j+Math.sign(j)*f)*CH; a.x0=a.cx-a.w/2; a.y0=a.cy-a.h/2; a.st=st; }
   a.nodes.forEach(n=>{ n.x=a.x0+n.ox; n.y=a.y0+n.oy; if(a.lv===0&&n.oy>GROUND.y0-30){ const q=gmap(n.x,n.y); n.x=q[0]; n.y=q[1]; } }); }); }
@@ -339,7 +339,7 @@ const cycleOf = lv => GU.find(g=>lv>=g.from&&lv<=g.to);
 ["天空之心更亮,拉得动第一圈剩下的 4 块碎片","天空之心更亮,拉得动第二圈的碎片","天空之心更亮,拉得动第二圈外侧的碎片","天空之心全亮,照得到云顶的龙巢"].forEach((t,i)=>GU[i].unlock=t);
 L.forEach(c=>{ const g=GU.find(g=>c.lv>=g.from&&c.lv<=g.to);
   c.world = c.lv===0 ? "你被巨龙打下来,摔在一块小碎片上;救下会飞的帕萌,它带你飞到连着天空之心的那块岛,打下占岛的邪恶帕萌头目,建起营地"
-    : (c.lv===MAXLV ? "打上云顶龙巢,把巨龙叫醒,拼全天空岛" : `打下${c.name}上的邪恶帕萌头目,天空之心把这块碎片拉回来拼上`+(g?`;进化石 ${c.lv-g.from+1}/4`:"")+(CFG.raids.includes(c.lv)?`;伙伴帕萌进化成${g.name},巨龙第 ${CFG.raids.indexOf(c.lv)+1} 次来袭,打三波守住主营地`:"")); });
+    : (c.lv===MAXLV ? "打上云顶龙巢,把巨龙叫醒,拼全天空岛" : `骑飞龙去${c.name},打下邪恶帕萌头目解放它,它并上营地、给天空之心供能量`+(g?`;进化石 ${c.lv-g.from+1}/4`:"")+(CFG.raids.includes(c.lv)?`;伙伴帕萌进化成${g.name},巨龙第 ${CFG.raids.indexOf(c.lv)+1} 次来袭,打三波守住主营地`:"")); });
 const formNow = () => raidsWon()? GU[raidsWon()-1].name : "幼崽形态";
 function playerGoal(lv){let t="打邪恶帕萌,开地块,捉帕萌"; if(lv>=2)t+=";凑够帕萌打邪恶帕萌头目"; if(lv>=4)t+=";练帕萌提战力"; if(lv>=7)t+=";升大本"; return t;}
 const lvName = lv => lv===0?"建营地前":lv+" 级";
@@ -397,10 +397,10 @@ function nextTask(){
   const a=areas[S.hq];
   const pal=a.nodes.find(n=>n.type==="pal"&&avail(n)); if(pal) return {kind:"pal",n:pal,text:S.hq===0?"救下被困的帕萌,当场捕捉":`去${a.cf.name}的栖息点捕捉一只帕萌`};
   const mon=a.nodes.find(n=>n.type!=="pal"&&avail(n));
-  if(mon) return {kind:"mon",n:mon,text:mon.type==="boss"?(S.hq===MAXLV?"打败龙巢里的巨龙":`打下${a.cf.name}上的邪恶帕萌头目,把这块碎片拼回来`):`打邪恶帕萌,开 ${mon.tiles} 格地`};
+  if(mon) return {kind:"mon",n:mon,text:mon.type==="boss"?(S.hq===MAXLV?"打败龙巢里的巨龙":`骑飞龙去打下${a.cf.name}上的邪恶帕萌头目,解放这座浮岛`):`打邪恶帕萌,开 ${mon.tiles} 格地`};
   if(raidPending()) return {kind:"raid",text:`进化石凑齐,${drgAt(S.hq).name}来袭(${drgAt(S.hq).el}属性):回营地迎战,伙伴帕萌临阵进化`};
   if(S.hq===0) return {kind:"hq",text:"在天空之心旁建起自己和帕萌的营地"};
-  if(S.hq<MAXLV) return {kind:"hq",text:`升大本到 ${S.hq+1} 级,天空之心更亮,拉得动${areas[S.hq+1].cf.name}`};
+  if(S.hq<MAXLV) return {kind:"hq",text:`能量够了:升大本到 ${S.hq+1} 级,天空之心把${areas[S.hq+1].cf.name}吸过来`};
   return {kind:"end",text:"巨龙醒了,天空岛拼全了:往后待定"};
 }
 function bossesDone(f,t){let c=0;for(let lv=f;lv<=t;lv++) if(bossDone(lv)) c++;return c;}
@@ -824,7 +824,7 @@ function clickNode(n,won){
     const got=bossesDone(0,MAXLV), tot=MAXLV+1;
     if(n.lv===MAXLV) toast(`巨龙醒了!它变回金色的守护龙,天空之心全亮 · 天空岛碎片 ${got}/${tot},拼全了 · 可是云下的黑暗还在……`);
     else if(n.lv===0) toast(`打赢占着这座天空岛的邪恶帕萌头目,它清醒过来加入了你!可以在天空之心旁建营地了`);
-    else toast(`打赢邪恶帕萌头目,它清醒过来加入战队!天空之心把${a.cf.name}这座浮岛拉过来,并上了营地,碎片上露出一块壁画(点右上“壁画册”看) · 天空岛碎片 ${got}/${tot} · ${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"大本可以升级了"}`);
+    else toast(`打赢邪恶帕萌头目,它清醒过来加入战队!${a.cf.name}解放了,并上营地,能量流向天空之心,岛上露出一块壁画(点右上“壁画册”看) · 天空岛碎片 ${got}/${tot} · ${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"能量够了,大本可以升级"}`);
   } else toast(`打赢!黑烟散了,它变回原样加入战队 · 开 ${n.tiles} 格地,露出下一只${a.nodes.some(x=>x.type==="pal"&&x.parent===n.id)?"和一处帕萌栖息点":""}`);
   draw(); seeTask();
 }
@@ -909,9 +909,9 @@ function upgradeHQ(){
 }
 function finishUp(){
   S.waiting=false; S.hq++; const c=areas[S.hq].cf;
-  toast(`${S.hq===1?"营地建成,大本 1 级":"大本 "+S.hq+" 级:天空之心更亮,帕萌等级上限提高"},出战战力 +100 · 放出${c.name}:${c.tiles} 格、${c.monsters} 只怪、${c.pals} 只帕萌、${c.slots} 个建筑位`);
+  toast(`${S.hq===1?"营地建成,大本 1 级":"大本 "+S.hq+" 级:天空之心更亮,帕萌等级上限提高"},出战战力 +100 · 天空之心把${c.name}吸到了营地边上:${c.tiles} 格、${c.monsters} 只怪、${c.pals} 只帕萌、${c.slots} 个建筑位`);
   draw(); camera(); pop("战力 +100");
-  if(S.hq===1&&!quiet()){ DOCKWAIT=!/[?&]still=1/.test(location.search); } if(S.hq===1&&!quiet()) dialog(`<h3>🛖 营地建成 · 大本 1 级</h3><p>天空之心亮了,它先把你掉下去的那块小岛拉了上来,并在营地南边。</p><p>伙伴帕萌碰了一下营地正中那块发光的石头,石头一下亮了起来——是天空之心。伙伴帕萌:"它认得我……天空岛原来是一整块,被巨龙打碎了。我们把散在云里的碎片一块块拼回来,总有一天打上云顶龙巢,把被抢走的同伴救回来。"</p>
+  if(S.hq===1&&!quiet()){ DOCKWAIT=!/[?&]still=1/.test(location.search); } if(S.hq===1&&!quiet()) dialog(`<h3>🛖 营地建成 · 大本 1 级</h3><p>天空之心亮了。往远处看:整片天空散着被邪恶帕萌占着的浮岛。天空之心有能量把它们一座座吸过来——先拉上来的是你掉下去的那块小岛,接着是最近的一座浮岛。骑上小飞龙去解放它,它的能量会让天空之心升级,再吸来更多的岛。</p><p>伙伴帕萌碰了一下营地正中那块发光的石头,石头一下亮了起来——是天空之心。伙伴帕萌:"它认得我……天空岛原来是一整块,被巨龙打碎了。我们把散在云里的碎片一块块拼回来,总有一天打上云顶龙巢,把被抢走的同伴救回来。"</p>
     <div class="opt first"><span>下一步:打下${c.name}上的邪恶帕萌头目,把它拼回来</span><button onclick="closeDlg()">出发</button></div>`);
   if(raidPending()) S.cdEnd=Date.now()+CD_MS;
   if(S.hq===10&&!quiet()) dialog(`<h3>🌙 伙伴帕萌做了个梦</h3><p>夜里伙伴帕萌一直在发抖。新拼回的这块碎片上,壁画里第一次出现了一条龙的影子——金色的,守在天空之心旁边。</p><p>伙伴帕萌:"壁画上的龙……我好像见过它。"</p>
@@ -1239,7 +1239,7 @@ const G3=(function(){
 
   /* 不随进度变的部分:远处地面、云海、远处的小浮岛、地面的海 */
   const GY=-200;                                             // 开局那座海岛比天空岛低一截
-  let TERZ=-1e9; const TER=20, hy=(y,x)=>{ if(S.hq>=1&&!docking()){ if(x!=null&&Math.abs(x-DOCKC.x)<GROUND.w*DOCKS/2+6&&Math.abs(y-DOCKC.y)<GROUND.h*DOCKS/2+6) return 2+(y<DOCKC.y+(TERZ-(GROUND.y0+GROUND.h/2))*DOCKS?TER*DOCKS:0); return 0; } return y>GROUND.y0-30?GY+(y<TERZ?TER:0):0; }; let DOCKT=0; const docking=()=>(typeof DOCKWAIT!=="undefined"&&DOCKWAIT)||(DOCKT&&performance.now()-DOCKT<2600);      // 出生岛后半块是高出一截的台地
+  let TERZ=-1e9; const TER=20, hy=(y,x)=>{ if(S.hq>=1&&!docking()){ if(x!=null&&Math.abs(x-DOCKC.x)<GROUND.w*DOCKS/2+6&&Math.abs(y-DOCKC.y)<GROUND.h*DOCKS/2+6) return 2+(y<DOCKC.y+(TERZ-(GROUND.y0+GROUND.h/2))*DOCKS?TER*DOCKS:0); return 0; } return y>GROUND.y0-30?GY+(y<TERZ?TER:0):0; }; let DOCKT=0, RIDER=null; const PREVPOS={}, PULL={}, PULLING={}; const docking=()=>(typeof DOCKWAIT!=="undefined"&&DOCKWAIT)||(DOCKT&&performance.now()-DOCKT<2600);      // 出生岛后半块是高出一截的台地
   const born=()=>{ if(S.hq!==0) return false; const t=nextTask(); return !!(t.n&&t.n.y>GROUND.y0-30); };     // 任务还在出生岛上
   const GM=["L0m0","L0m1","L0m2"], GP=["L0p0","L0p1","L0p2"], gstage=()=>GM.concat(GP).filter(id=>S.done[id]).length;
   let PAD=null, yawAdd=0, BT=null, FLY=null, WASBORN=false, HERO=null, SEEN={}, T0=0, SWOOP=0, LASTV=null;
@@ -1324,16 +1324,27 @@ const G3=(function(){
     const now=performance.now();
     // 岛:石板边、草皮、往下收的尖岩;外沿放碎石,部分岛的石口往下落水
     if(typeof FLASH!=="undefined"&&FLASH) areas.forEach(a=>a.nodes.forEach(n=>{ if(n.id===FLASH&&a.lv>=1&&n.id===a.nodes[a.cf.monsters-1].id&&!(now-PIECE[a.lv]<5000)) PIECE[a.lv]=now; }));   // 头目刚打下:这块碎片飞回来拼上
+    for(const k in PULLING) delete PULLING[k];
     const lands=[{x:CAMPX,z:CAMPY,w:CAMP.w,h:CAMP.h,lv:0,st:"camp",dark:false}];
     areas.forEach(a=>{ if(a.lv===0) return; lands.push({x:a.cx,z:a.cy,w:a.w,h:a.h,lv:a.lv,st:a.st,dark:a.lv===MAXLV,a}); });
     const has=(d,i,j)=>lands.some(o=>o!==d&&Math.abs(o.x-(d.x+i*G))<G*.6&&Math.abs(o.z-(d.z+j*CH))<CH*.6);
     lands.forEach(d=>{ const far=d.st==="far"&&!d.dark, W=d.w+28, H=d.h+28, lg=new T.Group(); dyn.add(lg);
+      { const pv=PREVPOS[d.lv], wait=typeof DOCKWAIT!=="undefined"&&DOCKWAIT, calm=STILL||(typeof quiet!=="undefined"&&quiet());        // 升级那一刻:轮到的岛从远处被吸到营地边上
+        if(pv&&d.st==="open"&&!calm&&Math.hypot(pv.x-d.x,pv.z-d.z)>8){ if(wait){ lg.position.set(pv.x-d.x,0,pv.z-d.z); PULLING[d.lv]=1; } else { PULL[d.lv]={t:now+(S.hq===1?2500:150),dx:pv.x-d.x,dz:pv.z-d.z}; PREVPOS[d.lv]={x:d.x,z:d.z}; } }
+        else if(!wait||!pv) PREVPOS[d.lv]={x:d.x,z:d.z};
+        const pl=PULL[d.lv]; if(pl&&now<pl.t+1700){ PULLING[d.lv]=1; setTimeout(()=>{ dirty=true; },Math.max(30,pl.t+1750-now));
+          const bm=new T.MeshBasicMaterial({color:"#9ff5e0",transparent:true,opacity:0,depthWrite:false}), beam=mesh(GEO.box,bm,5,3,1,0,0,0,dyn,false); beam.receiveShadow=false;
+          anims.push(()=>{ const e=performance.now()-pl.t, v=Math.max(0,Math.min(1,e/1600)), u=v*v*(3-2*v), ox=pl.dx*(1-u), oz=pl.dz*(1-u); lg.position.set(ox,0,oz);
+            const ax=d.x+ox, az=d.z+oz, L=Math.hypot(ax-CX,az-CY); beam.position.set((ax+CX)/2,26,(az+CY)/2); beam.scale.set(5,3,L); beam.rotation.y=Math.atan2(ax-CX,az-CY); bm.opacity=e<0?0:(v<1?.55+.25*Math.sin(e/50):0); }); } }
+      if(d.st==="open"&&!d.dark){ [0,1,2].forEach(i=>{ const q=new T.Sprite(sosM); q.scale.set(120,70,1); lg.add(q); anims.push(t=>{ const a=t*.35+i*2.09; q.position.set(d.x+Math.cos(a)*d.w*.28,30+i*8+Math.sin(t+i)*4,d.z+Math.sin(a)*d.h*.28); }); }); }
       const rim=d.dark?"#7c6878":(far?"#b9c3c4":"#e6dfcc"), side=d.dark?"#54445a":(far?"#b9ad98":"#8a6c50");
       const sl=new T.Mesh(slabGeo(W,H,30,46),[mat(rim),mat(side)]); sl.position.set(d.x,0,d.z); sl.receiveShadow=true; sl.castShadow=true; lg.add(sl);
       if(d.lv>=1&&!far&&bossDone(d.lv)){ const sx=d.x-d.w/2-5, sz=d.z+d.h/2+5, pt=PIECE[d.lv], fresh=pt&&now-pt<3400&&!STILL;        // 拼回的碎片边上立一块壁画石,点它翻壁画册
         box(lg,sx,sz,11,4,3,"#d6cdb2",2); const st=box(lg,sx,sz,8,2.6,15,"#ece4cb",5); mesh(GEO.box,glow,5,1,2.9,sx,13,sz,lg,false); mesh(GEO.box,glow,3,1,2.9,sx,16,sz,lg,false);
         pickBox(sx,2,sz,16,22,12,{id:"mural"+d.lv,fn:()=>muralBook(d.lv)});
-        if(fresh){ lab(`<span class="pl bob">壁画露出 · 点石碑看</span>`,sx,34,sz); setTimeout(()=>{ dirty=true; },3450-(now-pt));
+        if(fresh){ lab(`<span class="pl bob">壁画露出 · 点石碑看</span>`,sx,34,sz);
+          for(let i=0;i<9;i++){ const o=new T.Sprite(haloM); o.scale.set(34,34,1); o.renderOrder=6; dyn.add(o); const ph=(fx(i*3+d.lv)-.5)*d.w*.6, pz=(fx(i*5+d.lv)-.5)*d.h*.6;      // 解放:能量光球从岛上飞进天空之心
+            anims.push(()=>{ const e=(performance.now()-pt-1300-i*150)/1100, v=Math.max(0,Math.min(1,e)), u=v*v; o.visible=e>0&&e<1; o.position.set(d.x+ph+(CX-d.x-ph)*u,14+Math.sin(v*Math.PI)*90+60*u,d.z+pz+(CY-d.z-pz)*u); }); } setTimeout(()=>{ dirty=true; },3450-(now-pt));
           let dx=d.x-CX, dz=d.z-CY; const dl=Math.hypot(dx,dz)||1; dx/=dl; dz/=dl;
           const gm=new T.MeshBasicMaterial({color:"#bff5e6",transparent:true,opacity:.75,depthWrite:false}), gh=mesh(GEO.box,gm,W,12,H,d.x,6,d.z,lg,false); gh.receiveShadow=false;
           const sm=new T.MeshBasicMaterial({color:"#7af0d0",transparent:true,opacity:0,depthWrite:false}); [[0,-1],[0,1],[-1,0],[1,0]].forEach(q=>{ const o=mesh(GEO.box,sm,q[0]?5:W+6,3,q[0]?H+6:5,d.x+q[0]*W/2,6,d.z+q[1]*H/2,lg,false); o.receiveShadow=false; });
@@ -1341,7 +1352,7 @@ const G3=(function(){
             { const q=SLOT[d.lv], ox=Math.sign(q[0])*NEARF*G, oz=Math.sign(q[1])*NEARF*CH; lg.position.set(ox*(1-u),-26*(1-u)+(v<1?Math.sin(v*Math.PI)*10:0),oz*(1-u)); } gm.opacity=v<1?.75:Math.max(0,.75-(e-1300)/500);
             sm.opacity=e<1300?0:Math.max(0,1-(e-1300)/1900)*(.75+.25*Math.sin(e/60)); st.scale.y=Math.max(.001,15*Math.min(1,Math.max(0,(e-1500)/700))); st.position.y=5+st.scale.y/2;
             if(e>=1300&&PIECESH!==pt){ PIECESH=pt; try{ const ph=$("dcard").parentNode; ph.classList.remove("shake"); void ph.offsetWidth; ph.classList.add("shake"); setTimeout(()=>ph.classList.remove("shake"),650); }catch(er){} } }); } }
-      const top=d.st==="camp"?(S.hq>=1?"#e6dfcc":"#a9b78c"):(d.dark?(d.st==="mine"?"#a9c98c":"#8b7488"):(d.st==="mine"?"#a9c98c":(d.st==="open"?"#b6c48c":(far?"#dcd8cc":"#cfcabd"))));
+      const top=d.st==="camp"?(S.hq>=1?"#e6dfcc":"#a9b78c"):(d.dark?(d.st==="mine"?"#a9c98c":"#8b7488"):(d.st==="mine"?"#a9c98c":(d.st==="open"?"#a9a2b4":(far?"#dcd8cc":"#cfcabd"))));
       const tp=new T.Mesh(slabGeo(d.w-4,d.h-4,22,2),[mat(top),mat(top)]); tp.position.set(d.x,2,d.z); tp.receiveShadow=true; lg.add(tp);
       const rc=d.dark?"#3b3040":"#6a5545", Hh=300+(d.lv*37%130);
       const sp=mesh(SPK[d.lv%5],rc,W*.5,Hh,H*.5,d.x,-30-Hh/2,d.z,lg,false); sp.receiveShadow=false;
@@ -1395,7 +1406,7 @@ const G3=(function(){
       else setG(1); }
     const HIDE={}; GM.forEach((id,i)=>{ const m=NB(id), q=NB(GP[i]); if(!m||!q) return; const vis=!!S.done[id]||(avail(m)&&(i===0||!!S.done[GP[i-1]])); if(!vis){ HIDE[id]=1; HIDE[GP[i]]=1; } else { if(S.done[GP[i]]) HIDE[GP[i]]=1; [id,GP[i]].forEach(k=>{ if(!SEEN[k]) SEEN[k]=STILL||!T0?1:now; }); } });
     if(!T0) T0=now;
-    areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; a.nodes.forEach(n=>{ if(n.type==="pal"||HIDE[n.id]) return; if(DKING&&n.lv===0&&n.oy>GROUND.y0-30) return;
+    areas.forEach(a=>{ if(a.st==="far"&&a.lv!==MAXLV) return; a.nodes.forEach(n=>{ if(n.type==="pal"||HIDE[n.id]) return; if(DKING&&n.lv===0&&n.oy>GROUND.y0-30) return; if(PULLING[n.lv]) return;
       const done=!!S.done[n.id], lock=n.lv>S.hq, w=n.cw-6, h=n.ch-6, y0=hy(n.y,n.x)+2, fog=!done&&!avail(n);
       if(FLASH===n.id&&!(now-GROW[n.id]<3000)) GROW[n.id]=now;
       const born0=n.lv===0&&n.oy>GROUND.y0-30, c=done?(born0?"#8fd66a":"#a9c98c"):(fog?(lock?"#bfc3c4":"#b3b5a8"):(born0?"#b5c98a":"#a39a7c"));
@@ -1427,7 +1438,7 @@ const G3=(function(){
       pickBox(dx,GY-2,dz,56,24,40,{id:"dock",fn:()=>toast(dockOn?"云港:乘飞艇去大世界(原型不展开)。等大本倒计时的时候,任务会带你来这里。":`云港在大本 ${CFG.dock_from_lv} 级开放`)}); }
     if(S.hq===0) mRuin(dyn,CX,6,CY+4,1.25);           // 大本一开始就在,是座破屋,守岛大怪趴在上面
     // 点:怪、守岛大怪、巨龙、帕萌(立牌),打下来的地上是建筑(模型)
-    areas.forEach(a=>a.nodes.forEach(n=>{ if(HIDE[n.id]) return; if(DKING&&n.lv===0&&n.oy>GROUND.y0-30) return;
+    areas.forEach(a=>a.nodes.forEach(n=>{ if(HIDE[n.id]) return; if(DKING&&n.lv===0&&n.oy>GROUND.y0-30) return; if(PULLING[n.lv]) return;
       if(SEEN[n.id]>1&&now-SEEN[n.id]<1100&&!S.done[n.id]){ const t0=SEEN[n.id], yy=hy(n.y,n.x)+8, ps=[0,1,2,3,4].map(i=>{ const q=new T.Sprite(sosM); dyn.add(q); return q; });     // 这一轮带着黑雾落地
         anims.push(()=>{ const v=Math.min(1,(performance.now()-t0)/1000); ps.forEach((q,i)=>{ const a=i*1.257, r=8+v*34; q.position.set(n.x+Math.cos(a)*r,yy+(1-v)*(220-i*20)*(1-v)+v*10,n.y+Math.sin(a)*r); q.scale.set(46*(1-v*.6),34*(1-v*.6),1); q.visible=v<1; }); }); }
       if(a.st==="far"&&a.lv!==MAXLV) return;
@@ -1528,6 +1539,15 @@ const G3=(function(){
             c.userData.wings.forEach(w=>{ w.rotation.z=w.userData.d*(.15+.55*Math.sin(t*(air?9:14))); }); return; }
           c.position.set(HERO.x+ox,hy(HERO.z+oz)+4.4+Math.abs(Math.sin(t*7+i*1.3))*3+(fly?fy:0),HERO.z+oz); if(c.userData.halo){ c.userData.halo.position.set(c.position.x,c.position.y+14,c.position.z); } }); });
       if(fly&&fly.x0h==null){ fly.x0h=HERO.x; fly.z0h=HERO.z; } }
+    // 主营地建成后:主角骑着小飞龙,飞到当前要打的那座岛上空
+    if(S.hq>=1&&!DKING&&!(typeof DOCKWAIT!=="undefined"&&DOCKWAIT)){ const tk=nextTask().n, tg=tk&&tk.lv>=1&&!PULLING[tk.lv]&&!RN?{x:tk.x-40,z:tk.y+44}:{x:CX+58,z:CY+70};
+      if(!RIDER||STILL) RIDER={x:STILL?tg.x:CX+58,z:STILL?tg.z:CY+70};
+      const dk=mDrake(dyn,RIDER.x,40,RIDER.z,4.6), hr=mHero(dyn,RIDER.x,80,RIDER.z,2.2); blob(dyn,RIDER.x,3,RIDER.z,16); const sh=dyn.children[dyn.children.length-1];
+      lab(`<span class="pl">你</span>`,RIDER.x,150,RIDER.z); const tg2=labs[labs.length-1]; let lt=0;
+      anims.push(t=>{ const dt=lt?Math.min(.1,t-lt):0; lt=t; const dx=tg.x-RIDER.x, dz=tg.z-RIDER.z, dd=Math.hypot(dx,dz), st=Math.min(dd,dt*(120+dd*1.6)); let ry=dk.rotation.y;
+        if(dd>1){ RIDER.x+=dx/dd*st; RIDER.z+=dz/dd*st; ry=Math.atan2(dx,dz); } else ry+=(.7-ry)*.08;
+        const y=36+Math.sin(t*2.2)*4+Math.min(70,dd*.25); dk.position.set(RIDER.x,y,RIDER.z); dk.rotation.y=ry; dk.userData.wings.forEach(w=>{ w.rotation.z=w.userData.d*(.15+.55*Math.sin(t*9)); });
+        hr.position.set(RIDER.x,y+42,RIDER.z); hr.rotation.y=ry; if(sh&&sh.position) { sh.position.x=RIDER.x; sh.position.z=RIDER.z; } tg2.x=RIDER.x; tg2.z=RIDER.z; tg2.y=y+104; }); }
     // 龙影掠过出生岛
     if(SWOOP&&now-SWOOP<3200&&!STILL){ const g=new T.Group(), m=new T.MeshBasicMaterial({color:"#0d1420",transparent:true,opacity:.5,depthWrite:false,depthTest:false}), t0=SWOOP, gcx=GROUND.x0+GROUND.w/2, gcz=GROUND.y0+GROUND.h/2;
       [[0,0,34,150],[0,-88,20,40],[0,96,12,70],[-74,-8,96,46],[74,-8,96,46],[-128,14,60,28],[128,14,60,28]].forEach(q=>{ const d=new T.Mesh(GEO.disc,m); d.position.set(q[0],0,q[1]); d.scale.set(q[2],1,q[3]); d.renderOrder=5; g.add(d); });
@@ -1556,7 +1576,7 @@ const G3=(function(){
   function ensure(){ if(dirty) rebuild(); yawCur=yaw; syncCam(); }
   function hitAt(cx,cy){ const r=cv.getBoundingClientRect(); v2.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height*2-1)); ray.setFromCamera(v2,cam);
     const hs=ray.intersectObjects(picks,false).map(h=>h.object.userData); return hs.find(u=>u.hot)||hs[0]||null; }   // 和平面版一样:能打的那只优先
-  function click(cx,cy){ if(DOCKT&&performance.now()-DOCKT<2600){ DOCKT=1; dirty=true; return; } if(dirty) rebuild(); syncCam(); const u=hitAt(cx,cy); if(!u) return; if(u.fn) return u.fn(); if(u.id==="hq") return upgradeHQ(); clickNode(nodeById[u.id]); }
+  function click(cx,cy){ if(DOCKT>1&&performance.now()-DOCKT<5600){ DOCKT=1; yawAdd=0; for(const k in PULL) PULL[k].t=0; dirty=true; return; } if(dirty) rebuild(); syncCam(); const u=hitAt(cx,cy); if(!u) return; if(u.fn) return u.fn(); if(u.id==="hq") return upgradeHQ(); clickNode(nodeById[u.id]); }
   function check(id){ ensure(); const o=picks.find(p=>p.userData.main&&p.userData.id===id); if(!o) return "没画出来";      // 给自动走查用:这个目标现在看不看得见、点不点得到
     const q=project(o.position.x,o.position.y,o.position.z), r=cv.getBoundingClientRect(), x=r.left+q.u*r.width, y=r.top+q.v*r.height;
     if(!q.front||x<r.left+8||x>r.right-8||y<r.top+8||y>r.bottom-8) return "在屏幕外";
@@ -1565,7 +1585,8 @@ const G3=(function(){
   const STILL=/[?&]still=1/.test(location.search); let last=0, fr=0; var stale=true;       // still=1:只给自动截图用,隔很多帧才画一次,省时间
   function loop(t){ requestAnimationFrame(loop); if(!on) return; fr++; if(dirty) stale=true; if(STILL&&fr>14&&!(stale&&fr%5==0)&&fr%40) return; stale=false; if(dirty) rebuild(); const dt=Math.min(.1,(t-last)/1000)||0; last=t;
     if(BT&&!STILL){ const k=Math.min(1,dt*2.4); view.x+=(BT.x-view.x)*k; view.y+=(BT.y-view.y)*k; stale=true; }
-    if(DOCKT>1&&performance.now()-DOCKT<2600){ const e=(performance.now()-DOCKT)/2600; const k=Math.min(1,Math.sin(e*Math.PI)*1.6); pullC=pullT+k*.9; if(LASTV){ view.x=LASTV.x+(DOCKC.x-LASTV.x)*k; view.y=LASTV.y+(DOCKC.y+CH*.35-LASTV.y)*k; } stale=true; } if(FLY){ const e=(performance.now()-FLY.t0)/3000, k=e>=1?1:e*e*(3-2*e); if(LASTV){ view.x=FLY.x0+(LASTV.x-FLY.x0)*k; view.y=FLY.y0+(LASTV.y-FLY.y0)*k; } pullC=pullT+Math.sin(Math.min(1,e)*Math.PI)*.35; stale=true; if(e>=1){ FLY=null; dirty=true; } }
+    if(DOCKT>1&&performance.now()-DOCKT<5600){ const e=(performance.now()-DOCKT)/5600, k=Math.min(1,Math.sin(e*Math.PI)*2.2), k1=e<.42?Math.min(1,Math.sin(e/.42*Math.PI)*1.6):0;       // 营地建成:先看出生岛并上来,再拉到最远看整片天空
+          pullC=pullT+k*2.4; yawAdd=Math.sin(e*Math.PI)*.4; if(LASTV){ const tx=CX+(DOCKC.x-CX)*k1, ty=CY+(DOCKC.y+CH*.35-CY)*k1; view.x=LASTV.x+(tx-LASTV.x)*k; view.y=LASTV.y+(ty-LASTV.y)*k; } stale=true; if(e>.98) yawAdd=0; } if(FLY){ const e=(performance.now()-FLY.t0)/3000, k=e>=1?1:e*e*(3-2*e); if(LASTV){ view.x=FLY.x0+(LASTV.x-FLY.x0)*k; view.y=FLY.y0+(LASTV.y-FLY.y0)*k; } pullC=pullT+Math.sin(Math.min(1,e)*Math.PI)*.35; stale=true; if(e>=1){ FLY=null; dirty=true; } }
     yawCur+=(yaw+yawAdd-yawCur)*Math.min(1,dt*(Math.abs(yaw+yawAdd-yawCur)>1.5?2.2:(yawAdd?1.6:7))); if(pullC!==pullT){ pullC=STILL?pullT:pullC+(pullT-pullC)*Math.min(1,dt*1.5); if(Math.abs(pullT-pullC)<.004) pullC=pullT; } if(Math.abs(yaw+yawAdd-yawCur)<.002) yawCur=yaw+yawAdd;
     streakT.offset.y+=dt*.9; drift.forEach((p,i)=>{ p.position.x+=dt*(6+i%5*2); if(p.position.x>CAMPX+2900) p.position.x-=5800; });
     flashes.forEach(f=>{ f.o.material.opacity=Math.max(0,.9*(1-(t-f.t0)/900)); });
