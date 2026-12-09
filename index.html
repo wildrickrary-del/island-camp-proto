@@ -95,6 +95,9 @@ td .old{color:#8a94a3}
 @keyframes pop{0%{opacity:0;transform:translateY(20px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
 #bAuto{flex:1;font-size:18px;font-weight:700;padding:14px 16px;background:#ff8a00;box-shadow:0 3px 10px rgba(255,138,0,.55)}
 #bAuto::before{content:"▶ "}
+#cap{position:absolute;left:10px;right:10px;top:132px;z-index:30;pointer-events:none;background:rgba(18,28,44,.8);color:#fff;font-size:13px;line-height:1.45;padding:7px 10px;border-radius:10px;border-left:4px solid #ffd24a;opacity:0;transition:opacity .25s;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#cap.on{opacity:1}
+#cap b{color:#ffe08a;margin-right:6px}
 #bAuto.run{background:#e5484d;box-shadow:0 3px 10px rgba(229,72,77,.55)}
 #bAuto.run::before{content:"■ "}
 #bReset{font-size:16px;padding:14px 20px}
@@ -264,7 +267,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 21:12</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 21:31</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -281,7 +284,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
       <div id="nav"><button id="nPal">帕萌</button><span>世界频道 · 系统:欢迎来到天空岛<br>伙伴帕萌:再拼回一块碎片吧</span><button id="nWorld">大世界</button></div>
       <div id="pop"></div>
       <div id="raidFx"></div>
-      <div id="toast"></div>
+      <div id="toast"></div><div id="cap"></div>
       <div id="lock"></div>
       <div id="mem"></div>
       <div id="mask"><div id="dlg"></div></div>
@@ -298,7 +301,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
     <div id="ctlBox">
       <div class="ct">③ 操控</div>
       <div id="ctl"><button id="bAuto">自动走一遍</button><button class="g" id="bReset">↺ 从头重来</button></div>
-      <div class="cs">刷新页面会自动走一遍;走的时候按钮变红,点红色按钮或点一下手机画面就停。想直接看某一段,点下面的数字(亮的是现在这一段):</div>
+      <div class="cs">打开页面不会自己播放:点橙色按钮才自动走一遍,每升一级停两秒、配一行字;走的时候按钮变红,点红色按钮或点一下手机画面就停。想直接看某一段,点下面的数字(亮的是现在这一段):</div>
       <div id="stages"></div>
       <div id="stgNow"></div>
       <label id="fOn"><input type="checkbox" id="cFight"><i class="sw"></i><span id="fTxt"></span></label>
@@ -1118,12 +1121,15 @@ $("nPal").onclick=()=>toast("帕萌界面:原型不展开"); $("nWorld").onclick
 $("hHq").parentNode.style.cursor="pointer"; $("hHq").parentNode.onclick=()=>upgradeHQ();
 $("lock").onclick=()=>toast(S.hq===1?"营地正在建起来,稍等一下":"大本升级中,稍等一下");
 $("bReset").onclick=()=>{unlockUI();closeFight();raidEnd();stopAuto();S=fresh();follow=true;closeDlg();draw();camera(true); if(M3D&&G3.intro) G3.intro();};   /* 重来时再放一遍开场一眼 */
-function stopAuto(){clearTimeout(autoTimer);autoTimer=null;$("bAuto").textContent="自动走一遍";$("bAuto").classList.remove("run");}
+let capT=0; function capShow(h){ const e=$("cap"); clearTimeout(capT); e.innerHTML=h; e.className=h?"on":""; if(h) capT=setTimeout(()=>{ e.className=""; },4200); }
+function stopAuto(){clearTimeout(autoTimer);autoTimer=null;capShow("");$("bAuto").textContent="自动走一遍";$("bAuto").classList.remove("run");}
 $("bAuto").onclick=()=>{
   if(autoTimer) return stopAuto();
   closeDlg(); $("bAuto").textContent="停(点这里,或点一下手机画面)"; $("bAuto").classList.add("run");
   /* 一步做完再排下一步(原来是固定间隔:画面算得慢的设备上一步接一步,点"停"排不进去) */
-  const step=()=>{ if(!autoTimer) return; if(nextTask().kind==="end") return stopAuto(); try{ doTask(); }finally{ if(autoTimer) autoTimer=setTimeout(step,260); } };
+  /* 每升一级大本停两秒、配一行字说这一级发生什么(原来 30 秒冲到 18 级,中途看不清);走完出结局卡 */
+  const step=()=>{ if(!autoTimer) return; if(nextTask().kind==="end"){ stopAuto(); capShow(""); return endCard(); } const h0=S.hq; let d=260;
+    try{ doTask(); if(S.hq!==h0&&areas[S.hq]){ const c=areas[S.hq].cf; capShow(`<b>大本 ${S.hq} 级</b> ${c.world||c.name||""}`); d=2200; } }finally{ if(autoTimer) autoTimer=setTimeout(step,d); } };
   autoTimer=setTimeout(step,260);
 };
 /* 自动走的时候,点一下手机画面就停下、交给自己玩 */
@@ -2452,7 +2458,8 @@ $("b3d").onclick=()=>{ setMode(!M3D); draw(); };
 $("bRot").onclick=()=>{ G3.turn(); applyVB(); setTimeout(applyVB,700); };
 fit(); S=fresh(); setMode(!/[?&]flat=1/.test(location.search)); draw(); camera(true);
 /* 每次打开或刷新页面,开场摔落播完就自动走一遍;这之前点过画面或按钮就不自动走,再点一下橙色按钮随时能停。走查用的 still=1 / flat=1 和 auto=0 不自动走 */
-if(!/[?&](still=1|flat=1|auto=0)/.test(location.search)){ let touched=false; const mk=()=>{ touched=true; }; document.getElementById("app").addEventListener("pointerdown",mk,true);
+/*  21:29 改:一开始不自动播放,要看就自己点橙色按钮;网址带 auto=1 才自动走 */
+if(/[?&]auto=1/.test(location.search)&&!/[?&](still=1|flat=1)/.test(location.search)){ let touched=false; const mk=()=>{ touched=true; }; document.getElementById("app").addEventListener("pointerdown",mk,true);
   setTimeout(()=>{ document.getElementById("app").removeEventListener("pointerdown",mk,true); if(!touched&&!autoTimer) $("bAuto").click(); },5200); }
 </script>
 </body>
