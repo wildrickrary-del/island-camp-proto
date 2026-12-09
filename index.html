@@ -221,7 +221,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 14:34</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 14:39</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -1189,8 +1189,15 @@ const G3=(function(){
   GEO.spire=new T.LatheGeometry(Array.from({length:13},(_,i)=>{ const y=i/12; return new T.Vector2(.5*(1-Math.pow(y,2.3))+.012,y); }),10);   // 抛物线收尖的塔身
   const HEARTC="#2fc4f2", HEARTC2="#a070f0", heartOutM=new T.MeshBasicMaterial({color:"#1d3a5c",side:T.BackSide});   /* 颜色加深,加深色描边:浅色背景上也看得清 */ const glowY=new T.MeshBasicMaterial({color:"#fff1a8"});
   /* 天空之心的专属颜色:青蓝到粉紫慢慢流动,只有它和它发出来的东西用 */
-  const heartM=new T.MeshBasicMaterial({color:HEARTC}), heartHaloM=new T.SpriteMaterial({map:puffT,color:HEARTC,transparent:true,opacity:.38,depthWrite:false}), heartCoreM=new T.SpriteMaterial({map:puffT,color:"#ffffff",transparent:true,opacity:.45,depthWrite:false,depthTest:false}), heartDimM=new T.SpriteMaterial({map:puffT,color:HEARTC,transparent:true,opacity:.2,depthWrite:false}), HC1=new T.Color(HEARTC), HC2=new T.Color(HEARTC2);
+  const heartM=new T.MeshBasicMaterial({color:HEARTC}), heartHaloM=new T.SpriteMaterial({map:puffT,color:HEARTC,transparent:true,opacity:.3,depthWrite:false}), heartCoreM=new T.SpriteMaterial({map:puffT,color:"#ffffff",transparent:true,opacity:.45,depthWrite:false,depthTest:false}), heartDimM=new T.SpriteMaterial({map:puffT,color:HEARTC,transparent:true,opacity:.2,depthWrite:false}), HC1=new T.Color(HEARTC), HC2=new T.Color(HEARTC2);
   GEO.gem=flat(new T.OctahedronGeometry(1,0)); GEO.tor=(()=>{ const g=new T.TorusGeometry(1,.055,6,36); g.rotateX(Math.PI/2); return g; })();
+  /* 天空之心的晶石:不要黑描边和粗环。切面晶石,上亮下深,每个切面明暗不同;棱上一道细亮边;两道细金环;中心一点会呼吸的光 */
+  const HGEO=(()=>{ const g0=GEO.gem.index?GEO.gem.toNonIndexed():GEO.gem.clone(), ps=g0.attributes.position, n=ps.count, col=new Float32Array(n*3), cT=new T.Color("#86e2ff"), cM=new T.Color("#259fee"), cB=new T.Color("#5a3fd0"), c=new T.Color(); let y0=1e9, y1=-1e9; for(let i=0;i<n;i++){ y0=Math.min(y0,ps.getY(i)); y1=Math.max(y1,ps.getY(i)); }
+    const LD=new T.Vector3(-.55,.6,.58).normalize(), a=new T.Vector3(), b=new T.Vector3(), d=new T.Vector3(), nn=new T.Vector3();
+    for(let f=0;f<n;f+=3){ a.fromBufferAttribute(ps,f); b.fromBufferAttribute(ps,f+1); d.fromBufferAttribute(ps,f+2); nn.copy(b).sub(a).cross(d.clone().sub(a)).normalize(); const sh=.66+.44*Math.max(0,nn.dot(LD))+.1*Math.max(0,nn.y);
+      for(let k=0;k<3;k++){ const v=(ps.getY(f+k)-y0)/(y1-y0||1); if(v>.5) c.copy(cM).lerp(cT,(v-.5)*2); else c.copy(cB).lerp(cM,v*2); col[(f+k)*3]=Math.min(1,c.r*sh); col[(f+k)*3+1]=Math.min(1,c.g*sh); col[(f+k)*3+2]=Math.min(1,c.b*sh); } }
+    g0.setAttribute("color",new T.BufferAttribute(col,3)); return g0; })();
+  const heartGemM=new T.MeshBasicMaterial({vertexColors:true}), heartEdgeG=new T.EdgesGeometry(GEO.gem), heartEdgeM=new T.LineBasicMaterial({color:"#f2ffff",transparent:true,opacity:.85}), heartRingG=new T.TorusGeometry(1,.028,6,48).rotateX(Math.PI/2), heartRingM=new T.MeshBasicMaterial({color:"#f0dc9a"}), heartSparkM=new T.SpriteMaterial({map:puffT,color:"#dff8ff",transparent:true,opacity:.8,depthWrite:false});
   const crestOn=new T.MeshBasicMaterial({color:"#9fe6ff",side:T.DoubleSide}), crestOff=new T.MeshBasicMaterial({color:"#b9ad92",side:T.DoubleSide}), beamM=new T.MeshBasicMaterial({color:"#bfeaff",transparent:true,opacity:.2,blending:T.AdditiveBlending,depthWrite:false,fog:false});
   const hqTier=l=>l<=3?0:(l<=6?1:(l<=9?2:(l<=13?3:(l<=17?4:5)))), HQH=[100,122,131,153,181,213]; var HQLV=-1, HQUP=null;      // 大本六档外形:各档从地面到顶的高度
   function mSpire(g,x,z,r,H,c,tip,slit){ const h=H/1.06;   // H 是从地面到塔尖的总高;r 是塔底直径
@@ -1230,8 +1237,14 @@ const G3=(function(){
     else { const ph=[0,0,0,38,42,60][TR]; [[-11,-11],[11,-11],[-11,11],[11,11]].forEach(q=>{ mesh(GEO.cyl,ST3,1.9,ph,1.9,q[0],th+ph/2,q[1],top); box(top,q[0],q[1],5.4,5.4,2,ST2,th); });
       if(TR<5){ box(top,0,0,29,29,3,ST2,th+ph); mesh(GEO.sph,ST3,13.5,10,13.5,0,th+ph+3,0,top); mesh(GEO.cone,GOLD,1.6,6,1.6,0,th+ph+15.5,0,top,false); gy=th+ph+21.5+R*1.75; }
       else { [[0,1],[0,-1],[1,0],[-1,0]].forEach(d=>{ box(top,d[0]*12.5,d[1]*12.5,d[0]?4:29,d[0]?29:4,3,ST2,th+ph); const o=mesh(GEO.pyr,ST3,9,20,9,d[0]*17,th+ph+11,d[1]*17,top); o.rotation.z=-d[0]*.55; o.rotation.x=d[1]*.55; }); gy=th+ph+27+R*1.75; } }
-    const gem=mesh(GEO.gem,heartM,R*1.05,R*1.75,R*1.05,0,gy,0,top,false); gem.receiveShadow=false; { const ol=new T.Mesh(GEO.gem,heartOutM); ol.scale.setScalar(1.13); gem.add(ol); } const hw=grp(top,0,gy,0), hr=grp(hw,0,0,0); hw.rotation.z=.38; hw.rotation.x=.18; { const a=mesh(GEO.tor,heartM,R*2,R*5,R*2,0,0,0,hr,false); a.receiveShadow=false; [0,1,2].forEach(k=>{ const o=mesh(GEO.gem,heartM,R*.4,R*.85,R*.4,Math.cos(k*2.094)*R*2,0,Math.sin(k*2.094)*R*2,hr,false); o.receiveShadow=false; }); }   /* 天空之心的外形:一颗长晶石,外面斜套一圈光环,环上三片小晶片慢慢转 */ const core=new T.Sprite(heartCoreM); core.scale.set(R*.5,R*.5,1); core.position.set(0,gy,0); core.renderOrder=5; core.visible=false; top.add(core); const hl=new T.Sprite(heartHaloM); hl.scale.set(R*3,R*3,1); hl.position.set(0,gy,0); top.add(hl);   // 天空之心
-    anims.push(t=>{ const hk=(Math.sin(t*1.57)+1)/2; heartM.color.copy(HC1).lerp(HC2,hk); heartHaloM.color.copy(heartM.color); crestOn.color.copy(HC1).lerp(HC2,hk*.6); gem.rotation.y=t*.7; hr.rotation.y=-t*.45; if(TR>0){ gem.position.y=gy+Math.sin(t*1.6)*1.2; core.position.y=gem.position.y; hw.position.y=gem.position.y; } hl.scale.setScalar(R*(2.9+Math.sin(t*2.2)*.2)); });
+    const gem=new T.Mesh(HGEO,heartGemM); gem.scale.set(R*1.05,R*1.75,R*1.05); gem.position.set(0,gy,0); top.add(gem); gem.add(new T.LineSegments(heartEdgeG,heartEdgeM));
+    const hw=grp(top,0,gy,0), rA=grp(hw,0,0,0), rB=grp(hw,0,0,0), rAi=new T.Mesh(heartRingG,heartRingM), rBi=new T.Mesh(heartRingG,heartRingM); rA.rotation.set(.42,0,.3); rB.rotation.set(-.5,0,-.36); rAi.scale.setScalar(R*1.75); rBi.scale.setScalar(R*2.15); rA.add(rAi); rB.add(rBi);
+    [0,1,2].forEach(k=>{ const o=new T.Mesh(HGEO,heartGemM); o.scale.set(R*.2,R*.42,R*.2); o.position.set(Math.cos(k*2.094)*R*2.15,0,Math.sin(k*2.094)*R*2.15); rBi.parent.add(o); });   /* 外圈细环上三片小晶片 */
+    const core=new T.Sprite(heartCoreM); core.scale.set(R*1.25,R*1.25,1); core.position.set(0,gy,0); core.renderOrder=5; top.add(core); const hl=new T.Sprite(heartHaloM); hl.scale.set(R*3,R*3,1); hl.position.set(0,gy,0); top.add(hl);   // 天空之心
+    const sps=[0,1,2,3,4].map(i=>{ const o=new T.Sprite(heartSparkM.clone()); o.scale.set(R*.3,R*.3,1); top.add(o); return o; });   /* 几粒小光点慢慢往上飘 */
+    anims.push(t=>{ const hk=(Math.sin(t*1.57)+1)/2; heartM.color.copy(HC1).lerp(HC2,hk); heartHaloM.color.copy(heartM.color); crestOn.color.copy(HC1).lerp(HC2,hk*.6); gem.rotation.y=t*.6; rA.rotation.y=t*.5; rB.rotation.y=-t*.36; const py=TR>0?gy+Math.sin(t*1.6)*1.2:gy; gem.position.y=py; core.position.y=py; hw.position.y=py; hl.position.y=py;
+      heartCoreM.opacity=.3+.28*(Math.sin(t*2.1)+1)/2; core.scale.setScalar(R*(1.1+.25*Math.sin(t*2.1))); hl.scale.setScalar(R*(2.7+Math.sin(t*2.2)*.2));
+      sps.forEach((o,i)=>{ const u=((t*.22+i*.2)%1), a=i*1.9+t*.3; o.position.set(Math.cos(a)*R*1.45,py-R*1.2+u*R*3.6,Math.sin(a)*R*1.45); o.material.opacity=.8*Math.sin(u*Math.PI); }); });
     if(TR>=4){ (TR===5?[.3,-.25]:[.25]).forEach((tilt,i)=>{ const rr=(TR===5?38:30)-i*6, h=grp(top,0,gy-R*2.5-i*5,0), sp=grp(h,0,0,0); h.rotation.x=tilt; h.rotation.z=i?.5:0; mesh(GEO.tor,ST3,rr,rr,rr,0,0,0,sp);      // 飞起的石环,慢慢转
         [0,1,2].forEach(k=>mesh(GEO.box,GOLD,3.4,3.4,3.4,Math.cos(k*2.094)*rr,0,Math.sin(k*2.094)*rr,sp,false)); anims.push(t=>{ sp.rotation.y=t*(i?-.5:.4); }); }); }
     if(TR===5){ [2,4.5].forEach(r=>{ const b=mesh(GEO.cyl,beamM,r,900,r,0,gy+R*2.6+450,0,top,false); b.receiveShadow=false; }); }                                          // 18 级:一道光柱通到天上
