@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 07:34</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 07:45</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -404,6 +404,9 @@ const DRG=[{name:"火龙",title:"焚天者",el:"火",need:"水系",cls:"fire",di
   {name:"水龙",title:"倾海者",el:"水",need:"电系",cls:"water",did:"当着你的面把一只帕萌变成了邪恶帕萌",brk:"落地压塌一栋房子,又毁了旁边两栋"},
   {name:"电龙",title:"裂空者",el:"电",need:"土系",cls:"elec",did:"带着一大群邪恶帕萌一起来",brk:"一片房子着了火"},
   {name:"巨龙",title:"吞岛者",el:"火、水、电",need:"水、电、土三系",cls:"all",did:"要把整个营地连帕萌一起拖走",brk:"大半个营地被毁,只剩大本还亮着"}];
+/* 每只来袭的龙有自己的岛,打退后逃回去,也是接下来要解放的岛 */
+const LAIR = ri => { if(ri>=RAIDS.length-1) return MAXLV; for(let lv=RAIDS[ri]+1;lv<MAXLV;lv++) if(elemIdx(lv)===[3,0,2][ri]) return lv; return RAIDS[ri]+1; },   /* 火龙住火岛、水龙住水岛、电龙住电岛,都排在它来袭之后 */
+      LAIROF = lv => lv>=MAXLV ? -1 : RAIDS.findIndex((r,i)=>LAIR(i)===lv);
 const drgAt = lv => DRG[Math.max(0,RAIDS.indexOf(lv))];
 /* 剧情线索 */
 const CLUE=["它掉下一片龙鳞,鳞上刻着和天空之心一样的纹章。为什么龙身上有天空之心的纹章?",
@@ -431,7 +434,7 @@ const cycleOf = lv => GU.find(g=>lv>=g.from&&lv<=g.to);
 ["天空之心更亮,拉得动第一圈剩下的 4 块碎片","天空之心更亮,拉得动第二圈的碎片","天空之心更亮,拉得动第二圈外侧的碎片","天空之心全亮,照得到云顶的龙巢"].forEach((t,i)=>GU[i].unlock=t);
 L.forEach(c=>{ const g=GU.find(g=>c.lv>=g.from&&c.lv<=g.to);
   c.world = c.lv===0 ? "你被巨龙打下来,摔在一块小碎片上;救下会飞的帕萌,它带你飞到连着天空之心的那块岛,打下占岛的邪恶帕萌头目,建起营地"
-    : (c.lv===MAXLV ? "打上云顶龙巢,把巨龙叫醒,拼全天空岛" : `骑飞龙飞去${c.name},清完岛上的邪恶帕萌,天空之心把它拉过来并上营地、多一份能量`+(g?`;进化石 ${c.lv-g.from+1}/4`:"")+(CFG.raids.includes(c.lv)?`;伙伴帕萌进化成${g.name},${(d=>d.cls==="all"?"巨龙亲自降落":d.name+"来袭")(DRG[CFG.raids.indexOf(c.lv)])},打三波守住主营地`:"")); });
+    : (c.lv===MAXLV ? "打上云顶龙巢,把巨龙叫醒,拼全天空岛" : `骑飞龙飞去${c.name},清完岛上的邪恶帕萌,天空之心把它拉过来并上营地、多一份能量`+(g?`;进化石 ${c.lv-g.from+1}/4`:"")+(LAIROF(c.lv)>=0?`;这是${DRG[LAIROF(c.lv)].name}自己的龙巢,打败它才算解放`:"")+(CFG.raids.includes(c.lv)?`;伙伴帕萌进化成${g.name},${(d=>d.cls==="all"?"巨龙亲自降落":d.name+"来袭")(DRG[CFG.raids.indexOf(c.lv)])},打三波守住主营地`:"")); });
 const formNow = () => raidsWon()? GU[raidsWon()-1].name : "幼崽形态";
 function playerGoal(lv){let t="打邪恶帕萌,开地块,捉帕萌"; if(lv>=2)t+=";凑够帕萌打邪恶帕萌头目"; if(lv>=4)t+=";练帕萌提战力"; if(lv>=5)t+=";等蓄光时去大世界"; return t;}
 const lvName = lv => lv===0?"建营地前":lv+" 级";
@@ -936,8 +939,8 @@ function flashNode(n){follow=true;camera();draw();}
 /* 3 级矿洞口两条路线(2026-12-10 评审第 1 条"普通关卡容易重复";各给什么是设想):先救帕萌 = 协战 +30、全打;先清守卫 = 捷径直达头目、少打 3 场。
    自动走和跳级不问,照原来一条路走,结果一样 */
 function routeDlg(){ dialog(`<h3>⛏ 矿洞口:两条路,选一条</h3><p>头目守在矿洞最里面,两条路都通到它那儿,最后拼回的是同一座岛。</p>
-  <div class="opt first"><span><b>先救帕萌(稳)</b>:绕到笼子边先救出 3 只,它们跟你一起打,这座岛出战战力 <b>+30</b>。4 只守卫都要打,多打几场</span><button onclick="routePick('pal')">走这条</button></div>
-  <div class="opt"><span><b>先清守卫(快)</b>:打掉洞口那只守卫,从矿道捷径直达头目,<b>少打 3 场</b>。没有协战;头目清醒后,剩下的守卫和帕萌自己出来</span><button onclick="routePick('cut')">走这条</button></div>
+  <div class="opt first"><span><b>先救帕萌(稳)</b>:出战 +30,4 只守卫都要打</span><button onclick="routePick('pal')">走这条</button></div>
+  <div class="opt"><span><b>先清守卫(快)</b>:少打 3 场,没有协战</span><button onclick="routePick('cut')">走这条</button></div>
   <div class="row"><button class="g" onclick="closeDlg()">不选,照原路一只只打</button></div><p style="color:#6b7686;font-size:12px">两条路各给什么是设想。</p>`); }
 function routePick(r){ S.r3=r; closeDlg(); draw(); seeTask(); toast(r==="pal"?"走「先救帕萌」:笼子就在前面,点黄色按钮去救":"走「先清守卫」:打掉洞口这只守卫,矿道捷径就通了"); }
 function clickNode(n,won){ if(STAYHQ){ STAYHQ=false; }
@@ -971,7 +974,7 @@ function clickNode(n,won){ if(STAYHQ){ STAYHQ=false; }
   if(mine<foe){
     const left=a.nodes.filter(x=>x.type==="pal"&&!S.done[x.id]);
     const canCatch=left.filter(avail);
-    dialog(`<h3>打输了</h3><p>我方出战战力 <b>${mine}</b>,${n.lv===MAXLV?"巨龙":"邪恶帕萌头目"} <b>${foe}</b>,还差 ${foe-mine}。</p>
+    dialog(`<h3>打输了</h3><p>我方出战战力 <b>${mine}</b>,${n.lv===MAXLV?"巨龙":(LAIROF(n.lv)>=0?DRG[LAIROF(n.lv)].name:"邪恶帕萌头目")} <b>${foe}</b>,还差 ${foe-mine}。</p>
       <div class="opt first"><span>这片岛还有 ${left.length} 只帕萌没抓,抓到就够了</span><button onclick="closeDlg();goPal()" ${canCatch.length?"":"disabled"}>去抓</button></div>
       <div class="opt"><span>帕萌等级已到上限,升大本才能再练(要先打下这只)</span><button disabled>去升级</button></div>
       <div class="row"><button class="g" onclick="closeDlg()">关掉</button></div>`);
@@ -1012,10 +1015,10 @@ function seeNode(n){ const a=areas[n.lv], [ax,ay]=rot(a.cx,a.cy), w=ZW/ZOOM*1.25
 function goPre(){ const a=areas[S.hq+1]; if(!a||!S.waiting) return; const n=a.nodes.find(x=>x.type==="pal"&&avail(x))||a.nodes.find(avail); if(!n) return toast("前两处已经清完,等蓄光满"); dragged=true; seeNode(n); toast("点发亮的那一处"); }
 /* 龙巢 = 帕萌练兵场 */
 function trainDlg(){ const cd=Math.max(0,Math.ceil(((S.trainT||0)+20000-Date.now())/1000));
-  dialog(`<h3>🐲 龙巢 · 帕萌练兵场</h3><p>龙巢离营地很远,拉不过来。带帕萌飞过去和守巢的小龙对练。</p>
+  dialog(`<h3>🐲 龙巢 · 帕萌练兵场</h3><p>带帕萌和守巢小龙对练。</p>
     <div class="opt first"><span>练一场:战力 +10 · 已练 ${S.trainN||0} 场(设想)</span><button onclick="trainGo()" ${cd?"disabled":""}>${cd?cd+" 秒后再练":"去练兵"}</button></div>
     <div class="row"><button class="g" onclick="closeDlg()">回营地</button></div>`); }
-function trainGo(){ S.trainT=Date.now(); S.trainN=(S.trainN||0)+1; S.wpow=(S.wpow||0)+10; closeDlg(); dragged=true; seeNode(areas[MAXLV].nodes[0]); draw(); pop("⚔ 对练中"); setTimeout(shakeScr,500); setTimeout(()=>pop("练兵 · 战力 +10"),1300); }   /* 没有专门的对练模型,先用镜头、震屏和两段飘字顶着 */
+function trainGo(){ S.trainT=Date.now(); S.trainN=(S.trainN||0)+1; S.wpow=(S.wpow||0)+10; closeDlg(); dragged=true; seeNode(areas[MAXLV].nodes[0]); draw(); setTimeout(draw,4400); pop("⚔ 对练中"); setTimeout(shakeScr,500); setTimeout(()=>pop("练兵 · 战力 +10"),1300); }   /* 没有专门的对练模型,先用镜头、震屏和两段飘字顶着 */
 window.trainGo=trainGo;
 function goHQ(){ if(nextTask().kind==="hq") upgradeHQ(); }
 function goPal(){const a=areas[S.hq];const p=a.nodes.find(x=>x.type==="pal"&&avail(x)); if(p) clickNode(p);}
@@ -1033,7 +1036,7 @@ function raidNeed(){ // 三波各比什么
 }
 function raidWin(){
   const q=raidNeed(); raidEnd(); S.raid[S.hq]=1; draw();
-  const left=RAIDS.length+1-raidsWon(), dg=drgAt(S.hq), msg=dg.cls==="all"?`守住了营地!巨龙本体被打退,逃回云顶龙巢;被毁的建筑自动修好了`:`守住了营地!${dg.name}被打退了;被毁的建筑自动修好了`;
+  const left=RAIDS.length+1-raidsWon(), dg=drgAt(S.hq), msg=dg.cls==="all"?`守住了营地!巨龙本体被打退,逃回云顶龙巢;被毁的建筑自动修好了`:`守住了营地!${dg.name}被打退,逃回自己的岛「${areas[LAIR(RAIDS.indexOf(S.hq))].cf.name}」,下一站去解放它;被毁的建筑自动修好了`;
   if(quiet()) return toast(`${msg} · 伙伴帕萌进化成${q.g.name}`);
   dialog(`<h3>🎉 守住了营地</h3><p>${msg}。</p><p style="color:#7a4b00">${CLUE[q.no-1]||""}</p>
     <div class="opt first"><span>🐾 伙伴帕萌进化成<b>${q.g.name}</b>(第 ${q.no} 次进化),以后一直是这个形态</span></div>
@@ -1061,7 +1064,7 @@ window.memPlay=memPlay; window.endCard=endCard;
 function raidShow(){
   const q=raidNeed(), st=RD.step, wv=`<div class="waves">${[1,2,3].map(i=>`<span class="${i===st?"on":""}">第 ${i} 波</span>`).join("")}</div>`;
   const vs=(l,a,r,b)=>`<div class="vs"><div>${l}<b>${a}</b></div><div>对</div><div>${r}<b>${b}</b></div></div>`;
-  if(st===1) dialog(`<h3>🐲 ${q.d.name} · ${q.d.title} 降落</h3>${wv}<p>${q.d.cls==="all"?"巨龙本体亲自降落,":"巨龙派来的第 "+q.no+" 只龙,"}<b>${q.d.el}属性</b>,带<b>${q.d.need}帕萌</b>打最有效。</p><p>第 1 波比数量:救回的帕萌全员上场。</p>${vs("救回的帕萌(只)",q.mine1,"扑来的邪恶帕萌(只)",q.foe1)}
+  if(st===1) dialog(`<h3>🐲 ${q.d.name} · ${q.d.title} 降落</h3>${wv}<p>${q.d.cls==="all"?"巨龙本体亲自降落,":"从自己的岛「"+areas[LAIR(q.no-1)].cf.name+"」飞来,"}<b>${q.d.el}属性</b>,带<b>${q.d.need}帕萌</b>打最有效。</p><p>第 1 波比数量:救回的帕萌全员上场。</p>${vs("救回的帕萌(只)",q.mine1,"扑来的邪恶帕萌(只)",q.foe1)}
     <div class="row"><button class="g" onclick="raidRetreat()">先撤</button><button onclick="raidNext()">全员迎战</button></div>`);
   else if(st===2) dialog(`<h3>🐲 ${q.d.name}落在营地上空</h3>${wv}<p><b>${q.d.name}本体。</b>比的是出战战力,这片的帕萌捉齐才够。</p>${vs("我方出战战力",q.mine2,q.d.name,q.foe2)}
     <div class="row"><button onclick="raidNext()">迎战${q.d.name}</button></div>`);
@@ -1112,10 +1115,10 @@ function upgradeHQ(){
 const CHG_S=24;
 function chargeDlg(){ const p=Math.floor(S.charge||0), nx=areas[S.hq+1]?areas[S.hq+1].cf.name:"下一块碎片";
   if(p>=100) return dialog(`<h3>✨ 天空之心蓄满了</h3><div class="chgbar"><i style="width:100%"></i></div><p>光够亮了,照得到${nx}。</p><div class="opt first"><span>升大本到 ${S.hq+1} 级</span><button onclick="upgradeHQ()">升大本</button></div>`);
-  dialog(`<h3>✨ 天空之心正在蓄光 <span id="chgPct">${p}</span>%</h3><div class="chgbar"><i id="chgFill" style="width:${p}%"></i></div><p>照到下一块(${nx})要先蓄光。正式游戏里是几小时,原型压成约 ${CHG_S} 秒。</p>
-      <div class="opt first"><span>🎈 去大世界办事,每办成一趟蓄光 +34%</span><button onclick="openWorld()">去大世界</button></div>
-      ${areas[S.hq+1]&&areas[S.hq+1].nodes.some(avail)?`<div class="opt"><span>⚔ 先去${nx}探路:前 2 处现在就能打</span><button onclick="closeDlg();goPre()">去探路</button></div>`:""}
-      <div class="opt"><span>🐾 回营地收资源,等它自己蓄满</span><button class="g" onclick="closeDlg()">回营地</button></div>
+  dialog(`<h3>✨ 天空之心正在蓄光 <span id="chgPct">${p}</span>%</h3><div class="chgbar"><i id="chgFill" style="width:${p}%"></i></div><p>蓄满才照得到${nx}(原型约 ${CHG_S} 秒)。</p>
+      <div class="opt first"><span>🎈 去大世界,每趟蓄光 +34%</span><button onclick="openWorld()">去大世界</button></div>
+      ${areas[S.hq+1]&&areas[S.hq+1].nodes.some(avail)?`<div class="opt"><span>⚔ 先打${nx}前 2 处</span><button onclick="closeDlg();goPre()">去探路</button></div>`:""}
+      <div class="opt"><span>🐾 回营地等蓄满</span><button class="g" onclick="closeDlg()">回营地</button></div>
       <div class="row"><button class="g" onclick="chargeFull()">不等了,直接蓄满(只在原型里有)</button></div>`); }
 function chargeFull(){ if(S.waiting){ S.charge=100; chargeShow(); } }
 function chargeShow(){ const e=$("chg"); if(!e||!S) return; const on=!!S.waiting; e.classList.toggle("on",on); if(!on) return;
@@ -1964,10 +1967,20 @@ const G3=(function(){
     { const d=areas[MAXLV]; if(!bossDone(MAXLV)){ const top=d.y0;
       const nb=d.nodes.find(n=>n.type==="boss");
       const hpN=RAIDS.length+1, left=hpN-raidsWon(); let hp=""; for(let i=0;i<hpN;i++) hp+=`<i class="${i<left?"on":""}"></i>`;
-      lab(`<span class="hp">${hp}</span><br><span class="big">云顶龙巢 · 练兵场</span>`,nb.x,300,nb.y);
+      lab(`<span class="hp">${hp}</span><br><span class="big">云顶龙巢(土) · 练兵场</span>`,nb.x,300,nb.y);
       const g=cycleOf(S.hq); if(g&&!S.raid[g.to]){ const tot=g.to-g.from+1, got=bossesDone(g.from,g.to);
         if(got>0&&got<tot){ const u=got/tot, x=d.cx+(CX-d.cx)*u, z=top-40+(CY-120-(top-40))*u;
           { const ri=Math.max(0,RAIDS.indexOf(g.to)); mDragon(dyn,x,470+ri*50,z,[1.6,2.3,3,4.2][ri],null,ri); } lab(`<span class="rd">${DRG[Math.max(0,RAIDS.indexOf(g.to))].name}还有 ${tot-got} 片到</span>`,x,360,z);   /* 飞来的龙抬高,不压在要去的岛上 */ } } } }
+    /* 补模型:访客商人的摊子、龙巢练兵场的场地、对练时的小龙和帕萌 */
+    { const cw=S.camp&&S.camp.wish; if(cw&&cw.gift&&S.hq>=1&&!docking()){ const mx=CAMPX, mz=CAMPY+165,   /* 大本左前方的空地,不被大本挡住 */ gy=hy(mz,mx)+4;
+        box(dyn,mx,mz,18,11,7,"#a8662a",gy); box(dyn,mx,mz,20,13,1.5,"#e6dfcc",gy+7); [-8,8].forEach(u=>mesh(GEO.cyl,"#cfc6b0",.8,14,.8,mx+u,gy+14,mz-5,dyn)); const cp=box(dyn,mx,mz-1,24,15,2,"#e8603a",gy+21); cp.rotation.x=.18; box(dyn,mx,mz+5.5,24,2,3,"#fff3c4",gy+18,false);
+        [["#6ec3e8",-5],["#ffd84a",0],["#ff8a3c",5]].forEach(q=>mesh(GEO.ball,q[0],3,3,3,mx+q[1],gy+10,mz+2,dyn,false)); mesh(GEO.cyl,"#8b7a66",.3,16,.3,mx+13,gy+16,mz,dyn,false); mesh(GEO.ball,"#ff8fb1",8,10,8,mx+13,gy+29,mz,dyn,false);
+        const mc=card(dyn,"pal",mx-15,gy-2,mz+6,24,false); anims.push(t=>{ mc.position.y=gy-2+Math.abs(Math.sin(t*2.2))*3; }); }
+      const nA=areas[MAXLV], nb=nA.nodes.find(n=>n.type==="boss"); if(S.hq>=1&&nb){ const tx=nb.x-70, tz=nb.y+95, ty=hy(tz,tx)+6;
+        mesh(GEO.disc,"#6b5868",52,1,44,tx,ty,tz,dyn,false); mesh(GEO.disc,"#8b7488",44,1,37,tx,ty+.5,tz,dyn,false); [[-46,-20,"#e8603a"],[46,-20,"#3fa7d9"],[-46,24,"#ffd84a"],[46,24,"#e8603a"]].forEach(q=>{ mesh(GEO.cyl,"#3b3040",1,26,1,tx+q[0],ty+13,tz+q[1],dyn); box(dyn,tx+q[0]+5,tz+q[1],9,1,6,q[2],ty+19,false); });
+        [[-24,-12],[20,14]].forEach(q=>{ mesh(GEO.cyl,"#a8662a",1.4,14,1.4,tx+q[0],ty+7,tz+q[1],dyn); box(dyn,tx+q[0],tz+q[1],12,2,2,"#a8662a",ty+10); mesh(GEO.ball,"#e6dfcc",5,5,5,tx+q[0],ty+17,tz+q[1],dyn); });   /* 两个木人桩 */
+        if(S.trainT&&Date.now()-S.trainT<4200&&!STILL){ const t0=performance.now(); const dg=mDragon(dyn,tx+16,ty+26,tz-8,.55,-2.2,(S.trainN||0)%3); const ps=[[-22,10],[-10,22],[-30,24]].map(q=>card(dyn,"pal",tx+q[0],ty-2,tz+q[1],24,false));
+          anims.push(()=>{ const e=(performance.now()-t0)/1000; ps.forEach((p,i)=>{ const k=Math.max(0,Math.sin(e*5+i*1.3)); p.position.y=ty-2+k*9; p.position.x=tx+[-22,-10,-30][i]+k*8; }); dg.position.x=tx+16+Math.sin(e*5)*4; dg.rotation.z=Math.sin(e*5)*.08; }); } } }
     // 码头
     if(!docking()){ const g0=GD(), GY=S.hq>=1?-4:-200, dx=g0.x0+(S.hq>=1?-22:56), dz=g0.y0+g0.h+(S.hq>=1?-40:30), dockOn=S.hq>=CFG.dock_from_lv;
       box(dyn,dx,dz,50,34,5,dockOn?"#e6dfcc":"#b9c3c4",GY-2); box(dyn,dx,dz+22,24,14,3,"#cfc6b0",GY-1); [-18,18].forEach(u=>{ box(dyn,dx+u,dz+12,6,6,20,"#e6dfcc",GY-4); crest(dyn,dx+u,GY+9,dz+15.2,.36); }); box(dyn,dx-18,dz+12,4,4,4,"#ffcf5a",GY+16,false); roof(dyn,dx-18,dz+12,7,7,GY+20,3,"#cfc6b0");
@@ -2006,7 +2019,12 @@ const G3=(function(){
           pickBox(n.x,y0,n.y,44,40,44,{id:n.id,main:true}); } else pickBox(n.x,y0,n.y,30,8,30,{id:n.id,main:true}); }
         else { const dg=boss&&n.lv===MAXLV, up=n.id==="L0m5"?14:0, hgt=dg?210:(boss?72:50);
           blob(dyn,n.x,y0+.6+up,n.y,dg?40:(boss?26:17));
-          if(dg) mDragon(dyn,n.x,y0+118,n.y,3.3); else { const ev=mEvil(dyn,n.x,y0+up,n.y,boss?2.3:1.5,boss,!hot); if(ev&&ev.position&&!STILL&&n.lv===0&&n.y>GROUND.y0-30){ const pp=n.k*1.7; anims.push(t=>{ ev.position.x=n.x+Math.sin(t*1.5+pp)*6; }); } }   /* 怪贴着笼子来回晃 */
+          const li=boss?LAIROF(n.lv):-1, away=li>=0&&S.hq===RAIDS[li]&&!S.raid[S.hq]&&bossDone(S.hq);
+          if(dg) mDragon(dyn,n.x,y0+118,n.y,3.3); else if(li>=0){ if(!away) mDragon(dyn,n.x,y0+44,n.y,1.05,null,li); { const EC=[["#5a1e16","#ff7a2a","火"],["#1f5d86","#8fe3ff","水"],["#3a3350","#ffe14a","电"]][li];   /* 属性龙巢:照云顶龙巢的做法,一圈尖峰加发光晶体 */
+            mesh(GEO.disc,EC[0],58,1,50,n.x,y0+1.2,n.y,dyn,false);
+            for(let i=0;i<9;i++){ const a2=i/9*Math.PI*2+li, r=62+fx(i*7+li)*16, hh=[250,150,210,120,235,140,190,110,165][i]*(1+li*.12), px=n.x+Math.cos(a2)*r, pz=n.y+Math.sin(a2)*r*.8-18; if(Math.sin(a2)>.55) continue;
+              mesh(GEO.cone,EC[0],22+fx(i)*10,hh,22+fx(i+3)*10,px,y0+hh/2,pz,dyn); const gm=new T.MeshBasicMaterial({color:EC[1]}); mesh(GEO.cone,gm,4,hh*.3,4,px+6,y0+hh*.15,pz+9,dyn,false); mesh(GEO.ball,gm,3,3,3,px-3,y0+hh*.62,pz+7,dyn,false); }
+            const gl=mesh(GEO.disc,new T.MeshBasicMaterial({color:EC[1],transparent:true,opacity:.35,depthWrite:false}),44,1,38,n.x,y0+2,n.y,dyn,false); anims.push(t=>{ gl.material.opacity=.22+Math.sin(t*2+li)*.13; }); } lab(`<span class="rd">${DRG[li].el}龙巢 · ${DRG[li].name}的岛${away?" · 龙去袭营了":""}</span>`,n.x,y0+215,n.y); } else { const ev=mEvil(dyn,n.x,y0+up,n.y,boss?2.3:1.5,boss,!hot); if(ev&&ev.position&&!STILL&&n.lv===0&&n.y>GROUND.y0-30){ const pp=n.k*1.7; anims.push(t=>{ ev.position.x=n.x+Math.sin(t*1.5+pp)*6; }); } }   /* 怪贴着笼子来回晃 */
           pickBox(n.x,y0+up,n.y,dg?150:(boss?52:38),hot?hgt+26:hgt,dg?150:(boss?40:34),{id:n.id,main:true,hot});
           if(hot) lab(`<span class="bd bob${isTask?" tk":""}">⚔</span>`,n.x,y0+up+hgt+16,n.y);
           const gl=goalIcon(n.lv); if(boss&&gl) lab(`<span class="gi">${gl}</span>`,n.x+20,y0+up+hgt-6,n.y-16);
@@ -2510,10 +2528,10 @@ var pieceCard=function(){ return false; };
     mine().forEach(a=>{ if(c.seen[a.lv]==null){ c.seen[a.lv]=1; c.store[a.lv]=cap(a.lv)*.5; }       /* 刚拼回就有一半可收,当场点得到 */
       c.store[a.lv]=Math.min(cap(a.lv),(c.store[a.lv]||0)+rate(a.lv)/3600*SPEED*dt); });
     /* 帕萌心愿:某座岛的帕萌想要别的岛产的资源,送到 = 战力 +10。同时只有一个,送完隔一会儿出下一个 */
-    { const ms=mine(); if(!c.wish&&ms.length>=2&&now-(c.wishT||0)>12000){ const k=c.wishN||0, a=ms[(k*3+1)%ms.length], es=[0,1,2,3].filter(e=>e!==el(a.lv)&&gotEl(e)>0), e=es.length?es[k%es.length]:el(a.lv); c.wish=(k%3===2)?{lv:0,e:e,need:0,gift:120+40*Math.floor(S.hq/3)}:{lv:a.lv,e:e,need:80+40*Math.floor(S.hq/3)};   /* 每第三个换成访客:云游商人停在大本旁,点一下送一份资源(设想) */ } if(!c.wishT) c.wishT=now; } }
-  let wb=null; function wishDo(){ const c=C(), w=c.wish; if(!w) return; if(w.gift){ c.res[w.e]+=w.gift; fly(w.e,wb); c.wishN=(c.wishN||0)+1; c.wish=null; c.wishT=performance.now(); if(typeof pop==="function") pop("🧳 商人送来 "+RI[w.e]+" +"+w.gift); return; } if(c.res[w.e]<w.need){ if(typeof toast==="function") toast(`还差 ${RI[w.e]} ${Math.ceil(w.need-c.res[w.e])}:去收${EN[w.e]}岛的气泡`); return; }
+    { const ms=mine(); if(!c.wish&&ms.length>=2&&now-(c.wishT||0)>12000){ const k=c.wishN||0, a=ms[(k*3+1)%ms.length], es=[0,1,2,3].filter(e=>e!==el(a.lv)&&gotEl(e)>0), e=es.length?es[k%es.length]:el(a.lv); c.wish=(k%3===2)?{lv:0,e:e,need:0,gift:120+40*Math.floor(S.hq/3)}:{lv:a.lv,e:e,need:80+40*Math.floor(S.hq/3)}; if(c.wish.gift&&typeof draw==="function"&&!quiet()) draw();   /* 每第三个换成访客:云游商人停在大本旁,点一下送一份资源(设想) */ } if(!c.wishT) c.wishT=now; } }
+  let wb=null; function wishDo(){ const c=C(), w=c.wish; if(!w) return; if(w.gift){ c.res[w.e]+=w.gift; fly(w.e,wb); c.wishN=(c.wishN||0)+1; c.wish=null; c.wishT=performance.now(); if(typeof pop==="function") pop("🧳 商人送来 "+RI[w.e]+" +"+w.gift); if(typeof draw==="function") draw(); return; } if(c.res[w.e]<w.need){ if(typeof toast==="function") toast(`还差 ${RI[w.e]} ${Math.ceil(w.need-c.res[w.e])}:去收${EN[w.e]}岛的气泡`); return; }
     c.res[w.e]-=w.need; S.wpow=(S.wpow||0)+10; c.wishN=(c.wishN||0)+1; c.wish=null; c.wishT=performance.now(); if(typeof pop==="function") pop("❤ 心愿达成 · 战力 +10"); if(typeof draw==="function") draw(); }
-  function wishPlace(hid,use3){ const c=C(), w=c.wish, a=w&&areas[w.lv], q=w&&!hid&&use3?(w.gift?G3.project(CAMPX+60,60,CAMPY+70):G3.project(a.cx,70,a.cy)):null, on=q&&q.front&&q.u>=.08&&q.u<=.92&&q.v>=.16&&q.v<=.8;
+  function wishPlace(hid,use3){ const c=C(), w=c.wish, a=w&&areas[w.lv], q=w&&!hid&&use3?(w.gift?G3.project(CAMPX,60,CAMPY+165):G3.project(a.cx,70,a.cy)):null, on=q&&q.front&&q.u>=.08&&q.u<=.92&&q.v>=.16&&q.v<=.8;
     if(!on){ if(wb){ wb.remove(); wb=null; } return; } if(!wb){ wb=document.createElement("div"); wb.className="cb wish"; wb.onclick=ev=>{ ev.stopPropagation(); wishDo(); }; cbs.appendChild(wb); }
     const ok=c.res[w.e]>=w.need; wb.style.setProperty("--c","#ff8fb1"); wb.style.left=(q.u*100)+"%"; wb.style.top=(q.v*100)+"%"; wb.classList.toggle("full",ok); const h=w.gift?`🧳 ${RI[w.e]}<small>访客</small>`:`💭 ${RI[w.e]} ${w.need}${ok?"<small>送给它</small>":""}`; if(wb._h!==h){ wb._h=h; wb.innerHTML=h; } }
   const hidden=()=>STILLQ||S.hq<1||quiet()||$i("mask").classList.contains("on")||$i("lock").classList.contains("on")||(($i("world")||{}).className||"").includes("on")||(raidPending()&&bossDone(S.hq));
@@ -2578,12 +2596,12 @@ var pieceCard=function(){ return false; };
     const c=C(), ms=mine();
     const tot=[0,0,0,0]; ms.forEach(a=>{ tot[el(a.lv)]+=rate(a.lv); });
     const rows=ms.map(a=>{ const e=el(a.lv), k=upCost(a.lv), ok=c.res[e]>=k; return `<tr><td><i class="e" style="background:${EC[e]};font-style:normal;border-radius:8px;padding:0 5px">${EN[e]}</i> ${a.cf.name.replace("碎片","")} <small style="color:#6b7686">${ilv(a.lv)}级</small></td><td><button class="g" style="padding:0 7px" ${asg(a.lv)>0?"":"disabled"} onclick="__camp.asg(${a.lv},-1)">−</button> 🐾${workers(a.lv)} <button class="g" style="padding:0 7px" ${poolUsed()<poolAll()?"":"disabled"} onclick="__camp.asg(${a.lv},1)">＋</button> ${RI[e]}+${rate(a.lv)}</td><td style="text-align:right"><button ${ok?"":"disabled"} style="padding:0 8px" onclick="__camp.up(${a.lv})">↑${fmt(k)}</button></td></tr>`; }).join("");
-    dialog(`<h3>🐾 帕萌上工 · ${palsAll()} 只</h3><div class="alb"><p style="margin:2px 0 4px;font-size:12px">你只管打邪恶帕萌、救帕萌;救下的帕萌留在拼回的岛上干活,资源自己攒,回营地点气泡收。岛上帕萌越多、岛的等级越高,产得越快。</p>
+    dialog(`<h3>🐾 帕萌上工 · ${palsAll()} 只</h3><div class="alb">
       <div class="sum"><span>⚔ 出战:伙伴帕萌 <b>${typeof formNow==="function"?formNow():""}</b></span><span>🔨 救回 <b>${palsAll()}</b> 只,住在 ${ms.length} 座岛上</span></div>
-      <div class="sum"><span>🧺 机动帕萌 <b>${poolAll()-poolUsed()}</b>/${poolAll()} 只没派:点岛名后面的 ＋ 派过去,那座岛产得更快</span></div>
+      <div class="sum"><span>🧺 机动帕萌 <b>${poolAll()-poolUsed()}</b>/${poolAll()} · 点 ＋ 派到岛上</span></div>
       <div class="sum">${RI.map((ic,i)=>`<span>${ic} ${RN[i]} <b>${fmt(c.res[i])}</b> · +${tot[i]}/时${setDone(i)?" 🎉":""}</span>`).join("")}</div>
       ${ms.length?`<table><tr><th>岛</th><th>帕萌 · 每小时</th><th style="text-align:right">升级</th></tr>${rows}</table>`:`<p style="color:#6b7686;font-size:12px">还没有拼回的岛。拼回第一块碎片,岛上的帕萌就开始干活。</p>`}
-      <p style="color:#6b7686;font-size:11px;margin:6px 0 0">产量、升级花费全是设想,不是游戏里的数。</p></div><div class="row"><button class="g" onclick="__camp.album()">碎片图鉴</button><button onclick="closeDlg()">关上</button></div>`); }
+      <p style="color:#6b7686;font-size:11px;margin:6px 0 0">数字是设想</p></div><div class="row"><button class="g" onclick="__camp.album()">碎片图鉴</button><button onclick="closeDlg()">关上</button></div>`); }
   $i("nPal").onclick=palPanel;
   window.__camp={ state:C, album:album, panel:palPanel, rate:rate, ready:ready, collect:collect,
     asg(lv,d){ const c=C(); c.asg=c.asg||{}; if(d>0&&poolUsed()>=poolAll()) return; if(d<0&&!(c.asg[lv]>0)) return; c.asg[lv]=(c.asg[lv]||0)+d; palPanel(); },
