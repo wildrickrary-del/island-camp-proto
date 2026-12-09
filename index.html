@@ -230,7 +230,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 19:24</b></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-09 19:59</b></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -986,7 +986,7 @@ function finishUp(){
   const tmsg=(`${S.hq===1?"营地建成,大本 1 级":"大本 "+S.hq+" 级:天空之心更亮,帕萌等级上限提高"},出战战力 +100 · 天空之心照到了远处的${c.name}:骑小飞龙飞过去,清完岛上的邪恶帕萌,天空之心才把它拉过来并进营地:${c.tiles} 格、${c.monsters} 只怪、${c.pals} 只帕萌、${c.slots} 个建筑位`); const late=S.hq===1&&!quiet()&&M3D&&G3.found&&!/[?&]still=1/.test(location.search); if(!late) toast(tmsg);   /* 建营地的画面播完再出提示 */
   draw(); camera(); pop("战力 +100");
   if(M3D&&!quiet()&&!/[?&]still=1/.test(location.search)) lockUI(late?16000:1800);
-  if(S.hq===1&&!quiet()){ DOCKWAIT=!/[?&]still=1/.test(location.search); } if(S.hq===1&&!quiet()){ const dl=()=>dialog(`<h3>💠 营地建成 · 大本 1 级</h3><p>天空之心亮了。救下的帕萌住进营地,开始帮你采集木头和石头,不用你动手。天空岛是被巨龙打碎的;岛上这些紫黑纹、红眼睛的邪恶帕萌,都是被它抓走后变成这样的,打赢它们,它们就会清醒过来。往远处看:整片天空散着被邪恶帕萌占着的浮岛。天空之心先把你掉下去的那块小岛拉了上来。别的浮岛还被邪恶帕萌占着,拉不动:要骑上小飞龙飞过去,清掉岛上的邪恶帕萌,天空之心才能把它拉过来并进营地。每拉回一座,天空之心就多一份能量,大本升级后能照到更远的岛。</p><p>伙伴帕萌碰了一下营地正中那块发光的石头,石头一下亮了起来——是天空之心。伙伴帕萌:"它认得我……天空岛原来是一整块,被巨龙打碎了。我们把散在云里的碎片一块块拼回来,总有一天打上云顶龙巢,把被抢走的同伴救回来。"</p>
+  if(S.hq===1&&!quiet()){ DOCKWAIT=!/[?&]still=1/.test(location.search); } if(S.hq===1&&!quiet()){ const dl=()=>dialog(`<h3>💠 营地建成 · 大本 1 级</h3><p>天空之心亮了,你掉下去的那块小岛被它拉了上来。</p><p>别的浮岛还被邪恶帕萌占着:<b>骑小飞龙飞过去、清掉它们</b>,天空之心就把那座岛拉过来并进营地。</p><p>伙伴帕萌:"把碎片一块块拼回来,打上云顶龙巢,救回被抢走的同伴。"</p>
     <div class="opt first"><span>下一步:骑小飞龙飞去${c.name},清掉邪恶帕萌,把它拉回来</span><button onclick="closeDlg()">出发</button></div>`); if(M3D&&G3.found&&DOCKWAIT) G3.found(()=>{ unlockUI(); toast(tmsg); dl(); }); else { foundFlat(); dl(); } }
   if(raidPending()) S.cdEnd=Date.now()+CD_MS;
   if(S.hq===10&&!quiet()) dialog(`<h3>🌙 伙伴帕萌做了个梦</h3><p>夜里伙伴帕萌一直在发抖。新拼回的这块碎片上,壁画里第一次出现了一条龙的影子——金色的,守在天空之心旁边。</p><p>伙伴帕萌:"壁画上的龙……我好像见过它。"</p>
@@ -1592,7 +1592,7 @@ const G3=(function(){
   { const m=new T.Mesh(GEO.plane,new T.MeshBasicMaterial({map:farT})); m.rotation.x=-Math.PI/2; m.scale.set(20000,20000,1); m.position.set(CAMPX,-2400,CAMPY); stat.add(m); }
   const drift=[];
   for(let i=0;i<24;i++){ const x=CAMPX+(fx(i*3)-.5)*5600, z=CAMPY+(fx(i*5+1)-.5)*5600, s=420+fx(i*7)*420; const p=puff(stat,x,-360-fx(i)*160,z,s,s*.42,i%3?1:2); drift.push(p); }
-  for(let i=0;i<14;i++){ const a=fx(i*9)*6.283, r=950+fx(i*4+2)*1900; const ix=CAMPX+Math.cos(a)*r, iz=CAMPY+Math.sin(a)*r, isz=1.6+fx(i*8)*2.6; mIslet(stat,ix,-140+fx(i*6)*420,iz,isz,i%3!==0); ISL.push({g:stat.children[stat.children.length-1],x:ix,z:iz,r:46*isz}); }
+  for(let i=0;i<14;i++){ const a=fx(i*9)*6.283, r=950+fx(i*4+2)*1900; const ix=CAMPX+Math.cos(a)*r, iz=CAMPY+Math.sin(a)*r, isz=1.6+fx(i*8)*2.6; mIslet(stat,ix,-300+fx(i*6)*250,iz,isz,i%3!==0);   /* 装饰小浮岛都压到营地平面以下:原来有的飘在高处,倒挂的石底压住顶栏(2026-12-09 走查) */ ISL.push({g:stat.children[stat.children.length-1],x:ix,z:iz,r:46*isz}); }
   const GST=new T.Group(); stat.add(GST);     // 出生岛整座装在一个组里:营地建成后缩小、拉上来并到营地南边
   { const gx=GROUND.x0+GROUND.w/2, gz=GROUND.y0+GROUND.h/2, W=GROUND.w, H=GROUND.h, TOP=GY+4.2;
     /* 出生岛重做。亮的只留三样:路、主角、目标。
@@ -2220,7 +2220,7 @@ var pieceCard=function(){ return false; };
   const fmt=n=>n>=10000?(n/1000).toFixed(n>=100000?0:1)+"K":String(Math.floor(n));
   const upCost=lv=>300*ilv(lv)*ilv(lv);
   let shown=[0,0,0,0];
-  function hudRes(){ const c=C(); RI.forEach((_,i)=>{ const b=$i("hRes").children[i].lastChild; if(shown[i]!==c.res[i]){ const d=c.res[i]-shown[i]; shown[i]+=Math.abs(d)<3?d:d*.25; if(Math.abs(c.res[i]-shown[i])<1) shown[i]=c.res[i]; } b.textContent=fmt(shown[i]); });
+  function hudRes(){ const c=C(); RI.forEach((_,i)=>{ const b=$i("hRes").children[i].lastChild; if(shown[i]!==c.res[i]){ const d=c.res[i]-shown[i]; shown[i]+=Math.abs(d)<3?d:d*.25; if(Math.abs(c.res[i]-shown[i])<1) shown[i]=c.res[i]; } b.textContent=fmt(shown[i]); const sp=$i("hRes").children[i]; if(c.res[i]>0) sp.dataset.seen="1"; sp.style.display=sp.dataset.seen?"":"none";   /* 还没产过的资源先不显示,免得顶上一排 0 看不懂(2026-12-09 走查) */ });
     const np=$i("nPal"); if(np){ const t="帕萌 "+palsAll(); if(np.textContent!==t) np.textContent=t; } }
   function tick(){ const c=C(), now=performance.now(), dt=Math.min(5,(now-c.t)/1000); c.t=now;
     mine().forEach(a=>{ if(c.seen[a.lv]==null){ c.seen[a.lv]=1; c.store[a.lv]=cap(a.lv)*.5; }       /* 刚拼回就有一半可收,当场点得到 */
