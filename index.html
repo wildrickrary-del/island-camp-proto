@@ -279,7 +279,7 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
 <body>
 <div id="app">
   <div id="colGame">
-    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 02:58</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
+    <div class="ttl">① 手机游玩画面 <span>可以直接点着玩</span> <b style="background:#ffd65a;color:#1c2530;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px">版本 12-10 03:21</b><button class="phOnly" id="pAuto" onclick="document.getElementById('bAuto').click()">▶ 自动走</button><button class="g phOnly" id="pReset" onclick="document.getElementById('bReset').click()">↺ 重来</button></div>
     <div id="stage">
       <svg id="map" viewBox="0 0 460 1500" preserveAspectRatio="none"></svg>
       <canvas id="gl"></canvas><div id="wx"><i></i><u></u></div><div id="lab3d"></div><div id="dcard"></div><div id="evo"></div>
@@ -306,18 +306,18 @@ button:disabled{background:#c3cad5;color:#fff;cursor:not-allowed}
   <div id="colOver">
     <div class="ttl">② 地图俯视 <span>数字=几级开 · 虚线=没拼回 · 金框=正在打 · ✓=已拼回</span></div>
     <div id="overs">
-      <div><svg id="over0" preserveAspectRatio="xMidYMid meet"></svg>天空岛被巨龙打碎了:天空之心(大本)在正中,拼回的碎片连成一整块,一圈圈往外拼;最下面是你摔落的小碎片,最上面是龙巢</div>
+      <div><svg id="over0" preserveAspectRatio="xMidYMid meet"></svg>正中是天空之心(大本),碎片一圈圈往外拼;最下是出生的小碎片,最上是龙巢</div>
     </div>
   </div>
   <div id="colCtl">
     <div id="ctlBox">
-      <div id="what"><b>这是什么:</b>天空岛主营地的原型。大本 1~18 级,玩家怎么把被巨龙打碎的营地一块块拼回来。
-        <div class="loop"><span>① 骑飞龙飞去一块碎片</span><i>→</i><span>② 清掉岛上的邪恶帕萌</span><i>→</i><span>③ 碎片拼回营地</span><i>→</i><span>④ 升大本,照亮下一块</span></div>
-        <small>这四步重复 18 次。每 4 级来一只龙(4、8、12、16 级),18 级打上龙巢。</small>
-        <div class="how"><b>怎么看:</b>不会自己播放。<b>左边</b> = 手机屏幕,点任务条上的黄色按钮一步步自己玩;<b>中间</b> = 整张地图,看拼到哪了;<b>右边</b> = 按钮和每级说明。</div></div>
+      <div id="what"><b>天空岛主营地原型:</b>大本 1~18 级,把被巨龙打碎的营地一块块拼回来。
+        <div class="loop"><span>① 飞去一块碎片</span><i>→</i><span>② 清掉邪恶帕萌</span><i>→</i><span>③ 碎片拼回营地</span><i>→</i><span>④ 升大本</span></div>
+        <small>重复 18 次 · 每 4 级来一只龙 · 18 级打上龙巢</small>
+        <div class="how"><b>左</b> 手机屏幕,点黄色按钮自己玩 · <b>中</b> 整张地图 · <b>右</b> 按钮和每级说明</div></div>
       <div class="ct">③ 操控</div>
       <div id="ctl"><button id="bAuto">自动走一遍</button><button class="g" id="bReset">↺ 从头重来</button></div>
-      <div class="cs"><b>第一次看:点橙色按钮</b>,约 1 分钟自动演示一遍(再点一下就停)。想直接看某一段,点下面的数字:</div>
+      <div class="cs"><b>第一次看:点橙色按钮</b>,自动演示约 1 分钟,再点就停。或点数字看某一段:</div>
       <div id="stages"></div>
       <div id="stgNow"></div>
       <label id="fOn"><input type="checkbox" id="cFight"><i class="sw"></i><span id="fTxt"></span></label>
@@ -866,8 +866,8 @@ function side(){
     const sum=k=>L.reduce((s,c)=>s+c[k],0), so=k=>CMP[k].reduce((s,v)=>s+v,0);
     h+=`<tr><td><b>合计</b></td><td><span class="old">${so("tiles")} →</span> ${sum("tiles")}</td><td><span class="old">${so("monsters")} →</span> ${sum("monsters")}</td><td><span class="old">${so("slots")} →</span> ${sum("slots")}</td><td>${sum("pals")}</td></tr></table>`;
   }else{
-    h+=`<p style="margin:2px 0;color:#6b7686"><b style="color:#1f2a37">点哪一行,左边就跳到那一级;</b>左边走到哪一级,这里那行跟着变黄。一行 = 升 1 级大本 = 拉回 1 座岛;🐲 = 这一级有龙来袭。数都是设想。</p>`;
-    const stg=lv=>{ if(lv===0) return ["巨龙袭岛","救下第一只帕萌,建起对抗巨龙的营地"]; const g=cycleOf(lv); if(!g) return ["决战","带着帕萌打上龙巢"]; const i=GU.indexOf(g), d=drgAt(g.to); return [(i<2?"拼回碎片":"凑打龙的阵容")+" · 第 "+(i+1)+" 段","收服邪恶帕萌、凑进化石 → "+g.to+" 级"+d.name+"("+d.el+")降落 → 伙伴进化成"+g.name]; };
+    h+=`<p style="margin:2px 0;color:#6b7686"><b style="color:#1f2a37">点哪行,左边跳到哪级。</b>一行 = 升 1 级 = 拉回 1 座岛 · 🐲 = 龙来袭</p>`;
+    const stg=lv=>{ if(lv===0) return ["巨龙袭岛","救帕萌,建营地"]; const g=cycleOf(lv); if(!g) return ["决战","带着帕萌打上龙巢"]; const i=GU.indexOf(g), d=drgAt(g.to); return [(i<2?"拼回碎片":"凑打龙的阵容")+" · 第 "+(i+1)+" 段",g.to+" 级"+d.name+"来袭 → 伙伴进化成"+g.name]; };
     const stgBg=["#fff3d6","#e3f1ff","#e6f6e3","#f3e8ff","#ffe9e3","#ffe1e1"];
     h+=`<table><tr><th style="text-align:left">世界观阶段</th><th>大本</th><th style="text-align:left">片区</th><th style="white-space:nowrap">地块数量</th><th style="white-space:nowrap">战斗场次</th><th style="white-space:nowrap">帕萌数量</th><th style="white-space:nowrap">建筑物解锁</th></tr>`;
     let si=-1, prev="";
@@ -877,13 +877,12 @@ function side(){
     h+=`<tr><td></td><td><b>合计</b></td><td></td><td>${sm("tiles")}</td><td>${sm("monsters")}</td><td>${sm("pals")}</td><td>${sm("slots")}</td></tr>`;
     h+=`</table>`;
   }
-  h+=`<div class="banner" style="margin:10px 0 6px"><b>怎么看:</b>左边是手机上的游玩画面(能点、能拖);中间是俯视的解锁图;右上的 8 个数字选从哪一段看起,上面这张表点哪级跳哪级。三块是同一局。</div><div class="banner">这是讲结构和顺序的原型:地块、怪、帕萌的数量和名字都是<b>设想</b>,战斗用"战力够就赢"代替,不代表实际数值。</div>`;
-  h+=`<h2>现在:${c.lv===0?"还没有大本":"大本 "+c.lv+" 级"}</h2><div class="kv"><b>世界观目标</b><span>${c.world}</span><b>玩家主目标</b><span>${playerGoal(c.lv)}</span><b>大本情况</b><span>${c.base}</span></div>`;
-  h+=`<h2>现在这一片:${lvName(c.lv)} ${c.element?"【"+c.element+"】":""}${c.name}</h2>
-  <div class="kv"><b>开地块</b><span>${c.tiles} 格(已开 ${a.nodes.filter(n=>n.type!=="pal"&&S.done[n.id]).reduce((s,n)=>s+n.tiles,0)})</span>
-  <b>必打的怪</b><span>${c.monsters} 只,最后 1 只是邪恶帕萌头目(已打 ${cnt(c.lv,"mon")})</span>
-  <b>能抓的帕萌</b><span>保底 ${c.pals} 只(已抓 ${cnt(c.lv,"pal")})</span>
-  <b>新建筑位</b><span>${c.slots} 个(${BLDN.join("、")}轮着盖)</span></div>`;
+  h+=`<div class="banner" style="margin:10px 0 6px">数量和名字都是<b>设想</b>;战斗用"战力够就赢"代替。</div>`;
+  h+=`<h2>现在:${c.lv===0?"还没有大本":"大本 "+c.lv+" 级"} · ${c.element?"【"+c.element+"】":""}${c.name}</h2><div class="kv"><b>这一级</b><span>${c.world}</span><b>玩家做什么</b><span>${playerGoal(c.lv)}</span><b>进度</b><span>怪 ${cnt(c.lv,"mon")}/${c.monsters} · 帕萌 ${cnt(c.lv,"pal")}/${c.pals} · 地块 ${a.nodes.filter(n=>n.type!=="pal"&&S.done[n.id]).reduce((s,n)=>s+n.tiles,0)}/${c.tiles} · 新建筑位 ${c.slots}</span></div>`;
+  h+=`<h2>怎么玩</h2><ul><li>点任务条的<b>黄色按钮</b>,一次一步;也可以直接点画面里的东西。</li><li>每一级:飞去下一座岛 → 清邪恶帕萌、救帕萌 → 打下头目,岛拉回营地 → 升大本。</li><li>大本 ${RAIDS.join("、")} 级龙来袭,打三波,伙伴帕萌临阵进化。</li><li>${CFG.wait_from_lv} 级起升大本要等蓄光,等的时候去大世界。</li></ul>`;
+  h+=`<h2>故事</h2><ul><li>黑暗钻进守护龙,它变成<b>巨龙</b>,打碎了天空岛。</li><li>它把帕萌变成<b>邪恶帕萌</b>占着每块碎片;打赢一只,它清醒过来加入你。</li><li>把碎片一块块拼回来,18 级打上龙巢。</li></ul>`;
+  const DS='style="margin:10px 0;border:1px solid #dfe4ea;border-radius:10px;padding:6px 10px"', SS='style="cursor:pointer;font-weight:600;font-size:13px"';
+  h+=`<details ${DS} ${side.o1?"open":""} ontoggle="side.o1=this.open"><summary ${SS}>展开:详细玩法、故事和设计要点</summary>`;
   h+=`<h2>怎么玩</h2><ul><li>只管点底下任务条的<b>黄色按钮</b>(上面写着这一步做什么):一次一条,点一下就做,不用走路。也可以直接点画面里的东西。</li>
   <li>点<b>邪恶帕萌</b>(紫黑色、红眼睛):打赢,它清醒过来,周围的地亮起来。</li>
   <li>点<b>没救的帕萌</b>(开局关在笼子里,之后在岛上的栖息点):救下来,战力当场涨,它住进营地干活。</li>
@@ -906,9 +905,9 @@ function side(){
   <li><b>镜头贴着眼前的事。</b>一块地约占屏宽三分之一;大本出了画面,屏幕边上挂一个"大本 N 级"标记,点一下回去;一块碎片拼回后,镜头自己回到大本。想看别处自己拖。</li>
   <li><b>每 4 级一个大场面。</b>给伙伴帕萌凑进化石 → 龙降落、打三波(它想抢走天空之心)→ 伙伴帕萌临阵进化,天空之心更亮,拉得动更远一圈的碎片。</li>
   <li><b>点击式,不走路;采集交给救下的帕萌。</b>救下的帕萌住进营地后自己干活,每座岛按属性产一种资源(泉水、粮食、雷晶、熔石),攒够了冒气泡,点一下收(设想)。点怪就打、点帕萌就救;底下的任务按钮点一下直接做。</li></ul>`;
-  h+=`<h2>每一级大本的目标<span class="tag">设想</span></h2><table><tr><th>大本</th><th style="text-align:left">世界观目标</th><th style="text-align:left">大本情况</th></tr>`;
+  h+=`</details><details ${DS} ${side.o2?"open":""} ontoggle="side.o2=this.open"><summary ${SS}>展开:每一级大本的目标(设想)</summary><table><tr><th>大本</th><th style="text-align:left">世界观目标</th><th style="text-align:left">大本情况</th></tr>`;
   L.forEach(c=>{h+=`<tr class="${c.lv===S.hq?"cur":""}"><td style="white-space:nowrap">${c.lv===0?"没有":c.lv+" 级"}</td><td class="l">${c.world}</td><td class="l">${c.base}</td></tr>`;});
-  h+=`</table><p style="color:#6b7686;margin:4px 0">玩家主目标每一级都是打邪恶帕萌、开地块、捉帕萌;2 级起要凑够帕萌打邪恶帕萌头目,4 级起要练帕萌,7 级起升大本成了主要的事。</p>`;
+  h+=`</table><p style="color:#6b7686;margin:4px 0">玩家主目标每一级都是打邪恶帕萌、开地块、捉帕萌;2 级起要凑够帕萌打邪恶帕萌头目,4 级起要练帕萌,7 级起升大本成了主要的事。</p></details>`;
   const sd=$("side"); sd.innerHTML=h; syncStage();
   if(side.last!==S.hq){ side.last=S.hq; const r=sd.querySelector("tr.cur"); if(r){ const A=sd.getBoundingClientRect(), B=r.getBoundingClientRect(), k=(A.height/sd.offsetHeight)||1, top=(B.top-A.top)/k, bh=B.height/k; if(top<30||top+bh>sd.clientHeight-10) sd.scrollTop+=top-sd.clientHeight*.4; } }   /* 当前这一级滚到看得见 */
 }
@@ -945,7 +944,7 @@ function clickNode(n,won){ if(STAYHQ){ STAYHQ=false; }
   }
   if(!avail(n)) return toast(n.type==="pal"?(n.lv===0?"先打掉守着它的怪,才能把它救下来":"先打掉旁边的怪,栖息点才露出来"):"要先打掉前一只怪");
   if(n.type==="pal"){
-    S.done[n.id]=1; toast(`${n.lv===0?(cnt(0,"pal")===1?"救下第一只帕萌——一只小飞龙,它成了你的伙伴帕萌":(cnt(0,"pal")===4?"救回了被龙抓走的帕萌":"救下一只帕萌并捕捉")):"捕捉到一只帕萌,它住进营地帮你采集"},出战战力 +20(现在 ${power()})`); draw(); seeTask();
+    S.done[n.id]=1; toast(`${n.lv===0?(cnt(0,"pal")===1?"救下第一只帕萌——一只小飞龙,它成了你的伙伴帕萌":(cnt(0,"pal")===4?"救回了被龙抓走的帕萌":"救下一只帕萌并捕捉")):"救下一只帕萌,它住进营地干活"},战力 +20(现在 ${power()})`); draw(); seeTask();
     pop("战力 +20");
     if(n.lv===0&&cnt(0,"pal")===1) say("你醒了?我会飞,等会儿带你上去。可我的同伴还被困在前面,先救它们!",5200);
     if(n.lv===0&&cnt(0,"pal")===3) say("上来,我驮你追上去!",3600);
@@ -975,8 +974,8 @@ function clickNode(n,won){ if(STAYHQ){ STAYHQ=false; }
     const got=bossesDone(0,MAXLV), tot=MAXLV+1;
     if(n.lv===MAXLV){ toast(`巨龙醒了!它变回金色的守护龙,天空之心全亮 · 天空岛碎片 ${got}/${tot},拼全了 · 可是云下的黑暗还在……`); if(!quiet()) setTimeout(()=>memPlay(4,endCard),1800); }
     else if(n.lv===0) toast(`打赢趴在天空之心上的头目,它清醒过来加入了你!可以在天空之心旁建营地了`);
-    else { const ex=`${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"能量够了,大本可以升级"}`; if(!(typeof pieceCard==="function"&&pieceCard(n.lv,"头目清醒过来加入战队 · "+ex))) toast(`打赢邪恶帕萌头目,它清醒过来加入战队!${a.cf.name}解放了,天空之心把它拉过来并上营地,帕萌们在岛上盖起房子,能量流向天空之心,岛上露出一块壁画(点右上“壁画册”看) · 天空岛碎片 ${got}/${tot} · ${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"能量够了,大本可以升级"}`); }
-  } else toast(`打赢!守卫已净化,战力 +10${S.hq===0?" · 下一步:解救笼里的帕萌,它才加入战队":""} · 开 ${n.tiles} 格地,露出下一只${a.nodes.some(x=>x.type==="pal"&&x.parent===n.id)?"和一处帕萌栖息点":""}`);
+    else { const ex=`${raidPending()?"进化石凑齐,"+drgAt(S.hq).name+"到了,回营地迎战":(goalIcon(n.lv)==="💎"?"拿到 1 块伙伴帕萌的进化石 · ":"")+"能量够了,大本可以升级"}`; if(!(typeof pieceCard==="function"&&pieceCard(n.lv,"头目清醒过来加入战队 · "+ex))) toast(`打赢头目,${a.cf.name}拼回营地 · 碎片 ${got}/${tot} · ${ex}`); }
+  } else toast(`打赢!守卫已净化,战力 +10${S.hq===0?" · 下一步:解救帕萌,它才入队":""}`);
   draw(); seeTask();
 }
 let FN=null, FT=null, FLASH=null, PRE=null;
@@ -1099,7 +1098,7 @@ setInterval(()=>{ if(!S||!S.waiting) return; if(S.charge<100) S.charge=Math.min(
 window.chargeFull=chargeFull; window.chargeDlg=chargeDlg;
 function finishUp(){
   S.waiting=false; S.charge=0; S.hq++; const c=areas[S.hq].cf;
-  const tmsg=(`${S.hq===1?"营地建成,大本 1 级":"大本 "+S.hq+" 级:天空之心更亮,帕萌等级上限提高"},出战战力 +100 · 天空之心照到了远处的${c.name}:骑小飞龙飞过去,清完岛上的邪恶帕萌,天空之心才把它拉过来并进营地:${c.tiles} 格、${c.monsters} 只怪、${c.pals} 只帕萌、${c.slots} 个建筑位`); const late=S.hq===1&&!quiet()&&M3D&&G3.found&&!/[?&]still=1/.test(location.search); if(!late) toast(tmsg);   /* 建营地的画面播完再出提示 */
+  const tmsg=(`${S.hq===1?"营地建成,大本 1 级":"大本 "+S.hq+" 级"},战力 +100 · 下一座:${c.name}(${c.monsters} 只怪、${c.pals} 只帕萌)`); const late=S.hq===1&&!quiet()&&M3D&&G3.found&&!/[?&]still=1/.test(location.search); if(!late) toast(tmsg);   /* 建营地的画面播完再出提示 */
   draw(); camera(); pop("战力 +100");
   if(M3D&&!quiet()&&!/[?&]still=1/.test(location.search)) lockUI(late?16000:1800);
   if(S.hq===1&&!quiet()){ DOCKWAIT=!/[?&]still=1/.test(location.search); } if(S.hq===1&&!quiet()){ const dl=()=>dialog(`<h3>💠 营地建成 · 大本 1 级</h3><p>天空之心亮了,你掉下去的那块小岛被它拉了上来。</p><p>别的浮岛还被邪恶帕萌占着:<b>骑小飞龙飞过去、清掉它们</b>,天空之心就把那座岛拉过来并进营地。</p><p>伙伴帕萌:"把碎片一块块拼回来,打上云顶龙巢,救回被抢走的同伴。"</p>
